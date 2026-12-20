@@ -35,15 +35,19 @@ Projets, sous-projets, tâches, étiquettes et commentaires sont recréés.
 L'image publiée (amd64 et arm64) est sur GitHub Container Registry :
 
 ```sh
-docker run -p 3456:3456 -v ./files:/app/vikunja/files -v ./db:/db ghcr.io/kilianmahe/lamboard:latest
+docker run -p 3456:3456 -e VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456/ \
+  -v ./files:/app/vikunja/files -v ./db:/db ghcr.io/kilianmahe/lamboard:latest
 ```
 
 Pour construire l'image depuis les sources :
 
 ```sh
 docker build -t lamboard .
-docker run -p 3456:3456 -v ./files:/app/vikunja/files -v ./db:/db lamboard
+docker run -p 3456:3456 -e VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456/ \
+  -v ./files:/app/vikunja/files -v ./db:/db lamboard
 ```
+
+`VIKUNJA_SERVICE_PUBLICURL` est obligatoire : c'est l'adresse à laquelle vous ouvrez Lamboard (remplacez `localhost` par le nom ou l'IP du serveur). Sans elle, le conteneur s'arrête au démarrage. Les volumes `files` et `db` gardent les pièces jointes et la base entre deux redémarrages.
 
 Pour rester compatible avec les installations Vikunja existantes, la configuration garde les noms d'origine : variables `VIKUNJA_*`, fichier `config.yml`, binaire et dossier `/app/vikunja`, en-têtes `X-Vikunja-*` des webhooks. Une configuration Vikunja fonctionne donc telle quelle.
 

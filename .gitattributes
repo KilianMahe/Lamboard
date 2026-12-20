@@ -1,0 +1,5 @@
+frontend/src/client/generated/** linguist-generated=true
+frontend/src/assets/emoji-search/index.bin binary
+# Embedded files must keep LF endings on Windows checkouts (core.autocrlf), or the MCP skills fail to parse.
+pkg/modules/mcp/skills/** text eol=lf
+pkg/modules/mcp/*.md text eol=lf

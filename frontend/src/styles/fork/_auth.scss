@@ -1,0 +1,42 @@
+// Pages sans connexion (connexion, inscription, mot de passe oublié) : fond en dégradé,
+// une seule carte centrée et arrondie, sans la photo latérale.
+
+body .no-auth-wrapper.no-auth-wrapper {
+  background: var(--fork-shell-background) fixed;
+  justify-content: center;
+  padding: 2rem 1rem;
+  --logo-text-color: #fff;
+
+  .logo {
+    margin-block: 0 1.5rem;
+  }
+
+  .noauth-container {
+    max-inline-size: 440px;
+    min-block-size: 0;
+    border-radius: var(--fork-radius-panel);
+    box-shadow: 0 20px 50px rgba(10, 15, 40, .35);
+  }
+
+  .image {
+    display: none;
+  }
+
+  .content {
+    inline-size: 100%;
+    max-inline-size: none;
+    padding: 2rem 2rem 1.25rem;
+
+    .title {
+      font-size: 1.5rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .button.is-primary,
+    .button[type="submit"] {
+      inline-size: 100%;
+      justify-content: center;
+      min-block-size: 2.5rem;
+    }
+  }
+}

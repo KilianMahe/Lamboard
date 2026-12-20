@@ -1,0 +1,5 @@
+export function setTitle(title : undefined | string) {
+	document.title = (typeof title === 'undefined' || title === '')
+		? 'Lamboard'
+		: `${title} | Lamboard`
+}

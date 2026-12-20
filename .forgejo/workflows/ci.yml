@@ -1,0 +1,90 @@
+# CI du fork : lint, types, tests et build, sur chaque PR et sur main.
+# Forgejo lit .forgejo/workflows et ignore alors .github/workflows (ceux d'upstream).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CI: 'true'
+
+jobs:
+  frontend:
+    runs-on: docker
+    container:
+      image: node:26-bookworm
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Node 25+ no longer bundles corepack.
+      - name: pnpm
+        run: npm install -g corepack@latest && corepack enable && corepack install
+      - name: Dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Lint styles
+        run: pnpm lint:styles
+      - name: Types
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test:unit --run
+      - name: Build
+        run: pnpm build
+
+  backend:
+    runs-on: docker
+    container:
+      image: golang:1.27-bookworm
+    env:
+      VIKUNJA_SERVICE_PUBLICURL: http://127.0.0.1:3456
+    steps:
+      # The Go image has no Node, which actions/checkout needs: plain git instead.
+      - name: Checkout
+        working-directory: .
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git remote add origin "${{ forgejo.server_url }}/${{ forgejo.repository }}.git"
+          git -c http.extraHeader="Authorization: token ${{ forgejo.token }}" fetch -q --depth=1 origin "${{ forgejo.ref }}"
+          git checkout -q FETCH_HEAD
+          git log --oneline -1
+      - name: Placeholder frontend (embedded by the binary)
+        run: mkdir -p frontend/dist && touch frontend/dist/index.html
+      - name: Build
+        run: go tool mage build
+      - name: Translations
+        run: go tool mage check:translations
+      - name: Feature tests
+        run: go tool mage test:feature
+      - name: Web tests
+        run: go tool mage test:web
+
+  # Règle du fork : aucune route existante ne change. On compare la spec à la base de la PR.
+  api-compat:
+    if: forgejo.event_name == 'pull_request'
+    runs-on: docker
+    container:
+      image: golang:1.27-bookworm
+    steps:
+      - name: Checkout (with the base branch)
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git init -q .
+          git remote add origin "${{ forgejo.server_url }}/${{ forgejo.repository }}.git"
+          git -c http.extraHeader="Authorization: token ${{ forgejo.token }}" fetch -q origin \
+            "${{ forgejo.ref }}" "+refs/heads/${{ forgejo.base_ref }}:refs/remotes/origin/${{ forgejo.base_ref }}"
+          # FETCH_HEAD lists the PR ref first.
+          git checkout -q FETCH_HEAD
+          git log --oneline -1
+      - name: Placeholder frontend
+        run: mkdir -p frontend/dist && touch frontend/dist/index.html
+      - name: API v1 frozen
+        run: go tool mage check:apiV1Frozen "origin/${{ forgejo.base_ref }}"
+      - name: API v2 compatible
+        run: go tool mage check:apiV2Compat "origin/${{ forgejo.base_ref }}"

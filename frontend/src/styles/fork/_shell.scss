@@ -1,0 +1,122 @@
+// Coque façon maquette : barre latérale et en-tête sur un dégradé, contenu dans un panneau arrondi.
+// Les sélecteurs ont deux classes pour passer devant les styles « scoped » des composants.
+
+@media screen and (min-width: $tablet) {
+  html:has(.content-auth),
+  html:has(.content-auth) body {
+    background: var(--fork-shell-background) fixed;
+  }
+
+  // L'en-tête est opaque (même dégradé, fixé à la fenêtre) pour que le contenu qui défile passe dessous
+  // au lieu de se mélanger au menu utilisateur.
+  body .navbar.d-print-none {
+    background: var(--fork-shell-background) fixed;
+    z-index: 30;
+    color: var(--fork-shell-text);
+    --logo-text-color: #fff;
+
+    .project-title,
+    .username,
+    .dropdown-icon,
+    .project-info-button,
+    .trigger-button,
+    .menu-button {
+      color: var(--fork-shell-text);
+    }
+
+    .menu-show-button::before,
+    .menu-show-button::after {
+      background-color: var(--fork-shell-text-muted);
+    }
+  }
+
+  body .app-container .menu-container {
+    background: transparent;
+    color: var(--fork-shell-text);
+    --menu-item-hover-color: var(--fork-shell-text);
+    --menu-item-hover-background-color: var(--fork-shell-hover);
+
+    .menu-list a,
+    .menu-list .list-menu-link,
+    .menu-label,
+    .icon {
+      color: var(--fork-shell-text);
+    }
+
+    .menu-list a,
+    .menu-list .list-menu-link {
+      font-size: .95rem;
+      border-radius: var(--fork-radius-control);
+    }
+
+    // Upstream colore la ligne survolée en var(--white), illisible sur le dégradé en mode clair.
+    .menu-list li > div:hover {
+      background: var(--fork-shell-hover);
+      border-radius: var(--fork-radius-control);
+    }
+
+    .menu-list.other-menu-items li:hover {
+      background: transparent;
+    }
+
+    .menu-list a:hover,
+    .menu-list .list-menu-link:hover {
+      background: var(--fork-shell-hover);
+      color: var(--fork-shell-text);
+    }
+
+    .menu-list li > div:hover .list-menu-link:hover {
+      background: transparent;
+    }
+
+    .menu-list a.router-link-exact-active,
+    .menu-list .router-link-exact-active {
+      background: var(--fork-shell-active);
+      color: #fff;
+    }
+  }
+
+  body .app-container .app-content {
+    background: var(--site-background);
+    border-start-start-radius: var(--fork-radius-panel);
+    border-end-start-radius: var(--fork-radius-panel);
+    margin-block-start: $navbar-height;
+    padding-block-start: 1.5rem;
+    min-block-size: calc(100vh - #{$navbar-height});
+  }
+}
+
+// Barre latérale : sections nommées, éléments compacts, pastille active avec marge.
+@media screen and (min-width: $tablet) {
+  body .app-container .menu-container {
+    padding-block-start: .5rem;
+
+    .menu-list {
+      padding-inline: .5rem;
+
+      a,
+      .list-menu-link {
+        padding-block: .4rem;
+        font-weight: 500;
+      }
+    }
+
+    // Les listes de projets portent un aria-label : on l'affiche comme titre de section.
+    > nav.menu:not(.top-menu)::before {
+      content: attr(aria-label);
+      display: block;
+      padding: .75rem 1.25rem .35rem;
+      color: var(--fork-shell-text-muted);
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .fork-sidebar-bottom {
+      margin-block-end: .5rem;
+      padding-block-start: .5rem;
+      border-block-start: 1px solid rgba(255, 255, 255, .08);
+    }
+  }
+}

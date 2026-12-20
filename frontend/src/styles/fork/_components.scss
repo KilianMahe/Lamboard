@@ -1,0 +1,89 @@
+// Habillage commun : titres, cartes, contrôles.
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600 !important;
+  letter-spacing: -.01em;
+}
+
+.card {
+  border-radius: var(--fork-radius-card);
+  box-shadow: var(--fork-card-shadow);
+}
+
+.input,
+.textarea,
+.select select {
+  border-radius: var(--fork-radius-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+// Boutons : casse normale et arrondi de la maquette (le composant Button.vue est « scoped »).
+body .button.button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  border-radius: var(--fork-radius-control);
+}
+
+// Panneaux blancs (cartes de liste, tableau, saisie rapide)
+body .card.card,
+body .box.box {
+  border: 0;
+  border-radius: var(--fork-radius-card);
+  box-shadow: var(--fork-card-shadow);
+}
+
+// Navigation des paramètres (utilisateur, admin) : un panneau blanc avec des pastilles.
+body .side-nav-shell.side-nav-shell {
+  gap: 1.5rem;
+
+  .navigation {
+    flex: 0 0 240px;
+    inline-size: auto;
+    padding: .5rem;
+    align-self: flex-start;
+    border-radius: var(--fork-radius-card);
+    background: var(--white);
+    box-shadow: var(--fork-card-shadow);
+
+    @media screen and (max-width: $tablet) {
+      flex-basis: auto;
+      inline-size: 100%;
+    }
+  }
+
+  .navigation-link {
+    padding: .45rem .75rem;
+    border: 0;
+    border-radius: var(--fork-radius-control);
+    font-size: .92rem;
+
+    &:hover {
+      background: var(--grey-100);
+    }
+
+    &.is-active {
+      background: hsla(var(--primary-hsl), .12);
+      color: var(--primary);
+      font-weight: 600;
+    }
+  }
+
+  .view {
+    flex: 1;
+    min-inline-size: 0;
+    inline-size: auto;
+  }
+}

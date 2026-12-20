@@ -1,0 +1,18 @@
+// Étiquettes en pastille : fond neutre, point de la couleur de l'étiquette (maquette).
+.tag[style*="--label-color"] {
+  background: var(--white) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+  gap: .35rem;
+  font-weight: 500;
+
+  &::before {
+    content: '';
+    inline-size: .45rem;
+    block-size: .45rem;
+    border-radius: 999px;
+    background: var(--label-color);
+    flex-shrink: 0;
+  }
+}

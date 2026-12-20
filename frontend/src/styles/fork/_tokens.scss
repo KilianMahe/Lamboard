@@ -1,0 +1,35 @@
+// Jetons du fork, appliqués après ceux d'upstream (custom-properties/colors.scss).
+:root {
+  // Accent #3b5bdb
+  --primary-h: 228deg;
+  --primary-s: 69%;
+  --primary-l: 54.5%;
+
+  --site-background: hsl(225, 25%, 95%); // #eef0f5
+  --card-border-color: transparent;
+
+  // Coque de l'application : fond de la barre latérale et de l'en-tête
+  --fork-shell-background: linear-gradient(160deg, #2b3561 0%, #4a4479 100%);
+  --fork-shell-text: #e8eaf6;
+  --fork-shell-text-muted: #c5c9e4;
+  --fork-shell-hover: rgba(255, 255, 255, .10);
+  --fork-shell-active: rgba(255, 255, 255, .16);
+
+  --fork-radius-panel: 16px;
+  --fork-radius-card: 12px;
+  --fork-radius-control: 8px;
+  --fork-card-shadow: 0 1px 2px rgba(30, 40, 70, .08);
+  --fork-card-shadow-hover: 0 8px 20px rgba(30, 40, 70, .12);
+
+  &.dark {
+    @media screen {
+      --primary-h: 228deg;
+      --primary-s: 85%;
+      --primary-l: 66%;
+      --site-background: var(--grey-100);
+      --fork-shell-background: linear-gradient(160deg, #141932 0%, #231f3d 100%);
+      --fork-card-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+      --fork-card-shadow-hover: 0 8px 20px rgba(0, 0, 0, .45);
+    }
+  }
+}

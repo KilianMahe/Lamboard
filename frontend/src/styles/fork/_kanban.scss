@@ -1,0 +1,78 @@
+// Kanban façon maquette : colonnes arrondies, cartes blanches qui se soulèvent au survol.
+// Les animations de déplacement (Sortable) restent celles d'upstream.
+:root {
+  --fork-bucket-background: hsl(225, 20%, 91%); // #e4e7ef
+}
+
+:root.dark {
+  --fork-bucket-background: var(--grey-50);
+}
+
+.kanban {
+  .bucket {
+    background: var(--fork-bucket-background);
+    border-radius: 14px;
+
+    .bucket-header {
+      background: transparent;
+
+      .title.input {
+        font-size: .95rem;
+        font-weight: 600 !important;
+      }
+
+      .limit {
+        padding: .05rem .5rem;
+        border-radius: 999px;
+        background: var(--grey-200);
+        color: var(--text-muted, var(--grey-600));
+        font-size: .75rem;
+        font-weight: 600;
+      }
+    }
+
+    .tasks .task-item .task {
+      border-radius: var(--fork-radius-card);
+      box-shadow: var(--fork-card-shadow);
+      transition: transform .18s ease, box-shadow .18s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--fork-card-shadow-hover);
+      }
+    }
+  }
+
+  .bucket-footer .button,
+  .bucket.new-bucket .button {
+    text-transform: none;
+  }
+}
+
+// Sélecteur de vues (Liste / Gantt / Tableau / Kanban) en segmenté.
+body .switch-view.switch-view {
+  --switch-view-active-background: var(--white);
+  --switch-view-color: var(--text-strong);
+
+  border-radius: 10px;
+  padding: 3px;
+  background: var(--grey-200);
+  box-shadow: none;
+  font-size: .875rem;
+
+  .switch-view-button {
+    border-radius: 8px;
+    padding: .35rem .85rem;
+    font-weight: 500;
+    color: var(--text);
+
+    &:not(:last-child) {
+      margin-inline-end: 0;
+    }
+
+    &.is-active {
+      font-weight: 600;
+      box-shadow: var(--fork-card-shadow);
+    }
+  }
+}

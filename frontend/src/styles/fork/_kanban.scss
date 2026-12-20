@@ -49,6 +49,25 @@
   }
 }
 
+// Colonnes sur toute la largeur : elles se partagent l'espace disponible, avec 300px minimum
+// (au-delà, le tableau défile horizontalement comme avant). Les colonnes repliées gardent leur largeur.
+.kanban.kanban-bucket-container > .kanban-bucket-container {
+  flex: 1 0 auto;
+}
+
+.kanban .kanban-bucket-container > .bucket:not(.is-collapsed) {
+  flex: 1 1 0;
+  min-inline-size: 300px;
+}
+
+.kanban .kanban-bucket-container > .bucket.is-collapsed {
+  flex: none;
+}
+
+.kanban .kanban-bucket-container > .bucket:not(.is-collapsed):last-child {
+  margin-inline-end: 0;
+}
+
 // Sélecteur de vues (Liste / Gantt / Tableau / Kanban) en segmenté.
 body .switch-view.switch-view {
   --switch-view-active-background: var(--white);

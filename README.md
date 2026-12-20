@@ -14,7 +14,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 
 **Notifications**
 
-- ntfy configuré dans le profil utilisateur (serveur, topic, token, bouton de test).
+- ntfy configuré dans le profil utilisateur (serveur, topic, jeton d'accès ou utilisateur et mot de passe, bouton de test).
 - Webhooks créés et modifiés dans *Paramètres › Notifications*.
 - Par projet (*Paramètres du projet › Notifications*) : matrice événement × canal (ntfy, e-mail, une colonne par webhook), topic ntfy du projet et option d'héritage pour les sous-projets.
 

@@ -32,9 +32,14 @@ const form = ref({
 	server_url: 'https://ntfy.sh',
 	topic: '',
 	token: '',
+	username: '',
+	password: '',
 	default_priority: 3,
 })
 const clearToken = ref(false)
+// Fork: ntfy accepts an access token or a user name and password (basic auth).
+type AuthMethod = 'none' | 'token' | 'basic'
+const authMethod = ref<AuthMethod>('none')
 const topicError = ref<string | null>(null)
 
 watch(stored, (value) => {
@@ -44,12 +49,20 @@ watch(stored, (value) => {
 		server_url: value.server_url ?? 'https://ntfy.sh',
 		topic: value.topic ?? '',
 		token: '',
+		username: value.username ?? '',
+		password: '',
 		default_priority: value.default_priority ?? 3,
 	}
 	clearToken.value = false
+	authMethod.value = value.username ? 'basic' : (value.has_token ? 'token' : 'none')
 }, {immediate: true})
 
 const hasToken = computed(() => stored.value?.has_token ?? false)
+const hasPassword = computed(() => stored.value?.has_password ?? false)
+const authOptions = computed(() => (['none', 'token', 'basic'] as const).map(value => ({
+	value,
+	label: t(`fork.notifications.ntfy.auth.${value}`),
+})))
 const priorityOptions = computed(() => [1, 2, 3, 4, 5].map(value => ({
 	value,
 	label: t(`fork.notifications.ntfy.priorities.p${value}`),
@@ -68,11 +81,16 @@ async function save() {
 		topicError.value = t('fork.notifications.ntfy.topicInvalid')
 		return
 	}
+	const method = authMethod.value
 	await saveMutation.mutateAsync({
 		...form.value,
-		clear_token: clearToken.value,
+		token: method === 'token' ? form.value.token : '',
+		clear_token: method !== 'token' || clearToken.value,
+		username: method === 'basic' ? form.value.username : '',
+		password: method === 'basic' ? form.value.password : '',
 	})
 	form.value.token = ''
+	form.value.password = ''
 }
 
 async function sendTest() {
@@ -127,6 +145,42 @@ async function sendTest() {
 				{{ $t('fork.notifications.ntfy.subscribeHint', {url: topicUrl}) }}
 			</p>
 			<FormField
+				:label="$t('fork.notifications.ntfy.auth.label')"
+				layout="two-col"
+			>
+				<FormSelect
+					v-model="authMethod"
+					:options="authOptions"
+					data-cy="ntfyAuthMethod"
+				/>
+			</FormField>
+			<template v-if="authMethod === 'basic'">
+				<FormField
+					:label="$t('fork.notifications.ntfy.username')"
+					layout="two-col"
+				>
+					<FormInput
+						v-model="form.username"
+						type="text"
+						autocomplete="off"
+						data-cy="ntfyUsername"
+					/>
+				</FormField>
+				<FormField
+					:label="$t('fork.notifications.ntfy.password')"
+					layout="two-col"
+				>
+					<FormInput
+						v-model="form.password"
+						type="password"
+						autocomplete="new-password"
+						data-cy="ntfyPassword"
+						:placeholder="hasPassword ? $t('fork.notifications.ntfy.passwordStored') : ''"
+					/>
+				</FormField>
+			</template>
+			<FormField
+				v-if="authMethod === 'token'"
 				:label="$t('fork.notifications.ntfy.token')"
 				layout="two-col"
 			>
@@ -138,7 +192,7 @@ async function sendTest() {
 				/>
 			</FormField>
 			<FormCheckbox
-				v-if="hasToken"
+				v-if="authMethod === 'token' && hasToken"
 				v-model="clearToken"
 				:label="$t('fork.notifications.ntfy.clearToken')"
 			/>

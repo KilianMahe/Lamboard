@@ -109,7 +109,7 @@ async function mountKanban(stubs: Record<string, unknown> = {}, projectId = 1) {
 			mocks: {$t: (key: string) => key},
 			directives: {focus: () => {}, tooltip: () => {}, cy: () => {}},
 			stubs: {
-				ProjectWrapper: {template: '<div><slot name="default"/></div>'},
+				ProjectWrapper: {template: '<div><slot name="actions"/><slot name="default"/></div>'},
 				...stubs,
 			},
 		},
@@ -176,8 +176,20 @@ describe('ProjectKanban', () => {
 		}))
 	})
 
+	it('opens the new bucket column from the header button', async () => {
+		const wrapper = await mountKanban()
+		expect(wrapper.find('.new-bucket').exists()).toBe(false)
+
+		await wrapper.find('[data-cy="kanbanAddBucket"]').trigger('click')
+		await nextTick()
+
+		expect(wrapper.find('.new-bucket input').exists()).toBe(true)
+	})
+
 	it('keeps the add bucket column while the board refetches in the background', async () => {
 		const wrapper = await mountKanban()
+		await wrapper.find('[data-cy="kanbanAddBucket"]').trigger('click')
+		await nextTick()
 		expect(wrapper.find('.new-bucket').exists()).toBe(true)
 
 		loadBoard.mockReturnValue(new Promise(() => {}))

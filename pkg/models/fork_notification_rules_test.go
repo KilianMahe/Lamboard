@@ -88,6 +88,28 @@ func TestNtfySettings(t *testing.T) {
 		assert.Empty(t, cleared.Token)
 		assert.Equal(t, ntfyDefaultServer, cleared.ServerURL)
 	})
+	t.Run("basic auth credentials", func(t *testing.T) {
+		db.LoadAndAssertFixtures(t)
+		s := db.NewSession()
+		defer s.Close()
+		_, err := SaveNtfySettings(s, 1, &NtfySettings{Topic: "t", Username: " kilian ", Password: "pw"})
+		require.NoError(t, err)
+		saved, err := SaveNtfySettings(s, 1, &NtfySettings{Topic: "t", Username: "kilian"})
+		require.NoError(t, err)
+		assert.Equal(t, "kilian", saved.Username)
+		assert.Equal(t, "pw", saved.Password, "an empty password keeps the stored one")
+		saved.Mask()
+		assert.True(t, saved.HasPassword)
+		assert.Empty(t, saved.Password)
+
+		noUser, err := SaveNtfySettings(s, 1, &NtfySettings{Topic: "t", Password: "ignored"})
+		require.NoError(t, err)
+		assert.Empty(t, noUser.Username)
+		assert.Empty(t, noUser.Password, "removing the user name removes the password")
+
+		_, err = SaveNtfySettings(s, 1, &NtfySettings{Topic: "t", Username: "a:b"})
+		require.Error(t, err)
+	})
 	t.Run("validation", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
@@ -313,4 +335,18 @@ func TestUserWebhookWithoutEvents(t *testing.T) {
 	require.Error(t, err)
 	var validationErr ValidationHTTPError
 	assert.ErrorAs(t, err, &validationErr)
+}
+
+func TestSendNtfyAuth(t *testing.T) {
+	ts, rec := newNtfyServer(t)
+	ctx := t.Context()
+
+	require.NoError(t, SendNtfy(ctx, &NtfySettings{ServerURL: ts.URL, Topic: "t", Username: "kilian", Password: "pw", Token: "tk_ignored"}, "", &NtfyMessage{Message: "m"}))
+	require.NoError(t, SendNtfy(ctx, &NtfySettings{ServerURL: ts.URL, Topic: "t", Token: "tk_abc"}, "", &NtfyMessage{Message: "m"}))
+	require.NoError(t, SendNtfy(ctx, &NtfySettings{ServerURL: ts.URL, Topic: "t"}, "", &NtfyMessage{Message: "m"}))
+
+	require.Len(t, rec.auth, 3)
+	assert.Equal(t, "Basic a2lsaWFuOnB3", rec.auth[0], "basic auth wins over the token")
+	assert.Equal(t, "Bearer tk_abc", rec.auth[1])
+	assert.Empty(t, rec.auth[2])
 }

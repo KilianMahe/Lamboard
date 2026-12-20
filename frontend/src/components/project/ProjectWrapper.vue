@@ -67,15 +67,18 @@
 				</BaseButton>
 			</SwitchView>
 			<slot name="header" />
-			<!-- Fork: open the "New task" modal -->
-			<XButton
-				v-if="(currentProject.max_permission ?? 0) >= PERMISSIONS.READ_WRITE && !currentProject.is_archived"
-				:to="{name: 'project.task.new', params: {projectId}}"
-				icon="plus"
-				class="fork-new-task-button"
-			>
-				{{ $t('fork.newTask.button') }}
-			</XButton>
+			<!-- Fork: view actions (e.g. "Create a column") sit right next to the "New task" button -->
+			<div class="fork-header-actions">
+				<slot name="actions" />
+				<XButton
+					v-if="(currentProject.max_permission ?? 0) >= PERMISSIONS.READ_WRITE && !currentProject.is_archived"
+					:to="{name: 'project.task.new', params: {projectId}}"
+					icon="plus"
+					class="fork-new-task-button"
+				>
+					{{ $t('fork.newTask.button') }}
+				</XButton>
+			</div>
 		</div>
 		<CustomTransition name="fade">
 			<Message
@@ -200,10 +203,28 @@ function getViewRoute(view: ProjectView) {
 	justify-content: space-between;
 	align-items: center;	
 	gap: 1rem;
+	// Fork: on narrow screens the actions wrap onto a second line instead of overflowing.
+	flex-wrap: wrap;
 	
 	@media screen and (max-width: $tablet) {
 		justify-content: center;
 		flex-direction: column;
+	}
+}
+
+.fork-header-actions {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	flex-shrink: 0;
+	margin-inline-start: auto;
+
+	:deep(.button) {
+		white-space: nowrap;
+	}
+
+	&:empty {
+		display: none;
 	}
 }
 

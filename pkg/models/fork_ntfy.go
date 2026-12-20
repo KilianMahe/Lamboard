@@ -53,6 +53,10 @@ type NtfySettings struct {
 	Token           string `xorm:"varchar(500) null" json:"token,omitempty" maxLength:"500" doc:"Optional access token (Bearer) for protected topics. Write-only: never returned; send an empty value to keep the stored one."`
 	ClearToken      bool   `xorm:"-" json:"clear_token,omitempty" doc:"Set to true to remove the stored access token."`
 	HasToken        bool   `xorm:"-" json:"has_token" readOnly:"true" doc:"Whether an access token is stored."`
+	Username        string `xorm:"varchar(250) null" json:"username" maxLength:"250" doc:"Optional user name for HTTP basic authentication. When set, pushes use basic auth instead of the access token."`
+	Password        string `xorm:"varchar(500) null" json:"password,omitempty" maxLength:"500" doc:"Password for basic authentication. Write-only: never returned; send an empty value to keep the stored one."`
+	ClearPassword   bool   `xorm:"-" json:"clear_password,omitempty" doc:"Set to true to remove the stored password."`
+	HasPassword     bool   `xorm:"-" json:"has_password" readOnly:"true" doc:"Whether a basic auth password is stored."`
 	DefaultPriority int    `xorm:"int not null default 3" json:"default_priority" minimum:"1" maximum:"5" doc:"ntfy priority (1 = min, 3 = default, 5 = max) used for pushes."`
 
 	Created time.Time `xorm:"created not null" json:"created" readOnly:"true" doc:"When the settings were first saved."`
@@ -77,11 +81,14 @@ func GetNtfySettings(s *xorm.Session, userID int64) (*NtfySettings, error) {
 	return settings, nil
 }
 
-// Mask clears the write-only token so it is never echoed back.
+// Mask clears the write-only token and password so they are never echoed back.
 func (n *NtfySettings) Mask() {
 	n.HasToken = n.Token != ""
 	n.Token = ""
 	n.ClearToken = false
+	n.HasPassword = n.Password != ""
+	n.Password = ""
+	n.ClearPassword = false
 }
 
 func (n *NtfySettings) normalize() error {
@@ -94,6 +101,10 @@ func (n *NtfySettings) normalize() error {
 		return InvalidFieldError([]string{"server_url"})
 	}
 	n.Topic = strings.TrimSpace(n.Topic)
+	n.Username = strings.TrimSpace(n.Username)
+	if strings.Contains(n.Username, ":") {
+		return InvalidFieldError([]string{"username"})
+	}
 	if n.Enabled && n.Topic == "" {
 		return InvalidFieldError([]string{"topic"})
 	}
@@ -124,7 +135,8 @@ func validNtfyTopic(topic string) bool {
 }
 
 // SaveNtfySettings creates or updates the ntfy settings of a user.
-// An empty token keeps the stored one unless ClearToken is set.
+// An empty token or password keeps the stored one unless ClearToken / ClearPassword is set.
+// Removing the user name also removes the password.
 func SaveNtfySettings(s *xorm.Session, userID int64, in *NtfySettings) (*NtfySettings, error) {
 	if err := in.normalize(); err != nil {
 		return nil, err
@@ -144,13 +156,20 @@ func SaveNtfySettings(s *xorm.Session, userID int64, in *NtfySettings) (*NtfySet
 	case in.Token != "":
 		existing.Token = in.Token
 	}
+	existing.Username = in.Username
+	switch {
+	case in.ClearPassword || in.Username == "":
+		existing.Password = ""
+	case in.Password != "":
+		existing.Password = in.Password
+	}
 
 	if existing.ID == 0 {
 		existing.UserID = userID
 		_, err = s.Insert(existing)
 	} else {
 		_, err = s.ID(existing.ID).
-			Cols("enabled", "server_url", "topic", "token", "default_priority").
+			Cols("enabled", "server_url", "topic", "token", "username", "password", "default_priority").
 			Update(existing)
 	}
 	if err != nil {
@@ -198,7 +217,11 @@ func SendNtfy(ctx context.Context, settings *NtfySettings, topic string, msg *Nt
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", "Vikunja/"+version.Version)
-	if settings.Token != "" {
+	// Basic auth (user name and password) takes precedence over the access token.
+	switch {
+	case settings.Username != "":
+		req.SetBasicAuth(settings.Username, settings.Password)
+	case settings.Token != "":
 		req.Header.Set("Authorization", "Bearer "+settings.Token)
 	}
 

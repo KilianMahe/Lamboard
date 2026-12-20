@@ -1407,6 +1407,10 @@ export type NtfySettings = {
      */
     readonly $schema?: string;
     /**
+     * Set to true to remove the stored password.
+     */
+    clear_password?: boolean;
+    /**
      * Set to true to remove the stored access token.
      */
     clear_token?: boolean;
@@ -1423,9 +1427,17 @@ export type NtfySettings = {
      */
     enabled?: boolean;
     /**
+     * Whether a basic auth password is stored.
+     */
+    readonly has_password?: boolean;
+    /**
      * Whether an access token is stored.
      */
     readonly has_token?: boolean;
+    /**
+     * Password for basic authentication. Write-only: never returned; send an empty value to keep the stored one.
+     */
+    password?: string;
     /**
      * Base URL of the ntfy server, e.g. https://ntfy.sh. Defaults to https://ntfy.sh when empty.
      */
@@ -1442,6 +1454,10 @@ export type NtfySettings = {
      * When the settings were last changed.
      */
     readonly updated?: string;
+    /**
+     * Optional user name for HTTP basic authentication. When set, pushes use basic auth instead of the access token.
+     */
+    username?: string;
 };
 
 export type OpenIdAuthInfo = {
@@ -5069,6 +5085,10 @@ export type MigrationTokenBodyWritable = {
 
 export type NtfySettingsWritable = {
     /**
+     * Set to true to remove the stored password.
+     */
+    clear_password?: boolean;
+    /**
      * Set to true to remove the stored access token.
      */
     clear_token?: boolean;
@@ -5081,6 +5101,10 @@ export type NtfySettingsWritable = {
      */
     enabled?: boolean;
     /**
+     * Password for basic authentication. Write-only: never returned; send an empty value to keep the stored one.
+     */
+    password?: string;
+    /**
      * Base URL of the ntfy server, e.g. https://ntfy.sh. Defaults to https://ntfy.sh when empty.
      */
     server_url?: string;
@@ -5092,6 +5116,10 @@ export type NtfySettingsWritable = {
      * The default topic pushes are published to. Projects may override it.
      */
     topic?: string;
+    /**
+     * Optional user name for HTTP basic authentication. When set, pushes use basic auth instead of the access token.
+     */
+    username?: string;
 };
 
 export type OverviewWritable = {

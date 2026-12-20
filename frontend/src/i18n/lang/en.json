@@ -2062,6 +2062,15 @@
         "tokenOptional": "Optional, for protected topics",
         "tokenStored": "A token is stored (leave empty to keep it)",
         "clearToken": "Remove the stored token",
+        "auth": {
+          "label": "Authentication",
+          "none": "None",
+          "token": "Access token",
+          "basic": "User name and password"
+        },
+        "username": "User name",
+        "password": "Password",
+        "passwordStored": "A password is stored (leave empty to keep it)",
         "priority": "Default priority",
         "priorities": {
           "p1": "1 – Min",

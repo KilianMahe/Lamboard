@@ -33,6 +33,19 @@
 			</div>
 		</template>
 
+		<template #actions>
+			<!-- Fork: the "Create a column" action lives next to "New task" so the board keeps its full width -->
+			<XButton
+				v-if="canWrite && !initialLoading && buckets.length > 0"
+				variant="secondary"
+				icon="plus"
+				data-cy="kanbanAddBucket"
+				@click="startNewBucket"
+			>
+				{{ $t('project.kanban.addBucket') }}
+			</XButton>
+		</template>
+
 		<template #default>
 			<div class="kanban-view">
 				<div
@@ -269,11 +282,11 @@
 					</BucketDraggable>
 
 					<div
-						v-if="canWrite && !initialLoading && buckets.length > 0"
+						v-if="canWrite && !initialLoading && buckets.length > 0 && showNewBucketInput"
+						ref="newBucketElement"
 						class="bucket new-bucket"
 					>
 						<input
-							v-if="showNewBucketInput"
 							v-model="newBucketTitle"
 							v-focus.always
 							:class="{'is-loading': showInitialLoading}"
@@ -285,16 +298,6 @@
 							@keyup.enter="createNewBucket"
 							@keyup.esc="($event.target as HTMLInputElement).blur()"
 						>
-						<XButton
-							v-else
-							:shadow="false"
-							class="is-transparent is-fullwidth has-text-centered"
-							variant="secondary"
-							icon="plus"
-							@click="() => showNewBucketInput = true"
-						>
-							{{ $t('project.kanban.addBucket') }}
-						</XButton>
 					</div>
 				</div>
 
@@ -424,6 +427,14 @@ const showNewTaskInput = ref<number | null>(null)
 
 const newBucketTitle = ref('')
 const showNewBucketInput = ref(false)
+const newBucketElement = ref<HTMLElement | null>(null)
+
+// Fork: the header button opens the title input as a temporary last column and scrolls to it.
+async function startNewBucket() {
+	showNewBucketInput.value = true
+	await nextTick()
+	newBucketElement.value?.scrollIntoView({behavior: 'smooth', inline: 'end', block: 'nearest'})
+}
 const newTaskError = ref<{ [id: number]: boolean }>({})
 const newTaskInputFocused = ref(false)
 

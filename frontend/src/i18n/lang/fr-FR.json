@@ -419,7 +419,12 @@
 			"deleteText": "Êtes-vous sûr de vouloir supprimer cette vue ? Il ne sera plus possible de l'utiliser pour voir les tâches de ce projet. Cette action ne supprimera aucune tâche. Cette action est irréversible !",
 			"deleteSuccess": "La vue a été correctement supprimée.",
 			"onlyAdminsCanEdit": "Seuls les administrateurs du projet peuvent modifier les vues.",
-			"updateSuccess": "La vue a été correctement mise à jour."
+			"updateSuccess": "La vue a été correctement mise à jour.",
+			"bucketFilter": "Filtre pour {title}",
+			"edit": "Modifier cette vue",
+			"includeSubprojects": "Inclure les sous-projets",
+			"includeSubprojectsHint": "Affiche aussi les tâches de tous les sous-projets de ce projet.",
+			"includeSubprojectsFromView": "Activé dans les réglages de cette vue. Désactivez-le là-bas."
 		}
 	},
 	"filters": {
@@ -1232,6 +1237,15 @@
 				"tokenOptional": "Facultatif, pour les topics protégés",
 				"tokenStored": "Un jeton est enregistré (laisser vide pour le garder)",
 				"clearToken": "Supprimer le jeton enregistré",
+				"auth": {
+					"label": "Authentification",
+					"none": "Aucune",
+					"token": "Jeton d'accès",
+					"basic": "Utilisateur et mot de passe"
+				},
+				"username": "Utilisateur",
+				"password": "Mot de passe",
+				"passwordStored": "Un mot de passe est enregistré (laisser vide pour le garder)",
 				"priority": "Priorité par défaut",
 				"priorities": {
 					"p1": "1 – Minimale",
@@ -1247,7 +1261,7 @@
 			"webhooks": {
 				"title": "Webhooks",
 				"description": "Les webhooks reçoivent une requête POST pour les événements choisis dans la page Notifications de chaque projet. Ils peuvent aussi recevoir vos rappels et tâches en retard de tous les projets.",
-			"moved": "Vos webhooks se créent et se modifient sur leur propre page de paramètres :"
+				"moved": "Vos webhooks se créent et se modifient sur leur propre page de paramètres :"
 			},
 			"project": {
 				"title": "Notifications",

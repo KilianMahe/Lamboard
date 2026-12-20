@@ -153,7 +153,7 @@ test.describe('Project View Kanban', () => {
 	test('Can create a new bucket', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/4')
 
-		await page.locator('.kanban .bucket.new-bucket .button').click()
+		await page.locator('[data-cy="kanbanAddBucket"]').click()
 		await page.locator('.kanban .bucket.new-bucket input.input').fill('New Bucket')
 		await page.locator('.kanban .bucket.new-bucket input.input').press('Enter')
 

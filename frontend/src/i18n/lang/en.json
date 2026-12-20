@@ -2153,6 +2153,12 @@
       "moreOptions": "More options (start, end, repeat)",
       "fewerOptions": "Fewer options",
       "created": "The task was created."
+    },
+    "bottomNav": {
+      "label": "Quick navigation",
+      "menu": "Menu",
+      "home": "Home",
+      "projects": "Projects"
     }
   }
 }

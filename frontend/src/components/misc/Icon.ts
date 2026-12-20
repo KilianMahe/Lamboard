@@ -15,6 +15,7 @@ import {
 	faStrikethrough,
 	faCode,
 	faBars,
+	faHouse,
 	faBell,
 	faBolt,
 	faCalendar,
@@ -136,6 +137,7 @@ library.add(faAngleRight)
 library.add(faArchive)
 library.add(faArrowLeft)
 library.add(faBars)
+library.add(faHouse)
 library.add(faBell)
 library.add(faBellSlash)
 library.add(faCalendar)

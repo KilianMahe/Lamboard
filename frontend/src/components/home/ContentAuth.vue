@@ -72,6 +72,7 @@
 					<Icon icon="keyboard" />
 				</BaseButton>
 			</main>
+			<ForkMobileBottomNav />
 		</div>
 	</div>
 </template>
@@ -82,6 +83,7 @@ import {useRoute, useRouter} from 'vue-router'
 
 import {SHORTCUTS} from '@/constants/shortcuts'
 import Navigation from '@/components/home/Navigation.vue'
+import ForkMobileBottomNav from '@/components/home/ForkMobileBottomNav.vue'
 import QuickActions from '@/components/quick-actions/QuickActions.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
@@ -206,6 +208,8 @@ onBeforeUnmount(() => {
 		margin-inline-start: 0;
 		margin-inline-end: 0;
 		min-block-size: calc(100vh - 4rem);
+		// Room for the floating bottom bar (ForkMobileBottomNav).
+		padding-block-end: 5.5rem;
 	}
 
 	@media screen and (min-width: $tablet) {

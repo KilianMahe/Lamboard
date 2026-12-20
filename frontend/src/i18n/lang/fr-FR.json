@@ -1328,6 +1328,12 @@
 			"moreOptions": "Plus d'options (début, fin, répétition)",
 			"fewerOptions": "Moins d'options",
 			"created": "La tâche a été créée."
+		},
+		"bottomNav": {
+			"label": "Navigation rapide",
+			"menu": "Menu",
+			"home": "Accueil",
+			"projects": "Projets"
 		}
 	}
 }

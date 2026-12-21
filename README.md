@@ -1,67 +1,67 @@
 # Lamboard
 
-Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface retravaillée (inspirée de Linear/Plane) et des notifications ntfy par projet. Le développement se fait sur un dépôt Git privé ; les versions publiées sont sur GitHub ([`KilianMahe/Lamboard`](https://github.com/KilianMahe/Lamboard)).
+**English** · [Français](README.fr.md)
 
-## Aperçu
+Lamboard is a fork of [Vikunja](https://vikunja.io) v2.9.1 with a reworked interface (inspired by Linear and Plane) and per-project ntfy notifications. Development happens in a private Git repository; releases are published on GitHub ([`KilianMahe/Lamboard`](https://github.com/KilianMahe/Lamboard)).
 
-| Vue d'ensemble | Kanban |
+## Preview
+
+The screenshots show the French interface; Lamboard follows each user's language setting.
+
+| Overview | Kanban |
 | --- | --- |
-| ![Vue d'ensemble : compteurs du jour et tâches groupées par projet parent puis sous-projet](docs/screenshots/vue-ensemble.png) | ![Kanban avec les colonnes par défaut choisies dans les paramètres personnels](docs/screenshots/kanban.png) |
-| **Vue d'ensemble** : compteurs du jour, tâches groupées par projet parent puis par sous-projet. | **Kanban** : cartes restylées, colonnes par défaut choisies dans les paramètres. |
+| ![Overview: today's counters and tasks grouped by parent project, then sub-project](docs/screenshots/vue-ensemble.png) | ![Kanban with the default columns chosen in the personal settings](docs/screenshots/kanban.png) |
+| **Overview**: today's counters, tasks grouped by parent project, then by sub-project. | **Kanban**: restyled cards, default columns chosen in the settings. |
 
-| Détail d'une tâche | Mobile |
+| Task detail | Mobile |
 | --- | --- |
-| ![Détail d'une tâche avec description, liste à cocher et commentaires](docs/screenshots/tache.png) | <img src="docs/screenshots/mobile.png" alt="Vue d'ensemble sur mobile avec la barre flottante" width="260"> |
-| **Tâche** : description, liste à cocher, propriétés et commentaires. | **Mobile** : barre flottante (menu, accueil, projets) qui se cache au défilement. |
+| ![Task detail with description, checklist and comments](docs/screenshots/tache.png) | <img src="docs/screenshots/mobile.png" alt="Overview on mobile with the floating bar" width="260"> |
+| **Task**: description, checklist, properties and comments. | **Mobile**: floating bar (menu, home, projects) that hides while scrolling. |
 
-## Ce que Lamboard ajoute
+## What Lamboard adds
 
 **Interface**
 
-- Thème clair avec barre latérale en dégradé, projets en arborescence pliable, recherche et menu paramètres en bas de la barre.
-- Vue d'ensemble : salutation, trois compteurs de tâches, projets récents avec progression.
-- Kanban avec nouvelles cartes (animations de déplacement conservées), vues Liste et Tableau restylées.
-- Fenêtre « Nouvelle tâche » : quick-add magic dans le titre, raccourcis d'échéance, rappels, options avancées (début, fin, répétition).
-- Écran de connexion et pages de paramètres au style de Lamboard.
-- Barre flottante en bas de l'écran sur mobile (menu, accueil, projets).
-- Page « À venir » qui tient compte des dates de début et de fin, pas seulement de l'échéance.
-- Vue d'ensemble groupée par projet parent, puis par sous-projet.
-- Colonnes créées pour chaque nouveau kanban configurables dans *Paramètres › Général*.
-- Lien « Propulsé par Vikunja » toujours visible en bas de la barre latérale.
-- Interface en français complète.
-
-**Fonctions disponibles sans licence**
-
-- Suivi du temps, liens d'invitation et panneau d'administration, qui sont des fonctions payantes dans Vikunja. Les journaux d'audit restent sous licence.
+- Light theme with a gradient sidebar, collapsible project tree, search and settings menu at the bottom of the sidebar.
+- Overview: greeting, three task counters, recent projects with progress.
+- Kanban with new cards (card movement animations kept), restyled List and Table views.
+- "New task" dialog: quick-add magic in the title, due date shortcuts, reminders, advanced options (start, end, repeat).
+- Login screen and settings pages in the Lamboard style.
+- Floating bar at the bottom of the screen on mobile (menu, home, projects).
+- "Upcoming" page that takes start and end dates into account, not only the due date.
+- Overview grouped by parent project, then by sub-project.
+- Columns created for every new kanban configurable in *Settings › General*.
+- "Powered by Vikunja" link always visible at the bottom of the sidebar.
+- Complete French translation.
 
 **Notifications**
 
-- ntfy configuré dans le profil utilisateur (serveur, topic, jeton d'accès ou utilisateur et mot de passe, bouton de test).
-- Webhooks créés et modifiés dans *Paramètres › Notifications*.
-- Par projet (*Paramètres du projet › Notifications*) : matrice événement × canal (ntfy, e-mail, une colonne par webhook), topic ntfy du projet et option d'héritage pour les sous-projets.
+- ntfy configured in the user profile (server, topic, access token or username and password, test button).
+- Webhooks created and edited in *Settings › Notifications*.
+- Per project (*Project settings › Notifications*): event × channel matrix (ntfy, email, one column per webhook), project ntfy topic and an option to apply the rules to sub-projects.
 
 **API**
 
-- `/api/v1` est inchangée : les clients existants (dont le MCP Vikunja) continuent de fonctionner.
-- Nouvelles routes uniquement sous `/api/v2` : `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`.
+- `/api/v1` is unchanged: existing clients (including the Vikunja MCP) keep working.
+- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`.
 
-## Migrer depuis une instance Vikunja existante
+## Migrating from an existing Vikunja instance
 
-1. Sur l'ancienne instance : *Paramètres › Exporter les données*, puis télécharger le ZIP.
-2. Sur Lamboard : *Paramètres › Migration › Vikunja* et envoyer ce ZIP.
+1. On the old instance: *Settings › Export your data*, then download the ZIP.
+2. On Lamboard: *Settings › Import from other services › Vikunja* and upload that ZIP.
 
-Projets, sous-projets, tâches, étiquettes et commentaires sont recréés.
+Projects, sub-projects, tasks, labels and comments are recreated.
 
-## Lancer avec Docker
+## Running with Docker
 
-L'image publiée (amd64 et arm64) est sur GitHub Container Registry :
+The published image (amd64 and arm64) is on GitHub Container Registry:
 
 ```sh
 docker run -p 3456:3456 -e VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456/ \
   -v ./files:/app/vikunja/files -v ./db:/db ghcr.io/kilianmahe/lamboard:latest
 ```
 
-Pour construire l'image depuis les sources :
+To build the image from source:
 
 ```sh
 docker build -t lamboard .
@@ -69,26 +69,80 @@ docker run -p 3456:3456 -e VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456/ \
   -v ./files:/app/vikunja/files -v ./db:/db lamboard
 ```
 
-`VIKUNJA_SERVICE_PUBLICURL` est obligatoire : c'est l'adresse à laquelle vous ouvrez Lamboard (remplacez `localhost` par le nom ou l'IP du serveur). Sans elle, le conteneur s'arrête au démarrage. Les volumes `files` et `db` gardent les pièces jointes et la base entre deux redémarrages.
+`VIKUNJA_SERVICE_PUBLICURL` is required: it is the address you open Lamboard at (replace `localhost` with the server's name or IP). Without it, the container stops at startup. The `files` and `db` volumes keep attachments and the database across restarts.
 
-Pour rester compatible avec les installations Vikunja existantes, la configuration garde les noms d'origine : variables `VIKUNJA_*`, fichier `config.yml`, binaire et dossier `/app/vikunja`, en-têtes `X-Vikunja-*` des webhooks. Une configuration Vikunja fonctionne donc telle quelle.
+To stay compatible with existing Vikunja installations, the configuration keeps the original names: `VIKUNJA_*` variables, `config.yml`, the `/app/vikunja` binary and folder, and the `X-Vikunja-*` webhook headers. An existing Vikunja configuration works as is.
 
-## Développement
+### With PostgreSQL (Docker Compose)
 
-- Backend Go : `go tool mage build`, tests avec `go tool mage test:feature` et `go tool mage test:web`.
-- Frontend Vue 3 : `cd frontend && pnpm install && pnpm dev`, puis `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`.
-- Client API généré : `go tool mage generate:frontendClient`.
-- Contrôles API : `go tool mage check:apiV1Frozen` (v1 figée) et `go tool mage check:apiV2Compat`.
-- Captures du README : `cd frontend && node scripts/readme-screenshots.mjs`, avec l’API et `pnpm vite --port 4173` lancés en local (crée un compte « demo » avec des données d’exemple).
+Save this as `compose.yaml`, then replace the passwords and the secret:
 
-La CI lance le frontend, le backend et les contrôles d'API sur chaque PR.
+```yaml
+services:
+  lamboard:
+    image: ghcr.io/kilianmahe/lamboard:latest
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: http://localhost:3456/
+      VIKUNJA_SERVICE_SECRET: change-me-to-a-long-random-string
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: db
+      VIKUNJA_DATABASE_USER: lamboard
+      VIKUNJA_DATABASE_PASSWORD: change-me
+      VIKUNJA_DATABASE_DATABASE: lamboard
+    ports:
+      - 3456:3456
+    volumes:
+      - ./files:/app/vikunja/files
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
-## Projet amont
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: lamboard
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: lamboard
+    volumes:
+      - ./db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      start_period: 30s
+    restart: unless-stopped
+```
 
-La documentation générale (installation, configuration, compilation) reste celle de Vikunja : [vikunja.io/docs](https://vikunja.io/docs/). Pensez à [soutenir le projet amont](https://vikunja.io/support/).
+```sh
+mkdir -p files && sudo chown 1000:1000 files   # Lamboard runs as uid 1000
+docker compose up -d
+```
 
-## Licence
+`VIKUNJA_DATABASE_PASSWORD` must match `POSTGRES_PASSWORD`. `VIKUNJA_SERVICE_SECRET` signs the login sessions: use a long random string (for example `openssl rand -hex 32`) and keep it across updates. Lamboard creates its tables on first start. The `files` and `db` folders hold attachments and the database.
 
-Comme Vikunja, dont il dérive, l'essentiel du dépôt est sous [AGPL‑3.0‑or‑later](LICENSE). Le contenu de [`desktop/`](desktop/) est sous [GPL‑3.0‑or‑later](desktop/LICENSE).
+To enable the admin panel for a user, run this inside the container:
 
-Les images de fond Unsplash sont distribuées sous la [licence Unsplash](https://unsplash.com/license), qui impose de citer le photographe et Unsplash.
+```sh
+/app/vikunja/vikunja user set-admin <username> --admin
+```
+
+## Development
+
+- Go backend: `go tool mage build`, tests with `go tool mage test:feature` and `go tool mage test:web`.
+- Vue 3 frontend: `cd frontend && pnpm install && pnpm dev`, then `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`.
+- Generated API client: `go tool mage generate:frontendClient`.
+- API checks: `go tool mage check:apiV1Frozen` (v1 frozen) and `go tool mage check:apiV2Compat`.
+- README screenshots: `cd frontend && node scripts/readme-screenshots.mjs`, with the API and `pnpm vite --port 4173` running locally (creates a "demo" account with sample data).
+- Updating from upstream Vikunja: follow the `sync-upstream` skill in [`.agents/skills/sync-upstream`](.agents/skills/sync-upstream/SKILL.md).
+
+CI runs the frontend, backend and API checks on every pull request.
+
+## Upstream project
+
+The general documentation (installation, configuration, building) is Vikunja's: [vikunja.io/docs](https://vikunja.io/docs/). Consider [supporting the upstream project](https://vikunja.io/support/).
+
+## License
+
+Like Vikunja, which it derives from, most of the repository is licensed under [AGPL‑3.0‑or‑later](LICENSE). The contents of [`desktop/`](desktop/) are licensed under [GPL‑3.0‑or‑later](desktop/LICENSE).
+
+Unsplash background images are distributed under the [Unsplash license](https://unsplash.com/license), which requires crediting the photographer and Unsplash.

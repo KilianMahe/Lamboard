@@ -25,6 +25,7 @@ import (
 
 	"code.vikunja.io/api/pkg/config"
 	"code.vikunja.io/api/pkg/db"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/models"
 	"code.vikunja.io/api/pkg/routes"
@@ -79,6 +80,8 @@ func TestHumaInviteLinkAdmin(t *testing.T) {
 }
 
 func TestHumaInviteLinkAdminDenied(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	for _, mode := range []string{"non-admin", "no invites", "no admin panel"} {
 		t.Run(mode, func(t *testing.T) {
 			e, err := setupTestEnv()
@@ -108,6 +111,8 @@ func TestHumaInviteLinkAdminDenied(t *testing.T) {
 }
 
 func TestHumaInviteLinkPublic(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	license.SetForTests([]license.Feature{license.FeatureUserInvites})
@@ -158,6 +163,8 @@ func TestHumaInviteLinkRegistrationDisabled(t *testing.T) {
 }
 
 func TestHumaInviteLinkTokenScopes(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	_, err := setupTestEnv()
 	require.NoError(t, err)
 	defer license.ResetForTests()

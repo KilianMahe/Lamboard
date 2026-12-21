@@ -138,20 +138,23 @@
 			</nav>
 		</template>
 
-		<!-- Fork: settings at the bottom of the sidebar -->
-		<menu class="menu-list fork-sidebar-bottom mbs-auto">
-			<li>
-				<RouterLink :to="{name: 'user.settings'}">
-					<span class="menu-item-icon icon">
-						<Icon icon="cog" />
-					</span>
-					{{ $t('user.settings.title') }}
-				</RouterLink>
-			</li>
-		</menu>
-		<PoweredByLink
-			utm-medium="navigation"
-		/>
+		<!-- Fork: settings and "Powered by" stay pinned at the bottom of the sidebar (ticket #37) -->
+		<div class="fork-sidebar-footer mbs-auto">
+			<menu class="menu-list fork-sidebar-bottom">
+				<li>
+					<RouterLink :to="{name: 'user.settings'}">
+						<span class="menu-item-icon icon">
+							<Icon icon="cog" />
+						</span>
+						{{ $t('user.settings.title') }}
+					</RouterLink>
+				</li>
+			</menu>
+			<PoweredByLink
+				v-if="!isMobile"
+				utm-medium="navigation"
+			/>
+		</div>
 
 		<div
 			v-if="!isMobile"

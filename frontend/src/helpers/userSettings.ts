@@ -1,4 +1,5 @@
 import type {BasicColorSchema} from '@vueuse/core'
+import type {ForkKanbanColumn} from '@/helpers/forkKanbanColumns'
 import type {SupportedLocale} from '@/i18n'
 import type {DefaultProjectViewKind} from '@/constants/projectView'
 import type {Priority} from '@/constants/priorities'
@@ -36,6 +37,8 @@ export interface FrontendSettings {
 	quick_add_default_reminders: {relative_period?: number}[]
 	time_tracking_default_start?: string
 	default_due_time?: string
+	// Fork (ticket #32): see helpers/forkKanbanColumns.ts
+	fork_kanban_default_buckets?: ForkKanbanColumn[]
 }
 
 export function taskRemindersFromSettings(

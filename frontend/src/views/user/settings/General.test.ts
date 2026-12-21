@@ -107,7 +107,10 @@ describe('General user settings', () => {
 		wrapper = await mountComponent()
 		await flushPromises()
 
-		expect(wrapper.find('input[type="text"]').exists()).toBe(false)
+		// The fork's kanban column editor has its own text inputs; only the name field must be absent.
+		const textInputs = wrapper.findAll('input[type="text"]')
+			.filter(input => !input.element.closest('.fork-kanban-columns'))
+		expect(textInputs).toHaveLength(0)
 	})
 
 	it('leaves the external-account notice to the Account page', async () => {

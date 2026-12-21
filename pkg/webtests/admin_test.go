@@ -25,6 +25,7 @@ import (
 	"code.vikunja.io/api/pkg/config"
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/models"
 	"code.vikunja.io/api/pkg/modules/auth"
@@ -65,6 +66,8 @@ func adminReq(t *testing.T, e *echo.Echo, method, path string, u *user.User, bod
 }
 
 func TestAdmin_GateUnlicensed(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	license.ResetForTests()
@@ -76,6 +79,8 @@ func TestAdmin_GateUnlicensed(t *testing.T) {
 }
 
 func TestAdmin_GateUnlicensedV2(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	license.ResetForTests()
@@ -516,6 +521,8 @@ func TestAdmin_CreateUser(t *testing.T) {
 
 // Without the admin-panel license the endpoint must 404 so unlicensed instances cannot mint admins.
 func TestAdmin_CreateUser_LicenseInactive(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	license.ResetForTests()

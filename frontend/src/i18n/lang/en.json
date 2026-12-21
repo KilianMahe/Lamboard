@@ -2159,6 +2159,22 @@
       "menu": "Menu",
       "home": "Home",
       "projects": "Projects"
+    },
+    "upcoming": {
+      "starts": "Starts {at}",
+      "ends": "Ends {at}"
+    },
+    "kanbanColumns": {
+      "section": "Kanban columns",
+      "help": "Columns created in every new kanban, in this order. Existing kanbans do not change.",
+      "title": "Column {n}",
+      "default": "New tasks",
+      "done": "Done",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove column",
+      "add": "Add a column",
+      "reset": "Back to To-Do, Doing, Done"
     }
   }
 }

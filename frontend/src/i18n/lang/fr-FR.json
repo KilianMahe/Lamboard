@@ -5,9 +5,36 @@
 	},
 	"home": {
 		"welcomeNight": "Bonne nuit {username} !",
+		"welcomeNightOwl": "Bonsoir, oiseau de nuit {username}",
+		"welcomeNightBurning": "Encore debout, {username} ?",
+		"welcomeNightQuiet": "Heures calmes, {username}",
+		"welcomeNightLate": "Il est tard, {username}",
+		"welcomeNightMoonlit": "On planifie au clair de lune, {username} ?",
 		"welcomeMorning": "Bonjour {username} !",
+		"welcomeMorningHey": "Salut {username}, prêt·e à démarrer ?",
+		"welcomeMorningFresh": "Nouveau départ, {username}",
+		"welcomeMorningCoffee": "Un café et des tâches, {username} ?",
+		"welcomeMorningRise": "Debout et on s'organise, {username}",
+		"welcomeMorningBack": "Bon retour, {username}",
+		"welcomeMondayFresh": "Nouvelle semaine, {username}",
+		"welcomeTuesday": "Bon mardi, {username}",
+		"welcomeWednesdayMid": "Déjà la mi-semaine, {username}",
+		"welcomeThursday": "Presque au bout, {username}",
+		"welcomeFridayPush": "Dernier effort du vendredi, {username} ?",
+		"welcomeSaturday": "Mode week-end, {username}",
+		"welcomeSundaySession": "Petite séance du dimanche, {username} ?",
 		"welcomeDay": "Bonjour {username} !",
+		"welcomeDayBack": "On s'y remet, {username}",
+		"welcomeDayFocus": "Concentrons-nous, {username}",
+		"welcomeDayKeepGoing": "On continue, {username}",
+		"welcomeDayWhatsNext": "Et maintenant, {username} ?",
+		"welcomeDayGood": "Bon après-midi, {username}",
 		"welcomeEvening": "Bonsoir {username} !",
+		"welcomeEveningWind": "On ralentit, {username} ?",
+		"welcomeEveningReturns": "{username} est de retour",
+		"welcomeEveningWrap": "On boucle la journée, {username} ?",
+		"welcomeEveningOneMore": "Encore une chose, {username} ?",
+		"welcomeEveningStill": "Toujours là, {username} ?",
 		"lastViewed": "Dernière consultation",
 		"addToHomeScreen": "Ajoutez cette application à votre écran d'accueil pour un accès plus rapide et une meilleure expérience.",
 		"goToOverview": "Aller à la vue d'ensemble",
@@ -25,6 +52,7 @@
 		"loading": "Chargement de Lamboard en cours…",
 		"errorOccured": "Une erreur s’est produite :",
 		"checkApiUrl": "Veuillez vérifier que l’adresse de l’API est valide.",
+		"rateLimited": "Le serveur a reçu trop de requêtes. Patientez un instant puis rechargez la page.",
 		"noApiUrlConfigured": "Aucune adresse d’API n’a été configurée. Veuillez en définir une ci-dessous :"
 	},
 	"offline": {
@@ -39,6 +67,7 @@
 			"email": "Adresse électronique",
 			"emailPlaceholder": "p. ex. frederic{'@'}vikunja.io",
 			"password": "Mot de passe",
+			"passwordPlaceholder": "Votre mot de passe",
 			"forgotPassword": "Mot de passe oublié ?",
 			"resetPassword": "Réinitialiser votre mot de passe",
 			"resetPasswordAction": "M’envoyer un lien de réinitialisation du mot de passe",
@@ -52,6 +81,15 @@
 			"authenticating": "Authentification…",
 			"openIdStateError": "L’état ne correspond pas, impossible de continuer !",
 			"openIdGeneralError": "Une erreur s'est produite lors de l'authentification depuis le service externe.",
+			"openIdTotpRequired": "Votre compte exige l'authentification à deux facteurs. Saisissez votre code TOTP et reconnectez-vous.",
+			"openIdTotpSubmit": "Continuer",
+			"oauthMissingParams": "Paramètres OAuth obligatoires manquants : {params}",
+			"oauthRedirectedToApp": "Vous avez été redirigé vers l'application. Vous pouvez fermer cet onglet.",
+			"desktopTryDemo": "Essayer la démo",
+			"desktopCustomServer": "Adresse d'un serveur personnalisé",
+			"desktopCustomServerDescription": "Saisissez l'adresse de votre serveur Lamboard pour commencer.",
+			"desktopWaitingForAuth": "En attente de l'authentification…",
+			"desktopOAuthError": "Échec de l'authentification : {error}",
 			"logout": "Se déconnecter",
 			"emailInvalid": "Veuillez saisir une adresse courriel valide.",
 			"usernameRequired": "Veuillez saisir un nom d'utilisateur.",
@@ -66,7 +104,12 @@
 			"alreadyHaveAnAccount": "Vous avez déjà un compte ?",
 			"remember": "Rester connecté(e)",
 			"registrationDisabled": "L'enregistrement est désactivé.",
-			"passwordResetTokenMissing": "Le jeton de réinitialisation du mot de passe est manquant."
+			"passwordResetTokenMissing": "Le jeton de réinitialisation du mot de passe est manquant.",
+			"registrationFailed": "Une erreur est survenue pendant l'inscription. Vérifiez vos informations et réessayez.",
+			"registrationConfirmEmail": "Votre compte a été créé ! Consultez votre boîte de réception et cliquez sur le lien de l'e-mail de confirmation avant de vous connecter.",
+			"inviteInvalid": "Ce lien d’invitation n’est pas valide ou a expiré.",
+			"inviteLoadFailed": "Impossible de charger cette invitation. Réessayez.",
+			"inviteTeams": "Vous rejoindrez : {teams}"
 		},
 		"settings": {
 			"title": "Paramètres",
@@ -77,6 +120,14 @@
 			"passwordUpdateSuccess": "Le mot de passe a bien été mis à jour.",
 			"updateEmailTitle": "Mettre à jour votre adresse électronique",
 			"updateEmailNew": "Nouvelle adresse électronique",
+			"updateEmailSuccess": "Votre adresse e-mail a été mise à jour.",
+			"updateEmailPending": "Votre nouvelle adresse {email} attend une confirmation. Tant que vous n'avez pas cliqué sur le lien envoyé, votre adresse actuelle reste active.",
+			"updateEmailPendingSuccess": "Un lien de confirmation a été envoyé à votre nouvelle adresse. Votre adresse actuelle reste active jusqu'à la confirmation.",
+			"updateEmailResend": "Renvoyer l'e-mail de confirmation",
+			"updateEmailResendSuccess": "Un nouveau lien de confirmation vous a été envoyé.",
+			"updateEmailCancel": "Annuler le changement",
+			"updateEmailCancelSuccess": "Le changement d'adresse e-mail a été annulé.",
+			"updateEmailConfirmed": "Votre nouvelle adresse e-mail est confirmée.",
 			"general": {
 				"title": "Paramètres généraux",
 				"name": "Mon nom",
@@ -88,15 +139,27 @@
 				"discoverableByEmail": "Autoriser d’autres utilisateurs ou utilisatrices à m’ajouter en tant que membre aux équipes ou aux projets lorsqu’ils recherchent mon adresse électronique complète",
 				"playSoundWhenDone": "Jouer un son lorsqu’une tâche est marquée comme terminée",
 				"allowIconChanges": "Afficher des logos spéciaux pendant certaines périodes",
+				"alwaysShowBucketTaskCount": "Toujours afficher le nombre de tâches dans les colonnes kanban",
+				"showKanbanCardUpdated": "Afficher la date de dernière modification sur les cartes kanban",
+				"defaultTaskRelationType": "Type de relation par défaut entre tâches",
 				"weekStart": "La semaine commence le",
 				"weekStartSunday": "dimanche",
 				"weekStartMonday": "lundi",
+				"weekStartTuesday": "Mardi",
+				"weekStartWednesday": "Mercredi",
+				"weekStartThursday": "Jeudi",
+				"weekStartFriday": "Vendredi",
+				"weekStartSaturday": "Samedi",
 				"language": "Langue",
 				"defaultProject": "Projet par défaut",
 				"defaultView": "Vue par défaut",
 				"timezone": "Fuseau horaire",
 				"overdueTasksRemindersTime": "Heure du courriel de rappel des tâches en retard",
+				"quickAddDefaultReminders": "Rappels par défaut de l'ajout rapide",
+				"quickAddDefaultRemindersDescription": "Ces rappels sont ajoutés automatiquement à chaque tâche créée avec l'ajout rapide magique qui a une échéance.",
+				"quickAddDefaultRemindersHint": "Ajoutez un ou plusieurs rappels relatifs à l'échéance de la tâche. Laissez vide pour désactiver.",
 				"filterUsedOnOverview": "Filtre enregistré utilisé sur la vue d’ensemble",
+				"showLastViewed": "Afficher les derniers projets consultés sur la vue d'ensemble",
 				"minimumPriority": "Priorité minimale de la tâche visible",
 				"dateDisplay": "Format d'affichage de la date",
 				"dateDisplayOptions": {
@@ -108,14 +171,29 @@
 					"dd/mm/yyyy": "JJ/MM/AAAA",
 					"yyyy/mm/dd": "AAAA/MM/JJ"
 				},
-				"externalUserNameChange": "Votre nom est géré par votre fournisseur de connexion ({provider}). Pour le modifier, veuillez le mettre à jour auprès de celui-ci."
+				"timeFormat": "Format de l'heure",
+				"defaultDueTime": "Heure d'échéance par défaut",
+				"defaultDueTimeDescription": "Heure utilisée quand une échéance est choisie sans heure, y compris dans le sélecteur de date et l'ajout rapide magique.",
+				"externalUserNameChange": "Votre nom est géré par votre fournisseur de connexion ({provider}). Pour le modifier, veuillez le mettre à jour auprès de celui-ci.",
+				"timeTrackingDefaultStart": "Heure de début proposée pour le suivi du temps",
+				"timeFormatOptions": {
+					"12h": "12 heures (AM/PM)",
+					"24h": "24 heures (HH:mm)"
+				}
 			},
 			"sections": {
 				"personalInformation": "Informations personnelles",
 				"taskAndNotifications": "Projets & Tâches",
 				"privacy": "Confidentialité",
 				"localization": "Paramètres régionaux",
-				"appearance": "Apparence et comportement"
+				"appearance": "Apparence et comportement",
+				"desktop": "Application de bureau"
+			},
+			"desktop": {
+				"quickEntryShortcut": "Raccourci de saisie rapide",
+				"shortcutRecorderPlaceholder": "Cliquez pour définir le raccourci",
+				"shortcutRecorderRecording": "Appuyez sur une combinaison de touches…",
+				"shortcutRecorderClear": "Effacer le raccourci"
 			},
 			"totp": {
 				"title": "Authentification à deux facteurs",
@@ -125,15 +203,53 @@
 				"scanQR": "Vous pouvez également scanner ce code QR :",
 				"passcode": "Code",
 				"passcodePlaceholder": "Un code généré par votre application d'A2F",
+				"confirmNotice": "Après l'activation de l'authentification à deux facteurs, toutes vos sessions seront déconnectées et vous devrez vous reconnecter.",
 				"setupSuccess": "Vous avez maintenant configuré l’authentification à deux facteurs !",
 				"enterPassword": "Saisissez votre mot de passe",
 				"disable": "Désactiver l’authentification à deux facteurs",
+				"confirmSuccess": "L'authentification à deux facteurs est activée !",
 				"disableSuccess": "L’authentification à deux facteurs a bien été désactivée."
+			},
+			"linkedAccounts": {
+				"title": "Comptes liés",
+				"description": "Liez un compte d'un fournisseur d'identité pour vous connecter avec lui en plus de votre mot de passe.",
+				"provider": "Fournisseur",
+				"linkedAt": "Lié le",
+				"none": "Vous n'avez encore lié aucun compte.",
+				"link": "Lier {provider}",
+				"unlink": "Délier",
+				"unlinkHeader": "Délier {provider}",
+				"unlinkText": "Vous ne pourrez plus vous connecter avec ce compte. Saisissez votre mot de passe pour confirmer.",
+				"linkSuccess": "Le compte a été lié.",
+				"unlinkSuccess": "Le compte a été délié.",
+				"confirmTitle": "Lier {provider} à votre compte",
+				"confirmAccount": "Compte à lier :",
+				"confirmText": "Saisissez votre mot de passe pour lier ce compte {provider} à votre compte Lamboard. Vous pourrez ensuite vous connecter avec l'un ou l'autre.",
+				"confirm": "Lier le compte",
+				"noSession": "Vous devez être connecté pour lier un compte. Connectez-vous avec votre mot de passe puis recommencez depuis les paramètres.",
+				"backToLinkedAccounts": "Retour aux comptes liés"
 			},
 			"caldav": {
 				"title": "CalDAV",
+				"howTo": "Vous pouvez connecter Lamboard à des clients CalDAV pour voir et gérer toutes vos tâches depuis d'autres applications. Saisissez cette URL dans votre client :",
+				"urlLabel": "URL CalDAV",
 				"more": "Plus d'informations sur CalDAV dans Lamboard",
-				"tokens": "Jetons CalDAV"
+				"tokens": "Jetons CalDAV",
+				"tokensHowTo": "Pour l'authentification CalDAV, vous pouvez utiliser le mot de passe de votre compte ou un jeton CalDAV dédié.",
+				"createToken": "Créer un jeton CalDAV",
+				"tokenCreated": "Voici votre nouveau jeton : {token}",
+				"deleteSuccess": "Le jeton CalDAV a été supprimé.",
+				"wontSeeItAgain": "Notez-le ou conservez-le en lieu sûr : vous ne pourrez plus le revoir.",
+				"mustUseToken": "Vous devez créer un jeton CalDAV pour utiliser CalDAV avec un client tiers. Saisissez le jeton dans le champ mot de passe de votre client.",
+				"usernameIs": "Votre nom d'utilisateur pour CalDAV est : {0}",
+				"apiTokenHint": "Vous pouvez aussi utiliser un jeton d'API avec la permission CalDAV. Créez-en un dans {link}."
+			},
+			"feeds": {
+				"title": "Flux Atom",
+				"howTo": "Vous pouvez suivre vos notifications Lamboard dans n'importe quel lecteur de flux compatible Atom. Utilisez l'URL suivante :",
+				"usernameIs": "Votre nom d'utilisateur pour le flux est : {0}",
+				"apiTokenHint": "Authentifiez-vous avec un jeton d'API qui a la permission {scope}. Créez-en un dans {link}.",
+				"tokenTitle": "Flux Atom"
 			},
 			"avatar": {
 				"title": "Avatar",
@@ -161,6 +277,9 @@
 					"dark": "Sombre"
 				}
 			},
+			"backgroundBrightness": {
+				"title": "Luminosité du fond"
+			},
 			"apiTokens": {
 				"title": "Tokens API",
 				"general": "Les jetons API vous permettent d'utiliser l'API de Lamboard sans identifiants utilisateur.",
@@ -172,10 +291,25 @@
 				"90d": "90 Jours",
 				"permissionExplanation": "Les permissions vous permettent de limiter ce qu'un jeton api est autorisé à faire.",
 				"titleRequired": "Le titre est obligatoire",
+				"expiryInvalid": "Choisissez une date d'expiration dans le futur.",
 				"permissionRequired": "Veuillez sélectionner au moins une permission dans la liste.",
 				"expired": "Ce jeton a expiré {ago}.",
 				"tokenCreatedSuccess": "Voici votre nouveau jeton api : {token}",
 				"tokenCreatedNotSeeAgain": "Conservez-le dans un endroit sécurisé, vous ne le reverrez plus !",
+				"presets": {
+					"title": "Préréglages",
+					"readOnly": "Lecture seule",
+					"tasks": "Gestion des tâches",
+					"projects": "Gestion des projets",
+					"fullAccess": "Accès complet"
+				},
+				"rotate": {
+					"action": "Renouveler le jeton",
+					"confirm": "Renouveler le jeton « {title} » ?",
+					"warning": "Le jeton actuel cessera immédiatement de fonctionner. Mettez à jour les intégrations qui l'utilisent avec le nouveau jeton.",
+					"success": "Nouveau jeton",
+					"copy": "Copier le jeton"
+				},
 				"delete": {
 					"header": "Supprimer ce jeton",
 					"text1": "Voulez-vous vraiment effacer le jeton « {token} » ?",
@@ -186,6 +320,80 @@
 					"titlePlaceholder": "Entrez un titre que vous reconnaîtrez plus tard",
 					"expiresAt": "Expire le",
 					"permissions": "Autorisations"
+				}
+			},
+			"sessions": {
+				"title": "Sessions",
+				"description": "Voici tous les appareils actuellement connectés à votre compte. Vous pouvez révoquer une session pour déconnecter l'appareil. La révocation peut prendre jusqu'à 10 minutes pour s'appliquer complètement.",
+				"deviceInfo": "Appareil",
+				"ipAddress": "Adresse IP",
+				"lastActive": "Dernière activité",
+				"current": "Session actuelle",
+				"delete": {
+					"header": "Révoquer la session",
+					"text": "Voulez-vous vraiment révoquer cette session ? L'appareil sera déconnecté. L'expiration complète peut prendre jusqu'à 10 minutes."
+				},
+				"deleteSuccess": "Session révoquée. L'expiration complète peut prendre jusqu'à 10 minutes.",
+				"noOtherSessions": "Aucune autre session active."
+			},
+			"mcp": {
+				"intro": "Connectez un assistant IA à vos tâches, projets et étiquettes avec le Model Context Protocol (MCP).",
+				"more": "En savoir plus sur MCP dans Lamboard",
+				"endpoint": "Point d'accès MCP",
+				"tokens": "Jetons MCP",
+				"manageTokens": "Gérer tous les jetons d'API",
+				"created": "Votre jeton MCP est prêt. Choisissez votre client ci-dessous pour le connecter.",
+				"client": "Quel client utilisez-vous ?",
+				"chooseClient": "Choisir un client",
+				"clientHelp": "Guide de configuration de {client}",
+				"typedPreset": "Outils typés en lecture et écriture",
+				"clients": {
+					"claudeCode": {
+						"command": "Lancez cette commande dans un terminal : {value}",
+						"verify": "Ouvrez une session Claude Code et lancez /mcp pour vérifier la connexion."
+					},
+					"codex": {
+						"environment": "Définissez le jeton dans l'environnement de votre shell : {value}",
+						"command": "Ajoutez le serveur MCP : {value}",
+						"config": "Vous pouvez aussi ajouter ceci à ~/.codex/config.toml après avoir défini la variable d'environnement : {value}",
+						"note": "Lancez Codex depuis le shell où VIKUNJA_MCP_TOKEN est défini. Définissez-la à nouveau dans chaque nouveau shell, ou enregistrez-la de façon sûre dans l'environnement de votre shell."
+					},
+					"claudeDesktop": {
+						"open": "Ouvrez Personnaliser → Connecteurs → Ajouter un connecteur personnalisé. Sur les offres Team ou Enterprise, un propriétaire l'ajoute dans Paramètres de l'organisation → Connecteurs.",
+						"url": "Nommez le connecteur Lamboard et saisissez cette URL : {value}",
+						"auth": "Réglez l'authentification sur Aucune connexion.",
+						"header": "Dans En-têtes de requête, choisissez authorization et collez cette valeur complète, avec Bearer et l'espace, puis ajoutez le connecteur : {value}",
+						"beta": "Les en-têtes de requête sont en bêta pour un nombre limité d'organisations. Si cette section n'apparaît pas, la connexion à Lamboard n'est pas encore disponible pour votre compte."
+					},
+					"mistral": {
+						"open": "Dans la barre latérale de gauche, ouvrez Contexte → Connecteurs → Ajouter un connecteur → Ajouter un connecteur personnalisé.",
+						"url": "Nommez le connecteur Lamboard, saisissez cette URL et choisissez Connecter : {value}",
+						"token": "Choisissez l'authentification HTTP Bearer et collez ce jeton : {value}"
+					},
+					"chatgpt": {
+						"unavailable": "ChatGPT exige OAuth pour se connecter à Lamboard. OAuth pour MCP n'est pas encore pris en charge, ce jeton ne peut donc pas être utilisé dans ChatGPT."
+					},
+					"other": {
+						"title": "Autre",
+						"url": "Utilisez le transport HTTP streamable avec ce point d'accès : {value}",
+						"header": "Envoyez cet en-tête d'autorisation avec chaque requête : {value}"
+					}
+				}
+			},
+			"bots": {
+				"title": "Utilisateurs robots",
+				"description": "Les robots sont des utilisateurs réservés à l'API qui vous appartiennent. On peut les ajouter à des projets, leur assigner des tâches et les authentifier avec des jetons d'API. Ils ne peuvent pas se connecter à l'interface.",
+				"namePlaceholder": "Mon assistant",
+				"create": "Créer un robot",
+				"createSuccess": "Le robot « {username} » a été créé.",
+				"enable": "Activer",
+				"tokensInactive": "Les jetons d'API d'un robot désactivé sont refusés. Activez le robot pour créer ou utiliser des jetons.",
+				"badge": "Robot",
+				"badgeOwner": "Robot, créé par {user}",
+				"delete": {
+					"header": "Supprimer ce robot",
+					"text1": "Voulez-vous vraiment supprimer le robot « {username} » ?",
+					"text2": "Cette action est irréversible. Tous les jetons d'API de ce robot seront révoqués."
 				}
 			}
 		},
@@ -219,6 +427,7 @@
 	"project": {
 		"archivedMessage": "Ce projet est archivé. Il n’est pas possible d’y créer de nouvelles tâches ou de les modifier.",
 		"archived": "Archivé",
+		"sharedWithOthers": "Partagés avec d'autres",
 		"showArchived": "Montrer les archivés",
 		"title": "Titre",
 		"color": "Couleur",
@@ -229,6 +438,7 @@
 		"shared": "Projets partagés",
 		"noDescriptionAvailable": "Aucune description du projet n’est disponible.",
 		"inboxTitle": "Boîte de réception",
+		"myOpenTasksFilterTitle": "Mes tâches ouvertes",
 		"favorite": "Marquer ce projet comme favori",
 		"unfavorite": "Retirer ce projet des favoris",
 		"openSettingsMenu": "Ouvrir le menu des paramètres du projet",
@@ -257,16 +467,31 @@
 			"poweredByUnsplash": "Propulsé par Unsplash",
 			"loadMore": "Charger plus de photos",
 			"success": "Arrière-plan défini !",
-			"removeSuccess": "Arrière-plan supprimé !"
+			"removeSuccess": "Arrière-plan supprimé !",
+			"searchError": "Le chargement des fonds depuis Unsplash a échoué.",
+			"retry": "Réessayer",
+			"setBackground": "Définir comme fond du projet",
+			"setBackgroundBy": "Utiliser la photo de {author} comme fond du projet",
+			"noPermission": "Il faut un accès en écriture à ce projet pour changer son fond."
 		},
 		"delete": {
 			"title": "Supprimer « {project} »",
-			"header": "Supprimer ce projet"
+			"header": "Supprimer ce projet",
+			"success": "Le projet a été placé dans la corbeille.",
+			"toTrash": "Place ce projet et {tasks} dans la corbeille. Ils seront supprimés définitivement après {days} jours.",
+			"toTrashFallback": "Place ce projet et tout son contenu dans la corbeille. Il sera supprimé définitivement après {days} jours.",
+			"toTrashWithSubProjects": "Place ce projet, {subProjects} et {tasks} dans la corbeille. Ils seront supprimés définitivement après {days} jours.",
+			"subProjects": "{count} sous-projet | {count} sous-projets",
+			"tasks": "aucune tâche | {count} tâche | {count} tâches",
+			"timeEntries": "{entries} de {people} seront conservées mais détachées du projet après {days} jours.",
+			"timeEntryCount": "{count} entrée de temps | {count} entrées de temps",
+			"people": "{count} personne | {count} personnes"
 		},
 		"duplicate": {
 			"title": "Dupliquer ce projet",
 			"label": "Dupliquer",
 			"text": "Sélectionnez un projet parent qui devrait contenir le projet dupliqué :",
+			"shares": "Copier les partages (utilisateurs, équipes et liens de partage) dans le duplicata",
 			"success": "Le projet a bien été dupliqué."
 		},
 		"edit": {
@@ -309,11 +534,46 @@
 				"shared": "Partagé avec « {type} »",
 				"you": "Vous",
 				"notShared": "Pas encore partagé avec « {type} ».",
+				"remove": "Retirer ce {type}",
+				"sharable": "projet",
 				"removeHeader": "Retirer « {type} » de « {sharable} »",
 				"removeText": "Retirer « {sharable} » de « {type} » ? Ceci ne peut pas être annulé !",
+				"removeCleanupText": "Toute personne qui perd ainsi l'accès à ce projet ou à ses sous-projets perdra aussi :",
 				"removeSuccess": "« {sharable} » a bien été retiré de « {type} ».",
 				"addedSuccess": "« {type} » a bien été ajouté.",
-				"updatedSuccess": "« {type} » a bien été ajouté."
+				"updatedSuccess": "« {type} » a bien été ajouté.",
+				"search": "Rechercher un {type} avec qui partager ce projet",
+				"permissionFor": "Permission pour {sharable}"
+			},
+			"accessCleanup": {
+				"others": {
+					"assignments": "ses assignations de tâches",
+					"subscriptions": "ses abonnements aux tâches et aux projets",
+					"deleteWebhooks": "Supprimer les webhooks qui lui appartiennent",
+					"keptWebhooksHelp": "Les webhooks conservés vous sont transférés et continuent d'envoyer à la même adresse. Si vous ne pouvez pas modifier le projet, ils sont désactivés jusqu'à ce que quelqu'un qui le peut les réactive.",
+					"revokeLinkShares": "Révoquer les liens de partage qu'il a créés"
+				},
+				"self": {
+					"intro": "Sur les projets auxquels vous perdez l'accès, vous perdrez aussi :",
+					"assignments": "vos assignations de tâches",
+					"subscriptions": "vos abonnements aux tâches et aux projets",
+					"webhooks": "les webhooks qui vous appartiennent",
+					"revokeLinkShares": "Révoquer les liens de partage que vous avez créés"
+				}
+			},
+			"accessLossConfirm": {
+				"header": "Certains utilisateurs vont perdre l'accès",
+				"text": "Après ce déplacement, certains utilisateurs ne pourront plus voir ce projet ni ses sous-projets. Ils y ont {created}.",
+				"webhooks": "{count} webhook | {count} webhooks",
+				"linkShares": "{count} lien de partage | {count} liens de partage",
+				"webhooksAndLinkShares": "{webhooks} et {linkShares}",
+				"cleanupText": "Leur accès prend fin avec le déplacement, et ils perdront aussi :"
+			},
+			"permission": {
+				"title": "Permission",
+				"read": "Lecture seule",
+				"readWrite": "Lecture et écriture",
+				"admin": "Administration"
 			},
 			"attributes": {
 				"link": "Lien",
@@ -329,7 +589,8 @@
 			"addPlaceholder": "Ajouter une tâche…",
 			"empty": "Ce projet est actuellement vide.",
 			"newTaskCta": "Créer une tâche.",
-			"editTask": "Modifier la tâche"
+			"editTask": "Modifier la tâche",
+			"sort": "Trier"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -352,11 +613,17 @@
 			"dayLabel": "Jour : {date}, {weekday}",
 			"dayLabelToday": "Aujourd'hui : {date}, {weekday}",
 			"taskAriaLabel": "Tâche : {task}",
-			"taskAriaLabelById": "Tâche {id}"
+			"taskAriaLabelById": "Tâche {id}",
+			"partialDatesStart": "Date de début seulement (sans fin)",
+			"partialDatesEnd": "Date de fin seulement (sans début)",
+			"expandGroup": "Déplier le groupe : {task}",
+			"collapseGroup": "Replier le groupe : {task}",
+			"toggleRelationArrows": "Afficher ou masquer les flèches de relation"
 		},
 		"table": {
 			"title": "Tableau",
-			"columns": "Colonnes"
+			"columns": "Colonnes",
+			"sortBy": "Trier par {column}"
 		},
 		"kanban": {
 			"title": "Kanban",
@@ -381,7 +648,9 @@
 			"bucketTitleSavedSuccess": "Le titre de la colonne a bien été enregistré.",
 			"bucketLimitSavedSuccess": "La limite de la colonne a bien été enregistrée.",
 			"collapse": "Réduire cette colonne",
-			"bucketLimitReached": "Vous avez atteint la limite de colonne. Supprimez des tâches ou augmentez la limite pour ajouter de nouvelles tâches."
+			"bucketLimitReached": "Vous avez atteint la limite de colonne. Supprimez des tâches ou augmentez la limite pour ajouter de nouvelles tâches.",
+			"bucketLimitReachedShort": "Limite atteinte",
+			"bucketOptions": "Options de la colonne"
 		},
 		"pseudo": {
 			"favorites": {
@@ -395,11 +664,17 @@
 			"events": "Évènements",
 			"eventsHint": "Sélectionnez tous les événements pour lesquels ce webhook devrait recevoir des mises à jour (dans le projet actuel).",
 			"mustSelectEvents": "Vous devez sélectionner au moins un évènement.",
+			"selectAllEvents": "Tout sélectionner",
 			"delete": "Supprimer ce webhook",
 			"deleteText": "Êtes-vous sûr de vouloir supprimer ce webhook? Les cibles externes ne seront plus notifiées des événements.",
 			"deleteSuccess": "Le webhook a été supprimé avec succès.",
+			"enable": "Activer le webhook",
+			"disabledWarning": "Désactivé. Activer ce webhook vous le transfère. Il continuera d'envoyer à la même destination, avec vos droits sur le projet.",
 			"create": "Créer un Webhook",
 			"secret": "Secret",
+			"basicauthuser": "Utilisateur Basic Auth",
+			"basicauthpassword": "Mot de passe Basic Auth",
+			"basicauthlink": "Utiliser Basic Auth ?",
 			"secretHint": "Si fournie, toutes les requêtes vers l'URL cible du webhook seront signées à l'aide de HMAC.",
 			"secretDocs": "Jetez un coup d'œil à la documentation pour plus de détails à propos de l'utilisation des secrets."
 		},
@@ -471,6 +746,7 @@
 					"endDate": "La date de fin de la tâche",
 					"doneAt": "La date et l'heure de complétion de la tâche",
 					"assignees": "Les responsables de la tâche",
+					"createdBy": "La personne qui a créé la tâche (par nom d'utilisateur)",
 					"labels": "Les étiquettes associées à la tâche",
 					"project": "Le projet auquel appartient la tâche (seulement disponible pour les filtres sauvegardés, pas à l'échelle d'un projet)",
 					"reminders": "Les rappels de la tâche en tant que date, retournera toutes les tâches avec au moins un rappel correspondant à la requête",
@@ -501,9 +777,50 @@
 					"dueDatePast": "Associe les tâches avec une date d'échéance antérieure",
 					"undoneHighPriority": "Associe les tâches inachevées de niveau de priorité 3 ou plus",
 					"assigneesIn": "Associe les tâches affectées soit à \"user1\" soit à \"user2\"",
+					"createdByEqual": "Tâches créées par « user1 »",
 					"priorityOneOrTwoPastDue": "Associe les tâches de niveau priorité 1 ou 2 et qui partagent une d'échéance antérieure"
 				}
-			}
+			},
+			"label": "Requête de filtre"
+		},
+		"modes": {
+			"simple": "Simple",
+			"advanced": "Avancé",
+			"tooAdvanced": "Ce filtre est trop avancé pour le mode simple.",
+			"clear": "Effacer et passer en mode simple"
+		},
+		"simple": {
+			"showDone": "Afficher les tâches terminées",
+			"minPriority": "Priorité minimale",
+			"search": "Rechercher des tâches",
+			"labelPlaceholder": "Filtrer par étiquette…",
+			"assigneePlaceholder": "Filtrer par responsable…",
+			"unknownLabel": "Étiquette inconnue #{id}",
+			"unknownProject": "Projet inconnu #{id}",
+			"until": "jusqu'au {date}"
+		}
+	},
+	"sorting": {
+		"manually": "Manuel",
+		"apply": "Appliquer le tri",
+		"description": "Choisissez comment trier les tâches de cette liste. En tri manuel, vous pouvez glisser-déposer les tâches pour les réordonner.",
+		"options": {
+			"titleAsc": "Titre (A–Z)",
+			"titleDesc": "Titre (Z–A)",
+			"priorityDesc": "Priorité (la plus haute d'abord)",
+			"priorityAsc": "Priorité (la plus basse d'abord)",
+			"dueDateAsc": "Échéance (la plus proche d'abord)",
+			"dueDateDesc": "Échéance (la plus lointaine d'abord)",
+			"startDateAsc": "Début (le plus tôt d'abord)",
+			"startDateDesc": "Début (le plus tard d'abord)",
+			"endDateAsc": "Fin (la plus tôt d'abord)",
+			"endDateDesc": "Fin (la plus tard d'abord)",
+			"percentDoneDesc": "Avancement (le plus avancé d'abord)",
+			"percentDoneAsc": "Avancement (le moins avancé d'abord)",
+			"createdDesc": "Création (la plus récente d'abord)",
+			"createdAsc": "Création (la plus ancienne d'abord)",
+			"updatedDesc": "Modification (la plus récente d'abord)",
+			"updatedAsc": "Modification (la plus ancienne d'abord)"
 		}
 	},
 	"migrate": {
@@ -520,7 +837,56 @@
 		"importUpload": "Pour importer les données de {name} dans Lamboard, cliquez sur le bouton ci-dessous pour sélectionner un fichier.",
 		"upload": "Téléverser le fichier",
 		"migrationStartedWillReciveEmail": "Lamboard va maintenant importer vos listes/projets, tâches, notes, rappels et fichiers depuis {service}. Cela prendra un certain temps, nous vous enverrons donc un e-mail une fois terminé. Vous pouvez fermer cette fenêtre.",
-		"migrationInProgress": "Une migration est en cours. Veuillez patienter jusqu'à ce qu'elle soit terminée."
+		"migrationFinished": "L'import depuis {service} est terminé. Tout ce qui a été importé est disponible dans vos projets.",
+		"migrationFailed": "L'import depuis {service} a échoué : {reason}",
+		"failure": {
+			"reported": "L'import depuis {service} a échoué. L'erreur a été signalée.",
+			"interrupted": "L'import depuis {service} a été interrompu avant la fin. Relancez-le.",
+			"credentials": "Les identifiants pour {service} n'ont pas pu être vérifiés. Reconnectez le service.",
+			"queue": "L'import depuis {service} n'a pas pu être mis en file d'attente. Relancez-le.",
+			"upload": "Le fichier envoyé n'a pas pu être enregistré. Envoyez-le à nouveau."
+		},
+		"migrationInProgress": "Une migration est en cours. Veuillez patienter jusqu'à ce qu'elle soit terminée.",
+		"credentials": {
+			"description": "Saisissez l'adresse de votre instance {name} et la façon dont Lamboard doit s'y connecter. Lamboard importe tous les projets et tableaux auxquels vous avez accès ; les identifiants ne servent qu'à cet import et ne sont pas conservés.",
+			"descriptionTokenOnly": "Saisissez l'adresse de votre instance {name} et une clé d'API. Lamboard importe tous les projets et tableaux auxquels vous avez accès ; la clé d'API ne sert qu'à cet import et n'est pas conservée.",
+			"url": "URL de {name}",
+			"authMethod": "Se connecter avec",
+			"apiKey": "Clé d'API",
+			"apiKeyRequired": "Saisissez une clé d'API.",
+			"authPassword": "Nom d'utilisateur et mot de passe",
+			"start": "Lancer l'import"
+		},
+		"kaneo": {
+			"apiKeyHelp": "Dans Kaneo, ouvrez Paramètres → Compte → Développeur pour créer une clé d'API. Kaneo autorise 100 requêtes par minute : importer un gros espace de travail peut prendre plusieurs heures."
+		},
+		"planka": {
+			"apiKeyHelp": "La clé d'API doit être créée pour votre compte par un administrateur Planka. Copier le jeton depuis le navigateur ne fonctionne pas.",
+			"passwordHelp": "Fonctionne uniquement pour les comptes Planka locaux sans authentification à deux facteurs, qui se sont connectés à Planka au moins une fois. Les comptes en authentification unique ont besoin d'une clé d'API."
+		},
+		"csv": {
+			"description": "Importer des tâches depuis un fichier CSV avec une correspondance de colonnes personnalisée.",
+			"uploadDescription": "Choisissez un fichier CSV à importer. Il doit contenir des tâches, avec les en-têtes sur la première ligne.",
+			"selectFile": "Choisir un fichier CSV",
+			"columnMappingDescription": "Associez chaque colonne du fichier CSV à un attribut de tâche. Lamboard a détecté les correspondances les plus probables. L'aperçu ci-dessous se met à jour quand vous changez les réglages.",
+			"parsingOptions": "Options de lecture",
+			"delimiter": "Séparateur",
+			"dateFormat": "Format de date",
+			"skipRows": "Lignes à ignorer",
+			"mapColumns": "Associer les colonnes",
+			"example": "ex.",
+			"preview": "Aperçu",
+			"previewDescription": "Affichage des 5 premières des {count} tâches qui seront importées.",
+			"import": "Importer les tâches",
+			"untitled": "Tâche sans titre",
+			"ignore": "Ignorer",
+			"delimiters": {
+				"comma": "Virgule (,)",
+				"semicolon": "Point-virgule (;)",
+				"tab": "Tabulation",
+				"pipe": "Barre verticale (|)"
+			}
+		}
 	},
 	"label": {
 		"title": "Étiquettes",
@@ -549,14 +915,23 @@
 		"authenticating": "Authentification…",
 		"passwordRequired": "Ce projet partagé nécessite un mot de passe. Saisissez-le ci-dessous :",
 		"error": "Une erreur s’est produite.",
-		"invalidPassword": "Le mot de passe est invalide."
+		"invalidPassword": "Le mot de passe est invalide.",
+		"accessDenied": "Accès refusé. Vérifiez vos permissions et réessayez.",
+		"serverError": "Erreur du serveur. Réessayez plus tard.",
+		"projectLoadError": "Impossible de charger les informations du projet.",
+		"retry": "Réessayer"
 	},
 	"navigation": {
 		"overview": "Vue d’ensemble",
 		"upcoming": "À venir",
 		"settings": "Paramètres",
 		"imprint": "Informations légales",
-		"privacy": "Politique de confidentialité"
+		"privacy": "Politique de confidentialité",
+		"closeSidebar": "Fermer la barre latérale",
+		"home": "Accueil de Lamboard",
+		"toggleChildProjects": "Afficher ou masquer les sous-projets",
+		"main": "Navigation principale",
+		"savedFilters": "Filtres enregistrés"
 	},
 	"misc": {
 		"loading": "Chargement…",
@@ -585,9 +960,26 @@
 		"custom": "Personnaliser",
 		"id": "Identifiant",
 		"created": "Créé à",
+		"owner": "Propriétaire",
 		"actions": "Actions",
 		"cannotBeUndone": "Cette action ne peut pas être annulée !",
-		"avatarOfUser": "Image de profil de {user}"
+		"avatarOfUser": "Image de profil de {user}",
+		"closeBanner": "Fermer le bandeau",
+		"closeDialog": "Fermer la fenêtre",
+		"imagePreview": "Aperçu de l'image",
+		"zoomIn": "Zoom avant",
+		"zoomOut": "Zoom arrière",
+		"resetZoom": "Réinitialiser le zoom",
+		"imageLoadFailed": "Impossible de charger l'image",
+		"videoPreview": "Aperçu de la vidéo",
+		"pdfPreview": "Aperçu du PDF",
+		"videoLoadFailed": "Cette vidéo ne peut pas être lue dans votre navigateur.",
+		"closeQuickActions": "Fermer les actions rapides",
+		"skipToContent": "Aller au contenu principal",
+		"sortBy": "Trier par",
+		"dateRange": "Période",
+		"notSet": "Non définie",
+		"user": "Utilisateur"
 	},
 	"input": {
 		"resetColor": "Réinitialiser la couleur",
@@ -598,10 +990,29 @@
 			"thisWeekend": "Ce weekend",
 			"laterThisWeek": "Plus tard cette semaine",
 			"nextWeek": "La semaine prochaine",
-			"chooseDate": "Choisir une date"
+			"nextWeekend": "Le week-end prochain",
+			"endOfMonth": "Fin du mois",
+			"inAMonth": "Dans un mois",
+			"chooseDate": "Choisir une date",
+			"quickSelect": "Choix rapide",
+			"clear": "Effacer",
+			"noDate": "Aucune date",
+			"previousMonth": "Mois précédent",
+			"nextMonth": "Mois suivant",
+			"time": {
+				"hours": "Heures",
+				"minutes": "Minutes",
+				"hourUp": "Une heure plus tard",
+				"hourDown": "Une heure plus tôt",
+				"minuteUp": "Cinq minutes plus tard",
+				"minuteDown": "Cinq minutes plus tôt"
+			},
+			"month": "Mois",
+			"year": "Année"
 		},
 		"editor": {
 			"edit": "Modifier",
+			"label": "Éditeur de texte enrichi",
 			"heading1": "En-tête 1",
 			"heading1Tooltip": "En-tête de grande section.",
 			"heading2": "En-tête 2",
@@ -621,8 +1032,13 @@
 			"orderedList": "Liste ordonnée",
 			"orderedListTooltip": "Créer une liste numérotée.",
 			"link": "Lien",
+			"urlPlaceholder": "URL",
 			"image": "Image",
 			"imageTooltip": "Charger une image depuis votre ordinateur.",
+			"altText": "Texte alternatif",
+			"altTextPlaceholder": "Décrivez cette image",
+			"toolbarLabel": "Mise en forme du texte",
+			"more": "Plus d'options de mise en forme",
 			"horizontalRule": "Ligne horizontale",
 			"horizontalRuleTooltip": "Diviser une section.",
 			"text": "Texte",
@@ -649,11 +1065,44 @@
 				"toggleHeaderCell": "(Dés)activer la cellule d'en-tête",
 				"mergeOrSplit": "Fusionner ou diviser",
 				"fixTables": "Corriger les tableaux"
+			},
+			"emoji": {
+				"empty": "Aucun emoji trouvé"
+			}
+		},
+		"emojiPicker": {
+			"title": "Sélecteur d'emoji",
+			"search": "Rechercher un emoji",
+			"skinTone": "Teinte de peau",
+			"categories": "Catégories d'emoji",
+			"results": "Résultats de recherche",
+			"loadError": "Impossible de charger les emoji.",
+			"tones": {
+				"light": "Claire",
+				"mediumLight": "Moyennement claire",
+				"medium": "Moyenne",
+				"mediumDark": "Moyennement foncée",
+				"dark": "Foncée"
+			},
+			"groups": {
+				"recent": "Utilisés récemment",
+				"smileys": "Smileys et émotions",
+				"people": "Personnes et corps",
+				"nature": "Animaux et nature",
+				"food": "Nourriture et boissons",
+				"travel": "Voyages et lieux",
+				"activities": "Activités",
+				"objects": "Objets",
+				"symbols": "Symboles",
+				"flags": "Drapeaux"
 			}
 		},
 		"multiselect": {
 			"createPlaceholder": "Créer",
-			"selectPlaceholder": "Cliquer ou appuyer sur la touche Entrée pour sélectionner"
+			"selectPlaceholder": "Cliquer ou appuyer sur la touche Entrée pour sélectionner",
+			"removeItem": "Retirer cet élément",
+			"clear": "Effacer la sélection",
+			"moreResultsHint": "Affichage des {shown} premiers résultats sur {total}. Affinez la recherche pour trouver les autres."
 		},
 		"datepickerRange": {
 			"to": "À",
@@ -662,6 +1111,7 @@
 			"date": "Date",
 			"ranges": {
 				"today": "Aujourd’hui",
+				"tomorrow": "Demain",
 				"thisWeek": "Cette semaine",
 				"restOfThisWeek": "Le reste de cette semaine",
 				"nextWeek": "La semaine prochaine",
@@ -727,14 +1177,19 @@
 				"in30Days": "Dans 30 jours",
 				"datePlusMonth": "{0} plus un mois à 00:00 de ce jour-là"
 			}
-		}
+		},
+		"projectColor": "Couleur du projet"
 	},
 	"task": {
 		"new": "Créer une tâche",
 		"createSuccess": "Tâche créée.",
+		"bulkCreateUnexpectedResponse": "Le serveur a renvoyé un nombre inattendu de tâches créées.",
 		"addReminder": "Ajouter un rappel…",
+		"removeReminder": "Supprimer ce rappel",
 		"doneSuccess": "Tâche marquée comme terminée.",
 		"undoneSuccess": "Tâche marquée comme non terminée.",
+		"readOnlyCheckbox": "Vous avez seulement un accès en lecture à cette tâche et ne pouvez pas la marquer comme terminée.",
+		"movedToProject": "La tâche a été déplacée vers {project}.",
 		"undo": "Annuler",
 		"checklistTotal": "{checked} sur {total} tâches",
 		"checklistAllDone": "{total} tâches",
@@ -743,24 +1198,58 @@
 			"overdue": "Montrer les tâches en retard",
 			"fromuntil": "Tâches du {from} au {until}",
 			"select": "Choisissez une période",
-			"noTasks": "Rien à faire — Passez une bonne journée !"
+			"noTasks": "Rien à faire — Passez une bonne journée !",
+			"filterByLabel": "Filtré par l'étiquette {label}",
+			"clearLabelFilter": "Retirer le filtre d'étiquette",
+			"savedFilterIgnored": "Votre filtre enregistré pour l'accueil n'est pas appliqué pendant l'affichage par étiquette.",
+			"noDates": "Montrer les tâches sans date"
 		},
 		"detail": {
 			"chooseDueDate": "Cliquez ici pour définir une date d’échéance",
 			"chooseStartDate": "Cliquez ici pour fixer une date de début",
 			"chooseEndDate": "Cliquez ici pour fixer une date de fin",
+			"removeDueDate": "Retirer l'échéance",
+			"removeStartDate": "Retirer la date de début",
+			"removeEndDate": "Retirer la date de fin",
+			"removeColor": "Retirer la couleur",
+			"removeRepeat": "Retirer la répétition",
+			"removeAssignee": "Retirer {user} des responsables",
 			"move": "Déplacer la tâche vers un autre projet",
 			"done": "Marquer la tâche comme terminée !",
 			"undone": "Marquer comme inachevé",
 			"created": "Créé {0} par {1}",
 			"updated": "Mis à jour {0}",
 			"doneAt": "Terminé {0}",
+			"titleRequired": "Le titre de la tâche ne peut pas être vide.",
 			"updateSuccess": "Tâche enregistrée.",
+			"deleteSuccess": "La tâche a été placée dans la corbeille.",
+			"duplicateSuccess": "La tâche a été dupliquée.",
+			"noBucket": "Aucune colonne",
+			"bucketSelectLabel": "Colonne kanban : {bucket}",
+			"bucketChangedSuccess": "La colonne de la tâche a été changée.",
 			"belongsToProject": "Cette tâche appartient au projet « {project} »",
+			"back": "Retour au projet",
 			"due": "Échéance {at}",
+			"overdue": "En retard",
+			"closeTaskDetail": "Fermer le détail de la tâche",
+			"title": "Détail de la tâche",
+			"markAsDone": "Marquer « {task} » comme terminée",
+			"scrollToBottom": "Aller en bas",
+			"moreActions": "Plus d'actions",
+			"properties": {
+				"dueDate": "Échéance",
+				"startDate": "Début",
+				"endDate": "Fin"
+			},
 			"actions": {
 				"moveProject": "Déplacer",
-				"delete": "Supprimer"
+				"duplicate": "Dupliquer",
+				"delete": "Supprimer",
+				"favorite": "Ajouter aux favoris",
+				"unfavorite": "Retirer des favoris",
+				"timeTracking": "Suivre le temps",
+				"relatedTasks": "Ajouter une relation",
+				"attachments": "Ajouter des pièces jointes"
 			}
 		},
 		"attributes": {
@@ -775,9 +1264,13 @@
 			"labels": "Étiquettes",
 			"percentDone": "Progression",
 			"priority": "Priorité",
+			"project": "Projet",
 			"relatedTasks": "Tâches connexes",
 			"reminders": "Rappels",
 			"repeat": "Répéter",
+			"comment": "{count} commentaire | {count} commentaires",
+			"commentCount": "Nombre de commentaires",
+			"attachment": "{count} pièce jointe | {count} pièces jointes",
 			"startDate": "Date de début",
 			"title": "Nom",
 			"updated": "Mis à jour",
@@ -793,7 +1286,13 @@
 			"subscribeSuccessProject": "Vous êtes maintenant abonné·e à ce projet",
 			"unsubscribeSuccessProject": "Vous n’êtes désormais plus abonné·e à ce projet",
 			"subscribeSuccessTask": "Vous êtes désormais abonné·e à cette tâche",
-			"unsubscribeSuccessTask": "Vous êtes désormais désabonné·e de cette tâche"
+			"unsubscribeSuccessTask": "Vous êtes désormais désabonné·e de cette tâche",
+			"subscribedTaskThroughProject": "Vous êtes abonné à cette tâche via son projet. Vous désabonner ici arrête seulement les notifications de cette tâche.",
+			"subscribedProjectThroughParentProject": "Vous êtes abonné à ce projet via un projet parent. Vous désabonner ici arrête les notifications de ce projet et de tout son contenu."
+		},
+		"reference": {
+			"title": "Éléments liés",
+			"opensInNewTab": "(s'ouvre dans un nouvel onglet)"
 		},
 		"attachment": {
 			"title": "Pièces jointes",
@@ -804,11 +1303,19 @@
 			"delete": "Supprimer la pièce jointe",
 			"deleteTooltip": "Supprimer cette pièce jointe",
 			"deleteText1": "Supprimer la pièce jointe {filename} ?",
+			"deleteSuccess": "La pièce jointe a été supprimée.",
 			"copyUrlTooltip": "Copier l’URL de cette pièce jointe pour l’utiliser dans le texte",
 			"setAsCover": "Mettre en couverture",
 			"unsetAsCover": "Retirer la couverture",
 			"successfullyChangedCoverImage": "L’image de couverture a bien été changée.",
-			"usedAsCover": "Image de couverture"
+			"usedAsCover": "Image de couverture",
+			"play": "Lire",
+			"playFile": "Lire {file}",
+			"audioError": "Impossible de lire ce fichier audio.",
+			"viewMode": "Affichage des pièces jointes",
+			"viewDetailed": "Afficher avec de grands aperçus",
+			"viewList": "Afficher en liste",
+			"viewGallery": "Afficher en galerie"
 		},
 		"comment": {
 			"title": "Commentaires",
@@ -821,7 +1328,15 @@
 			"deleteText1": "Supprimer ce commentaire ?",
 			"deleteSuccess": "Le commentaire a bien été supprimé.",
 			"addedSuccess": "Commentaire ajouté.",
-			"permalink": "Copier le lien permanent vers ce commentaire"
+			"permalink": "Copier le lien permanent vers ce commentaire",
+			"sortNewestFirst": "Plus récents d'abord",
+			"sortOldestFirst": "Plus anciens d'abord",
+			"reply": "Répondre",
+			"jumpToOriginal": "Aller au commentaire d'origine",
+			"deletedComment": "commentaire supprimé"
+		},
+		"mention": {
+			"noUsersFound": "Aucun utilisateur trouvé"
 		},
 		"deferDueDate": {
 			"title": "Reporter la date d’échéance",
@@ -834,6 +1349,7 @@
 		},
 		"assignee": {
 			"placeholder": "Tapez pour assigner à un utilisateur…",
+			"placeholderMore": "Assigner quelqu'un d'autre…",
 			"selectPlaceholder": "Assigner à cet utilisateur",
 			"assignSuccess": "Assignation réussie.",
 			"unassignSuccess": "Désassignation réussie."
@@ -841,9 +1357,12 @@
 		"label": {
 			"placeholder": "Taper pour ajouter une étiquette…",
 			"createPlaceholder": "Ajouter ceci comme nouvelle étiquette",
+			"linkShareCannotCreate": "Impossible de créer de nouvelles étiquettes depuis un lien de partage. Seules les étiquettes déjà utilisées dans ce projet peuvent être ajoutées.",
+			"removeLabel": "Retirer l'étiquette {label}",
 			"addSuccess": "Étiquette ajoutée.",
 			"removeSuccess": "Étiquette retirée.",
 			"addCreateSuccess": "L'étiquette a bien été créée et ajoutée.",
+			"createFailed": "Ces étiquettes n'ont pas pu être créées et n'ont pas été ajoutées : {labels}",
 			"delete": {
 				"header": "Supprimer cette étiquette",
 				"text1": "Êtes-vous sûr·e de vouloir supprimer cette étiquette ?",
@@ -888,6 +1407,9 @@
 			"after": "{amount} {unit} après {type}",
 			"beforeShort": "avant",
 			"afterShort": "après",
+			"periodUnit": "Unité de temps",
+			"periodDirection": "Avant ou après",
+			"periodRelativeTo": "Par rapport à",
 			"onDueDate": "À la date d’échéance",
 			"onStartDate": "À la date de début",
 			"onEndDate": "À la date de fin",
@@ -903,10 +1425,21 @@
 			"hours": "Heures",
 			"days": "Jours",
 			"weeks": "Semaines",
-			"invalidAmount": "Merci de saisir une valeur supérieure à 0."
+			"invalidAmount": "Merci de saisir une valeur supérieure à 0.",
+			"everyDay": "Tous les jours",
+			"everyWeek": "Toutes les semaines",
+			"every30d": "Tous les 30 jours",
+			"summary": {
+				"minutes": "Toutes les minutes | Toutes les {count} minutes",
+				"hours": "Toutes les heures | Toutes les {count} heures",
+				"days": "Tous les jours | Tous les {count} jours",
+				"weeks": "Toutes les semaines | Toutes les {count} semaines",
+				"fromCurrentDate": "{interval}, à partir de la date de fin"
+			}
 		},
 		"quickAddMagic": {
 			"hint": "Utiliser les préfixes magiques pour définir les dates d’échéance, les responsables et d’autres propriétés des tâches.",
+			"quickEntryHint": "Utilisez les préfixes magiques pour les dates, étiquettes et plus encore. Ouvrez l'application Lamboard principale et consultez l'info-bulle du champ de saisie pour en savoir plus.",
 			"title": "Ajout rapide magique",
 			"intro": "Lors de la création d’une tâche, vous pouvez utiliser des mots-clés spéciaux pour ajouter directement des attributs à la tâche nouvellement créée. Ceci permet d’ajouter des attributs couramment utilisés aux tâches beaucoup plus rapidement.",
 			"multiple": "Vous pouvez utiliser ceci plusieurs fois.",
@@ -923,11 +1456,37 @@
 			"project4": "Par exemple : {prefix}\"Projet avec espaces\".",
 			"dateAndTime": "Date et heure",
 			"date": "Toute date sera utilisée comme date d’échéance de la nouvelle tâche. Vous pouvez utiliser des dates dans un des formats suivants :",
+			"dateWeekday": "n'importe quel jour de la semaine, la prochaine date correspondante sera utilisée",
 			"dateCurrentYear": "utilisera l’année en cours",
 			"dateNth": "utilisera le {day} du mois en cours",
 			"dateTime": "Combinez n’importe lequel des formats de date avec « {time} » (ou {timePM}) pour définir une heure.",
 			"repeats": "Tâches répétitives",
 			"repeatsDescription": "Pour définir une tâche comme répétitive dans un intervalle, il suffit d'ajouter « {suffix} » au texte de la tâche. Le montant doit être un nombre et peut être omis pour utiliser uniquement le type (voir exemples)."
+		},
+		"bulkEdit": {
+			"label": "Modifier les tâches sélectionnées",
+			"selected": "{count} tâche sélectionnée | {count} tâches sélectionnées",
+			"selectAll": "Tout sélectionner sur cette page",
+			"selectAllMatching": "Sélectionner la tâche | Sélectionner les {count} tâches",
+			"selectedAll": "La tâche est sélectionnée | Les {count} tâches sont sélectionnées",
+			"confirmTitle": "Modifier {count} tâche ? | Modifier {count} tâches ?",
+			"confirmText": "Cela modifie toutes les tâches qui correspondent au filtre et à la recherche actuels, y compris celles qui ne sont pas affichées sur cette page.",
+			"markDone": "Marquer comme terminées",
+			"markUndone": "Marquer comme non terminées",
+			"setPriority": "Définir la priorité",
+			"replaceAssignees": "Remplacer les responsables",
+			"labelsTitle": "Étiquettes de {count} tâche | Étiquettes de {count} tâches",
+			"searchLabels": "Rechercher des étiquettes",
+			"labelCount": "{count} sur {total}",
+			"labelAll": "Les {total}",
+			"labelNone": "Aucune",
+			"apply": "Appliquer",
+			"replaceAssigneesHint": "Les tâches sélectionnées auront exactement ces responsables. Les personnes assignées qui ne sont pas listées ici seront retirées.",
+			"success": "{count} tâche modifiée. | {count} tâches modifiées.",
+			"rowSelected": "Sélectionnée",
+			"bucket": "Colonne",
+			"chooseAnotherProject": "Choisir un autre projet",
+			"defaultBucket": "{title} (colonne par défaut)"
 		}
 	},
 	"team": {
@@ -953,12 +1512,14 @@
 				"header": "Supprimer l’équipe",
 				"text1": "Supprimer cette équipe et tous ses membres ?",
 				"text2": "Tous les membres de l'équipe perdront leur accès aux projets partagés avec cette équipe. Ceci NE PEUT PAS ÊTRE ANNULÉ !",
+				"cleanupText": "Les membres de l'équipe qui perdent ainsi l'accès à des projets perdront aussi :",
 				"success": "Équipe supprimée."
 			},
 			"deleteUser": {
 				"header": "Retirer un·e utilisateur·rice de l’équipe",
 				"text1": "Retirer cette personne de l’équipe ?",
 				"text2": "Ils et elles perdront l’accès à tous les projets auxquels cette équipe a accès. Ceci NE PEUT PAS ÊTRE ANNULÉ !",
+				"cleanupText": "Sur les projets auxquels cet utilisateur perd l'accès, il perdra aussi :",
 				"success": "Utilisateur·rice retiré·e de l’équipe."
 			},
 			"leave": {
@@ -992,6 +1553,7 @@
 		"task": {
 			"title": "Page de tâche",
 			"done": "Marquer la tâche comme terminée ou non",
+			"doneAndBack": "Marquer la tâche comme terminée et revenir",
 			"assign": "Assigner cette tâche à un utilisateur",
 			"labels": "Ajouter des étiquettes à cette tâche",
 			"dueDate": "Modifier la date d’échéance de cette tâche",
@@ -1005,7 +1567,11 @@
 			"priority": "Changer la priorité de cette tâche",
 			"favorite": "Marquer cette tâche comme favorite ou non",
 			"openProject": "Ouvrir le projet de cette tâche",
-			"save": "Enregistrer la tâche en cours"
+			"save": "Enregistrer la tâche en cours",
+			"copyIdentifier": "Copier l'identifiant de la tâche",
+			"copyIdentifierAndTitle": "Copier l'identifiant et le titre de la tâche",
+			"copyIdentifierTitleAndUrl": "Copier l'identifiant, le titre et l'URL de la tâche",
+			"copyUrl": "Copier l'URL de la tâche"
 		},
 		"project": {
 			"title": "Vues du projet",
@@ -1028,6 +1594,14 @@
 			"navigateUp": "Mettre en surbrillance la tâche précédente",
 			"open": "Ouvrir la tâche en surbrillance"
 		},
+		"selection": {
+			"title": "Sélection de tâches",
+			"toggle": "Sélectionner ou désélectionner une tâche",
+			"range": "Sélectionner toutes les tâches jusqu'à celle-ci",
+			"toggleFocused": "Sélectionner ou désélectionner la tâche active",
+			"toggleFocusedRow": "Sélectionner ou désélectionner la ligne active du tableau",
+			"clear": "Vider la sélection"
+		},
 		"gantt": {
 			"title": "Diagramme de Gantt",
 			"moveTaskLeft": "Déplacer la tâche vers une date antérieure",
@@ -1037,6 +1611,10 @@
 			"shrinkTaskLeft": "Réduire la tâche à partir de la date de début",
 			"shrinkTaskRight": "Réduire la tâche à partir de la date de fin"
 		}
+	},
+	"update": {
+		"available": "Une nouvelle version de Lamboard est disponible.",
+		"do": "Actualiser"
 	},
 	"menu": {
 		"edit": "Modifier",
@@ -1068,12 +1646,20 @@
 	"notification": {
 		"title": "Notifications",
 		"none": "Vous n’avez pas de notification. Passez une bonne journée !",
+		"explainer": "Les notifications apparaîtront ici quand il se passera quelque chose sur les actions, projets ou tâches que vous suivez.",
+		"read": "Lue",
+		"unread": "Non lue",
 		"markAllRead": "Marquer toutes les notifications comme lues",
-		"markAllReadSuccess": "Toutes les notifications ont bien été marquées comme lues."
+		"markAllReadSuccess": "Toutes les notifications ont bien été marquées comme lues.",
+		"subscribeFeed": "S'abonner aux notifications par flux Atom",
+		"clearAll": "Effacer les notifications",
+		"clearAllSuccess": "Toutes les notifications ont été effacées.",
+		"loadMore": "Charger les notifications plus anciennes"
 	},
 	"quickActions": {
 		"commands": "Commandes",
 		"placeholder": "Saisir une commande ou une recherche…",
+		"hint": "Utilisez {project} pour limiter la recherche à un projet. Combinez {project} ou {label} (étiquettes) avec une recherche pour trouver une tâche avec ces étiquettes ou dans ce projet. Utilisez {assignee} pour ne chercher que des équipes. Chercher un nombre trouve la tâche qui porte ce numéro, celui affiché sur la tâche ou celui de son URL.",
 		"tasks": "Tâches",
 		"projects": "Projets",
 		"teams": "Équipes",
@@ -1083,11 +1669,22 @@
 		"newTeam": "Saisir le nom de la nouvelle équipe…",
 		"createTask": "Créer une tâche dans le projet ({title})",
 		"createProject": "Créer un projet",
+		"removePrefillDescription": "Retirer la description",
+		"results": "Aucun résultat | {count} résultat | {count} résultats",
+		"resultTypes": {
+			"command": "Commande",
+			"task": "Tâche",
+			"project": "Projet",
+			"team": "Équipe",
+			"label": "Étiquette"
+		},
 		"cmds": {
 			"newTask": "Nouvelle tâche",
 			"newProject": "Nouveau projet",
 			"newTeam": "Nouvelle équipe"
-		}
+		},
+		"title": "Recherche et actions rapides",
+		"notLoggedIn": "Connectez-vous d'abord dans la fenêtre principale de Lamboard."
 	},
 	"reaction": {
 		"reactedWith": "{user} a réagi avec {value}",
@@ -1119,15 +1716,31 @@
 		"1023": "Vous n'avez pas la permission de faire cela avec le partage de liens.",
 		"1024": "Données demandées non valides pour le champ {field} de type {type}.",
 		"1025": "Le fuseau horaire '{timezone}' n'est pas valide. Veuillez sélectionner un fuseau horaire valide dans la liste.",
+		"1035": "Aucun changement d'adresse e-mail n'attend de confirmation.",
+		"1036": "Patientez une minute avant de demander un nouvel e-mail de confirmation.",
+		"1038": "Le scope personnalisé défini par le fournisseur OIDC est mal formé. Vérifiez que le fournisseur OpenID renseigne correctement les données de ce scope, en particulier un oidcID.",
+		"1039": "Ce code TOTP a déjà été utilisé. Attendez le code suivant.",
+		"1040": "Ce compte est verrouillé après trop de tentatives de connexion échouées. Réinitialisez votre mot de passe pour le déverrouiller.",
+		"1041": "Trop de tentatives échouées. Patientez quelques minutes et réessayez.",
+		"1042": "Vous pouvez avoir au plus 20 jetons CalDAV. Supprimez-en un avant d'en créer un nouveau.",
 		"2001": "L’identifiant ne peut pas être vide ou égal à 0.",
 		"2002": "Certaines des données de la requête étaient invalides.",
 		"2003": "Le fuseau horaire '{timezone}' est invalide.",
+		"2005": "Ce lien d'invitation est invalide ou expiré.",
+		"2006": "Ce lien d'invitation n'existe pas.",
+		"2007": "Les équipes gérées par un service externe ne peuvent pas être associées à un lien d'invitation.",
 		"3001": "Ce projet n’existe pas.",
 		"3004": "Vous devez avoir les droits en lecture sur ce projet pour effectuer cette action.",
 		"3005": "Le nom du projet ne peut pas être vide.",
 		"3006": "Le partage de ce projet n’existe pas.",
 		"3007": "Un projet avec cet identifiant existe déjà.",
 		"3008": "Le projet est archivé et ne peut donc être consulté qu’en lecture seule. Ceci est également vrai pour toutes les tâches associées à ce projet.",
+		"3016": "Le projet parent est archivé. Désarchivez-le d'abord.",
+		"3017": "Le projet par défaut doit être un projet dans lequel vous pouvez écrire.",
+		"3018": "Ce projet est dans la corbeille. Restaurez-le d'abord.",
+		"3019": "Le projet parent est dans la corbeille. Restaurez-le d'abord.",
+		"3020": "Cette arborescence de projets est trop grande pour être déplacée sous le projet parent choisi.",
+		"3022": "Des utilisateurs perdraient l'accès à des projets contenant des webhooks ou des liens de partage qui leur appartiennent (webhooks : {webhooks}, liens de partage : {link_shares}).",
 		"4001": "Le titre de la tâche ne peut pas être vide.",
 		"4002": "La tâche n’existe pas.",
 		"4003": "Toutes les tâches de modification en bloc doivent appartenir au même projet.",
@@ -1151,6 +1764,11 @@
 		"4021": "Cet utilisateur est déjà assigné à cette tâche.",
 		"4022": "Veuillez indiquer à quelle date la date de rappel est relative.",
 		"4023": "Impossible de créer un cycle de relation de tâches.",
+		"4034": "Le fichier n'existe pas.",
+		"4035": "Le fichier envoyé dépasse la taille maximale configurée.",
+		"4040": "Cette tâche est dans la corbeille.",
+		"4041": "Cette arborescence de tâches est trop grande pour ajouter d'autres sous-tâches ou tâches parentes.",
+		"4043": "Trop de tâches sélectionnées pour une seule modification groupée.",
 		"6001": "Le nom de l'équipe ne peut pas être vide.",
 		"6002": "L’équipe n’existe pas.",
 		"6004": "L’équipe a déjà accès à ce projet.",
@@ -1170,6 +1788,7 @@
 		"10003": "Vous ne pouvez pas supprimer la dernière colonne d’un projet.",
 		"10004": "Vous ne pouvez pas ajouter la tâche à cette colonne car elle a déjà dépassé la limite de tâches qu’elle peut contenir.",
 		"10005": "Il ne peut y avoir qu’une seule colonne pour les tâches terminées par projet.",
+		"10007": "Une vue de projet peut avoir au plus 100 colonnes.",
 		"11001": "Le filtre enregistré n’existe pas.",
 		"11002": "Les filtres enregistrés ne sont pas disponibles pour les partages de liens.",
 		"12001": "Le type d’entité d’abonnement est invalide.",
@@ -1180,6 +1799,32 @@
 		"13003": "Le jeton de partage de lien fourni est invalide.",
 		"14001": "Le jeton api fourni n'est pas valide.",
 		"14002": "La permission {permission} du groupe {group} est invalide.",
+		"14005": "Une migration depuis ce service est déjà en cours. Attendez qu'elle se termine.",
+		"14009": "Le fichier zip fourni ne contient pas de fichier de données Vikunja. Vérifiez que vous envoyez bien un export Vikunja.",
+		"14010": "Le fichier fourni n'a pas pu être lu. Vérifiez qu'il s'agit d'un fichier d'export valide.",
+		"14011": "Le fichier fourni n'est pas un fichier zip valide.",
+		"14012": "Le fichier fourni ne contient aucune donnée.",
+		"14013": "L'export a été créé avec une version de Vikunja trop ancienne pour être importée. Créez un nouvel export avec une version plus récente.",
+		"14016": "La configuration de l'import n'a pas pu être lue. Vérifiez qu'il s'agit d'un objet JSON valide.",
+		"14018": "L'import contient plus d'éléments que le maximum configuré.",
+		"14019": "L'état de la migration est invalide ou expiré. Relancez la migration.",
+		"14020": "Un projet de l'import a plus de vues que le maximum autorisé.",
+		"14021": "L'import a dépassé les ressources qui lui sont allouées.",
+		"14041": "La colonne {column} est associée plusieurs fois. Associez chaque colonne à un seul attribut.",
+		"14042": "La ligne {row} du fichier CSV a plus de {max} étiquettes.",
+		"14201": "Planka a refusé les identifiants fournis. Vérifiez l'URL et la clé d'API, ou le nom d'utilisateur et le mot de passe.",
+		"14202": "Le compte Planka exige une étape de connexion supplémentaire (code à deux facteurs ou acceptation des conditions). Connectez-vous une fois à Planka dans le navigateur, ou utilisez une clé d'API plutôt que le nom d'utilisateur et le mot de passe.",
+		"14203": "Il faut une URL Planka et soit une clé d'API, soit un nom d'utilisateur et un mot de passe.",
+		"14204": "Impossible de joindre une API Planka à cette URL. Vérifiez l'URL et que Lamboard peut accéder à l'instance.",
+		"14205": "L'URL Planka pointe vers une adresse de réseau privé ou local, bloquée par défaut par Lamboard. Un administrateur peut l'autoriser en réglant outgoingrequests.allownonroutableips sur true.",
+		"14301": "Kaneo a refusé la clé d'API.",
+		"14302": "Saisissez l'URL d'une instance Kaneo et une clé d'API.",
+		"14303": "L'URL n'a pas renvoyé de liste d'espaces de travail Kaneo.",
+		"14304": "L'instance Kaneo pointe vers une adresse privée ou locale bloquée par les réglages de requêtes sortantes de Lamboard.",
+		"14305": "Lamboard n'a pas pu joindre l'instance Kaneo.",
+		"15002": "Ce compte chez le fournisseur d'identité est déjà lié à un autre compte Lamboard.",
+		"15003": "Vous avez déjà lié un compte de ce fournisseur. Déliez-le d'abord.",
+		"15004": "Ce compte lié n'existe pas.",
 		"error": "Erreur",
 		"success": "Succès",
 		"0001": "Vous n’avez pas le droit de faire cela."
@@ -1188,7 +1833,8 @@
 		"title": "À propos",
 		"version": "Version : {version}",
 		"frontendVersion": "Version de l'interface : {version}",
-		"apiVersion": "Version de l'API : {version}"
+		"apiVersion": "Version de l'API : {version}",
+		"proActive": "Pro actif"
 	},
 	"time": {
 		"units": {
@@ -1198,7 +1844,8 @@
 			"days": "jour|jours",
 			"weeks": "semaine|semaines",
 			"years": "année|années"
-		}
+		},
+		"justNow": "à l'instant"
 	},
 	"fork": {
 		"kanban": {
@@ -1334,6 +1981,200 @@
 			"menu": "Menu",
 			"home": "Accueil",
 			"projects": "Projets"
+		},
+		"upcoming": {
+			"starts": "Début {at}",
+			"ends": "Fin {at}"
+		},
+		"kanbanColumns": {
+			"section": "Colonnes Kanban",
+			"help": "Colonnes créées dans chaque nouveau kanban, dans cet ordre. Les kanbans existants ne changent pas.",
+			"title": "Colonne {n}",
+			"default": "Nouvelles tâches",
+			"done": "Terminé",
+			"moveUp": "Monter",
+			"moveDown": "Descendre",
+			"remove": "Supprimer la colonne",
+			"add": "Ajouter une colonne",
+			"reset": "Revenir à To-Do, Doing, Done"
 		}
+	},
+	"timeTracking": {
+		"title": "Suivi du temps",
+		"stop": "Arrêter le chronomètre",
+		"running": "Chronomètre en cours",
+		"logTime": "Saisir du temps",
+		"editEntry": "Modifier l’entrée",
+		"commentLabel": "Commentaire",
+		"form": {
+			"task": "Tâche",
+			"taskSearch": "Rechercher une tâche…",
+			"commentPlaceholder": "Sur quoi avez-vous travaillé ?",
+			"save": "Enregistrer l’entrée",
+			"startTimer": "Démarrer le chronomètre",
+			"update": "Mettre à jour l’entrée",
+			"smartFill": "Reprendre depuis la dernière entrée",
+			"endsSpanningEntriesAt": "Démarrer ce chronomètre arrête vos entrées en cours à {time}.",
+			"privateHint": "Sans projet ni tâche, vous seul voyez cette entrée."
+		},
+		"list": {
+			"emptyTask": "Aucun temps saisi pour cette tâche.",
+			"emptyFiltered": "Aucun temps saisi pour ces filtres.",
+			"total": "Total",
+			"pageTotal": "Total de la page",
+			"time": "Horaire",
+			"duration": "Durée"
+		},
+		"browse": {
+			"selectRange": "Choisir une période",
+			"userSearch": "Rechercher un utilisateur…"
+		},
+		"noProject": "Aucun projet"
+	},
+	"admin": {
+		"title": "Administration",
+		"labels": {
+			"users": "Utilisateurs",
+			"tasks": "Tâches"
+		},
+		"overview": {
+			"shares": "Partages",
+			"linkSharesShort": "lien",
+			"teamSharesShort": "équipe",
+			"userSharesShort": "utilisateur",
+			"version": "Version",
+			"license": "Licence",
+			"licenseValidUntil": "Valide jusqu’au",
+			"licenseExpiresIn": "dans {days} jours",
+			"licenseLastVerified": "Dernière vérification",
+			"licenseNever": "jamais",
+			"licenseLastCheckFailed": "la dernière vérification a échoué",
+			"licenseFeatures": "Fonctions",
+			"licenseInstance": "ID de l’instance",
+			"licenseManage": "Gérer"
+		},
+		"searchUsersPlaceholder": "Rechercher par nom d’utilisateur ou e-mail…",
+		"users": {
+			"status": "Statut",
+			"details": "Détails",
+			"detailsTitle": "Utilisateur : {username}",
+			"issuer": "Fournisseur",
+			"issuerLocal": "Local",
+			"issuerUrl": "URL du fournisseur",
+			"subject": "Identifiant (subject)",
+			"statusActive": "Actif",
+			"statusEmailConfirmation": "Confirmation de l’e-mail requise",
+			"statusDisabled": "Désactivé",
+			"statusLocked": "Compte verrouillé",
+			"isAdminLabel": "Administrateur",
+			"addUser": "Ajouter un utilisateur",
+			"createTitle": "Créer un utilisateur",
+			"nameLabel": "Nom",
+			"skipEmailConfirm": "Ne pas demander de confirmation de l’e-mail",
+			"createSubmit": "Créer l’utilisateur",
+			"saveButton": "Enregistrer les modifications",
+			"newPasswordLabel": "Nouveau mot de passe",
+			"setPassword": "Définir le mot de passe",
+			"setPasswordSuccess": "Le mot de passe de {username} a été mis à jour.",
+			"sendResetEmail": "Envoyer un e-mail de réinitialisation du mot de passe",
+			"sendResetEmailSuccess": "Un e-mail de réinitialisation a été envoyé à {username}.",
+			"editSettings": "Modifier les paramètres",
+			"settingsTitle": "Paramètres de {username}",
+			"settingsEditingOther": "Vous modifiez les paramètres de {username}, pas les vôtres. Les changements s’appliquent à son compte.",
+			"backToUsers": "Retour aux utilisateurs",
+			"createdSuccess": "Utilisateur {username} créé.",
+			"updatedSuccess": "Utilisateur {username} mis à jour.",
+			"deletedSuccess": "Utilisateur {username} supprimé.",
+			"deleteScheduledSuccess": "{username} va recevoir un e-mail de confirmation pour programmer la suppression.",
+			"confirmDeleteTitle": "Supprimer l’utilisateur ?",
+			"confirmDeleteIntro": "Comment supprimer l’utilisateur {username} ?",
+			"deleteModeScheduled": "Programmer la suppression",
+			"deleteModeScheduledHelp": "L’utilisateur reçoit un e-mail de confirmation, comme s’il demandait lui-même la suppression de son compte.",
+			"deleteModeNow": "Supprimer maintenant",
+			"deleteModeNowHelp": "L’utilisateur et toutes ses données sont supprimés immédiatement. Cette action est irréversible."
+		},
+		"projects": {
+			"ownerLabel": "Propriétaire",
+			"reassignOwner": "Changer de propriétaire",
+			"reassignTitle": "Changer le propriétaire de {title}",
+			"reassignedSuccess": "Le propriétaire du projet a été changé.",
+			"newOwnerLabel": "Nouveau propriétaire",
+			"searchPlaceholder": "Rechercher des projets…",
+			"filterByOwner": "Filtrer par propriétaire",
+			"hideDefaultProjects": "Masquer les projets par défaut"
+		},
+		"inviteLinks": {
+			"title": "Liens d’invitation",
+			"create": "Créer un lien d’invitation",
+			"name": "Nom du lien",
+			"teams": "Équipes à rejoindre",
+			"maxUses": "Nombre d’utilisations maximum",
+			"unlimited": "Illimité",
+			"uses": "Utilisations",
+			"expiresAt": "Expire le",
+			"neverExpires": "N’expire jamais",
+			"createdBy": "Créé par",
+			"skipEmailConfirm": "Ne pas demander de confirmation de l’e-mail",
+			"shownOnce": "Ce lien ne s’affiche qu’une fois. Copiez-le avant de fermer cette fenêtre.",
+			"url": "Lien d’invitation",
+			"copy": "Copier le lien",
+			"copied": "Lien copié",
+			"delete": "Supprimer le lien d’invitation",
+			"deleteConfirm": "Supprimer « {name} » ? Il ne sera plus possible de s’inscrire avec ce lien. Les comptes existants restent actifs.",
+			"deleted": "Lien d’invitation supprimé.",
+			"empty": "Aucun lien d’invitation. Créez-en un pour inviter des personnes sur cette instance.",
+			"futureExpiry": "Choisissez une date d’expiration dans le futur.",
+			"creatorDeleted": "Utilisateur supprimé"
+		}
+	},
+	"trash": {
+		"restoreSuccess": "La tâche a été restaurée.",
+		"deleteForeverSuccess": "La tâche a été supprimée définitivement.",
+		"emptySuccess": "La corbeille a été vidée.",
+		"title": "Corbeille",
+		"restore": "Restaurer",
+		"deleteForever": "Supprimer définitivement",
+		"empty": "Vider la corbeille",
+		"noTasks": "Aucune tâche dans la corbeille.",
+		"deletedBy": "Supprimée par {user} {since}",
+		"deleted": "Supprimée {since}",
+		"daysLeft": "Supprimée définitivement aujourd'hui | Supprimée définitivement dans {count} jour | Supprimée définitivement dans {count} jours",
+		"deleteForeverModal": {
+			"header": "Supprimer cette tâche définitivement",
+			"text": "Cela supprime définitivement « {task} » avec ses commentaires, pièces jointes, rappels et relations. Ses entrées de temps restent dans le projet. Action irréversible."
+		},
+		"emptyModal": {
+			"text": "Aucune tâche que vous pouvez supprimer. | Cela supprime définitivement 1 tâche. Action irréversible. | Cela supprime définitivement {count} tâches. Action irréversible.",
+			"byOthers": "L'une d'elles a été placée dans la corbeille par quelqu'un d'autre. | {count} d'entre elles ont été placées dans la corbeille par d'autres personnes.",
+			"includeOthers": "Supprimer aussi les tâches placées dans la corbeille par d'autres personnes"
+		},
+		"open": "Ouvrir la corbeille",
+		"taskInTrash": "Cette tâche est dans la corbeille. Elle a été supprimée {since}.",
+		"taskInTrashBy": "Cette tâche est dans la corbeille. {user} l'a supprimée {since}.",
+		"taskInTrashTitle": "Tâche dans la corbeille",
+		"inTrash": "Dans la corbeille",
+		"daysLeftShort": "supprimée définitivement aujourd'hui | {count} jour restant | {count} jours restants",
+		"deletedByYou": "Supprimée par vous {since}",
+		"taskInTrashByYou": "Cette tâche est dans la corbeille. Vous l'avez supprimée {since}.",
+		"tabs": {
+			"label": "Sections de la corbeille"
+		},
+		"restoreProjectSuccess": "Le projet a été restauré.",
+		"restoreParentProject": "Restaurer le projet parent",
+		"deleteProjectForeverSuccess": "Le projet a été supprimé définitivement.",
+		"noProjects": "Aucun projet dans la corbeille.",
+		"subProjects": "+{count} sous-projet | +{count} sous-projets",
+		"deleteProjectForeverModal": {
+			"header": "Supprimer ce projet définitivement",
+			"text": "Cela supprime définitivement « {project} » avec ses sous-projets, tâches, vues et partages. Les entrées de temps restent aux personnes qui les ont saisies, sans projet. Action irréversible."
+		},
+		"emptyProjectsModal": {
+			"text": "Aucun projet que vous pouvez supprimer. | Cela supprime définitivement 1 projet et tout son contenu. Action irréversible. | Cela supprime définitivement {count} projets et tout leur contenu. Action irréversible.",
+			"byOthers": "L'un d'eux a été placé dans la corbeille par quelqu'un d'autre. | {count} d'entre eux ont été placés dans la corbeille par d'autres personnes.",
+			"includeOthers": "Supprimer aussi les projets placés dans la corbeille par d'autres personnes"
+		},
+		"projectInTrash": "Ce projet est dans la corbeille. Il a été supprimé {since}.",
+		"projectInTrashBy": "Ce projet est dans la corbeille. {user} l'a supprimé {since}.",
+		"projectInTrashByYou": "Ce projet est dans la corbeille. Vous l'avez supprimé {since}."
 	}
 }

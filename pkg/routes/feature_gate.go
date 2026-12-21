@@ -17,6 +17,7 @@
 package routes
 
 import (
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"github.com/labstack/echo/v5"
 )
@@ -25,7 +26,7 @@ import (
 func RequireFeature(f license.Feature) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
-			if !license.IsFeatureEnabled(f) {
+			if !forkfeatures.IsEnabled(f) {
 				return echo.ErrNotFound
 			}
 			return next(c)

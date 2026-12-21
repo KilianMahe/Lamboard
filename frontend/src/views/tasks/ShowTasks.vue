@@ -71,14 +71,14 @@
 				{{ $t('task.show.overdue') }}
 			</FancyCheckbox>
 		</p>
-		<template v-if="!loading && (!tasks || tasks.length === 0) && showNothingToDo">
+		<template v-if="!loading && (!visibleTasks || visibleTasks.length === 0) && showNothingToDo">
 			<h3 class="has-text-centered mbs-6">
 				{{ $t('task.show.noTasks') }}
 			</h3>
 			<LlamaCool class="llama-cool" />
 		</template>
 
-		<!-- Fork: on the overview, current tasks are grouped by project -->
+		<!-- Fork: on the overview, tasks are grouped by root project, then by child project (ticket #36) -->
 		<template v-if="hasTasks && groupByProject">
 			<Card
 				v-for="group in projectGroups"
@@ -87,6 +87,7 @@
 				class="has-overflow fork-task-group"
 				:has-content="false"
 				:loading="loading"
+				data-cy="forkTaskGroup"
 			>
 				<RouterLink
 					:to="{name: 'project.index', params: {projectId: group.projectId}}"
@@ -96,14 +97,13 @@
 						v-if="group.color"
 						:color="group.color"
 					/>
-					<span
-						v-if="group.parentTitle"
-						class="fork-task-group__parent"
-					>{{ group.parentTitle }} ›</span>
 					<span class="fork-task-group__title">{{ group.title }}</span>
-					<span class="fork-task-group__count">{{ group.tasks.length }}</span>
+					<span class="fork-task-group__count">{{ group.total }}</span>
 				</RouterLink>
-				<ul class="p-2 tasks">
+				<ul
+					v-if="group.tasks.length > 0"
+					class="p-2 tasks"
+				>
 					<li
 						v-for="task in group.tasks"
 						:key="task.id"
@@ -117,6 +117,38 @@
 						/>
 					</li>
 				</ul>
+				<section
+					v-for="child in group.children"
+					:key="child.projectId"
+					class="fork-task-subgroup"
+					data-cy="forkTaskSubgroup"
+				>
+					<RouterLink
+						:to="{name: 'project.index', params: {projectId: child.projectId}}"
+						class="fork-task-subgroup__header"
+					>
+						<ColorBubble
+							v-if="child.color"
+							:color="child.color"
+						/>
+						<span class="fork-task-subgroup__title">{{ child.title }}</span>
+						<span class="fork-task-group__count">{{ child.tasks.length }}</span>
+					</RouterLink>
+					<ul class="p-2 tasks">
+						<li
+							v-for="task in child.tasks"
+							:key="task.id"
+						>
+							<SingleTaskInProject
+								:show-project="task.project_id !== child.projectId"
+								:hide-project="task.project_id === child.projectId"
+								:the-task="task"
+								:can-mark-as-done="(projectList.projects[task.project_id]?.max_permission ?? 0) > PERMISSIONS.READ"
+								@taskUpdated="updateTasks"
+							/>
+						</li>
+					</ul>
+				</section>
 			</Card>
 		</template>
 		<Card
@@ -128,11 +160,12 @@
 		>
 			<ul class="p-2 tasks">
 				<li
-					v-for="task in tasks"
+					v-for="task in visibleTasks"
 					:key="task.id"
 				>
 					<SingleTaskInProject
 						:show-project="true"
+						:range-date="rangeDateHint(task.id)"
 						:the-task="task"
 						:can-mark-as-done="(projectList.projects[task.project_id]?.max_permission ?? 0) > PERMISSIONS.READ"
 						@taskUpdated="updateTasks"
@@ -175,6 +208,8 @@ import {useTasks} from '@/composables/useTasks'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import type {TaskScope} from '@/client/queries/tasks'
 import {PERMISSIONS} from '@/constants/permissions'
+import {groupTasksByRootProject} from '@/helpers/forkOverviewGroups'
+import {hasAnyDate, upcomingDate, upcomingDateFilter, type UpcomingDate} from '@/helpers/forkUpcomingRange'
 
 const props = withDefaults(defineProps<{
 	dateFrom?: Date | string,
@@ -249,32 +284,44 @@ const pageTitle = computed(() => {
 			until: formatDate(props.dateTo, 'LL'),
 		})
 })
-const hasTasks = computed(() => tasks.value && tasks.value.length > 0)
-
-// Fork: groups keep the order of the task list (the first task of a project places its group),
-// except the user's default project, which always comes first.
-const projectGroups = computed(() => {
-	const groups = new Map<number, {projectId: number, title: string, parentTitle?: string, color: string, tasks: NonNullable<typeof tasks.value>}>()
-	for (const task of tasks.value ?? []) {
-		let group = groups.get(task.project_id)
-		if (!group) {
-			const project = projectList.projects[task.project_id]
-			const parent = project?.parent_project_id ? projectList.projects[project.parent_project_id] : undefined
-			group = {
-				projectId: task.project_id,
-				title: project ? getProjectTitle(project) : `#${task.project_id}`,
-				parentTitle: parent ? getProjectTitle(parent) : undefined,
-				color: project?.hex_color ?? '',
-				tasks: [],
-			}
-			groups.set(task.project_id, group)
-		}
-		group.tasks.push(task)
+// Fork: on Upcoming, keep the tasks in the period (or without any date when asked), sorted by
+// the date that puts them there. filter_include_nulls lets through tasks missing any one of the
+// dates, so the period is checked again here.
+const rangeDates = computed(() => {
+	const dates = new Map<number, UpcomingDate>()
+	if (showAll.value || props.dateFrom === undefined || props.dateTo === undefined) {
+		return dates
 	}
-	const defaultProjectId = authStore.settings.default_project_id
-	return [...groups.values()].sort((a, b) =>
-		Number(b.projectId === defaultProjectId) - Number(a.projectId === defaultProjectId))
+	for (const task of tasks.value ?? []) {
+		const date = upcomingDate(task, props.dateFrom, props.dateTo, props.showOverdue)
+		if (date) {
+			dates.set(task.id, date)
+		}
+	}
+	return dates
 })
+const visibleTasks = computed(() => {
+	if (showAll.value) {
+		return tasks.value
+	}
+	const inRange = (tasks.value ?? []).filter(task => rangeDates.value.has(task.id))
+		.sort((a, b) => rangeDates.value.get(a.id)!.date.getTime() - rangeDates.value.get(b.id)!.date.getTime())
+	const withoutDate = props.showNulls ? (tasks.value ?? []).filter(task => !hasAnyDate(task)) : []
+	return [...inRange, ...withoutDate]
+})
+function rangeDateHint(taskId: number) {
+	const date = rangeDates.value.get(taskId)
+	return date && date.kind !== 'due' ? date : undefined
+}
+const hasTasks = computed(() => visibleTasks.value && visibleTasks.value.length > 0)
+
+// Fork: groups by root project, then child project (helpers/forkOverviewGroups.ts).
+const projectGroups = computed(() => groupTasksByRootProject(
+	tasks.value ?? [],
+	projectList.projects,
+	getProjectTitle,
+	authStore.settings.default_project_id,
+))
 const userAuthenticated = computed(() => authStore.authenticated)
 const loading = taskQuery.isFetching
 const showLoading = useDelayedLoading(loading)
@@ -343,16 +390,9 @@ async function loadPendingTasks(from: Date|string|undefined, to: Date|string|und
 		expand: ['comment_count', 'is_unread'],
 	}
 
-	if (!showAll.value) {
-
-		params.filter += ` && due_date < '${to instanceof Date ? to.toISOString() : to}'`
-
-		// NOTE: Ideally we could also show tasks with a start or end date in the specified range, but the api
-		//       is not capable (yet) of combining multiple filters with 'and' and 'or'.
-
-		if (!props.showOverdue) {
-			params.filter += ` && due_date > '${from instanceof Date ? from.toISOString() : from}'`
-		}
+	if (!showAll.value && from !== undefined && to !== undefined) {
+		// Fork: due, start or end date in the period (see helpers/forkUpcomingRange.ts).
+		params.filter += ` && (${upcomingDateFilter(from, to, props.showOverdue)})`
 	}
 
 	// Add label filtering
@@ -415,9 +455,25 @@ watchEffect(() => setTitle(pageTitle.value))
 	}
 }
 
-.fork-task-group__parent {
-	color: var(--grey-500);
-	font-weight: 500;
+.fork-task-subgroup {
+	border-block-start: 1px solid var(--grey-100);
+	margin-inline: .5rem;
+}
+
+.fork-task-subgroup__header {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .6rem .5rem 0;
+	color: var(--grey-600);
+	font-size: .9rem;
+	font-weight: 600;
+
+	.color-bubble {
+		block-size: 8px;
+		inline-size: 8px;
+		flex: 0 0 8px;
+	}
 }
 
 .fork-task-group__count {

@@ -114,9 +114,30 @@
     }
 
     .fork-sidebar-bottom {
-      margin-block-end: .5rem;
+      margin-block-end: .25rem;
       padding-block-start: .5rem;
       border-block-start: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    // Ticket #37 : pied du menu toujours visible, seule la liste des projets défile.
+    .fork-sidebar-footer {
+      position: sticky;
+      inset-block-end: -1rem; // compense le padding bas du menu
+      padding-block-end: 1rem;
+      background: var(--fork-shell-background) fixed;
+      z-index: 1;
+
+      .menu-bottom-link {
+        padding-block: .25rem .5rem;
+        color: var(--fork-shell-text-muted);
+        opacity: .7;
+        font-size: .75rem;
+
+        &:hover,
+        &:focus-visible {
+          opacity: 1;
+        }
+      }
     }
   }
 }

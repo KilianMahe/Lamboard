@@ -97,6 +97,8 @@ export function createUserSettingsDraft(settings: DeepReadonly<UserSettings>): U
 			...settings.frontend_settings,
 			quick_add_default_reminders: settings.frontend_settings.quick_add_default_reminders
 				.map(reminder => ({...reminder})),
+			fork_kanban_default_buckets: settings.frontend_settings.fork_kanban_default_buckets
+				?.map(column => ({...column})),
 		},
 	}
 }

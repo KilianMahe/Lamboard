@@ -26,6 +26,7 @@ import (
 
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/initialize"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/log"
@@ -126,7 +127,7 @@ var userSetAdminCmd = &cobra.Command{
 	},
 	Run: func(_ *cobra.Command, args []string) {
 		// Refuse on a free instance; the is_admin bypass is gated by the admin-panel entitlement everywhere else.
-		if !license.IsFeatureEnabled(license.FeatureAdminPanel) {
+		if !forkfeatures.IsEnabled(license.FeatureAdminPanel) {
 			log.Fatalf("The admin-panel license feature is not active; refusing to change the is_admin flag.")
 		}
 

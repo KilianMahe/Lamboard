@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/log"
 
@@ -478,7 +479,7 @@ func GetAPITokenRoutes() map[string]APITokenRoute {
 		for _, feature := range licenseFeaturesForRoute(rd.Path) {
 			enabled, checked := featureEnabled[feature]
 			if !checked {
-				enabled = license.IsFeatureEnabled(feature)
+				enabled = forkfeatures.IsEnabled(feature)
 				featureEnabled[feature] = enabled
 			}
 			if !enabled {

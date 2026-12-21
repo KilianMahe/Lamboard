@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"code.vikunja.io/api/pkg/config"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/mail"
 
 	"code.vikunja.io/api/pkg/events"
@@ -277,6 +278,8 @@ func TestInviteLinkRegistration(t *testing.T) {
 }
 
 func TestInviteLinkUnavailable(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	for _, token := range []string{"unknown", "expired", "exhausted", "feature-off"} {
 		t.Run(token, func(t *testing.T) {
 			s, _ := inviteLinkSetup(t)

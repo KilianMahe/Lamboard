@@ -24,6 +24,7 @@ import (
 
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/user"
 	"code.vikunja.io/api/pkg/web"
@@ -709,7 +710,7 @@ func addTimeEntriesCountToTasks(s *xorm.Session, a web.Auth, taskIDs []int64, ta
 	if _, isShare := a.(*LinkSharing); isShare {
 		return nil
 	}
-	if !license.IsFeatureEnabled(license.FeatureTimeTracking) {
+	if !forkfeatures.IsEnabled(license.FeatureTimeTracking) {
 		return nil
 	}
 	if len(taskIDs) == 0 {

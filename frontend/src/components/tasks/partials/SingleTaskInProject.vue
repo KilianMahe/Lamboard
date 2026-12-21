@@ -124,6 +124,16 @@
 					</template>
 				</Popup>
 
+				<time
+					v-if="rangeDate"
+					v-tooltip="formatDateLong(rangeDate.date)"
+					:datetime="formatISO(rangeDate.date)"
+					class="is-italic fork-range-date"
+					data-cy="forkRangeDate"
+				>
+					{{ $t(rangeDate.kind === 'start' ? 'fork.upcoming.starts' : 'fork.upcoming.ends', {at: formatDisplayDate(rangeDate.date)}) }}
+				</time>
+
 				<span>
 					<span
 						v-if="(task.attachments?.length ?? 0) > 0"
@@ -254,6 +264,8 @@ const props = withDefaults(defineProps<{
 	canMarkAsDone?: boolean,
 	subtasks?: ListViewTaskNode[],
 	selection?: Pick<TaskSelection, 'isSelected' | 'rowListeners'>,
+	// Fork: on Upcoming, the start or end date that puts the task in the period
+	rangeDate?: {kind: 'due' | 'start' | 'end', date: Date},
 }>(), {
 	isArchived: false,
 	showProject: false,
@@ -262,6 +274,7 @@ const props = withDefaults(defineProps<{
 	canMarkAsDone: true,
 	subtasks: () => [],
 	selection: undefined,
+	rangeDate: undefined,
 })
 
 const emit = defineEmits<{
@@ -434,6 +447,11 @@ defineExpose({
 				border-radius: 3px;
 			}
 		}
+	}
+
+	.fork-range-date {
+		display: inline-block;
+		margin-inline-start: 5px;
 	}
 
 	&[data-is-overdue] .dueDate {

@@ -20,6 +20,7 @@ import (
 	"testing"
 
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/models"
 	"code.vikunja.io/api/pkg/user"
@@ -37,6 +38,8 @@ func timerConn(userID int64) *Connection {
 }
 
 func TestTimeEntryListener(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	t.Run("a create pushes timer.created with the entry to its owner", func(t *testing.T) {
 		InitHub()
 		conn := timerConn(1)

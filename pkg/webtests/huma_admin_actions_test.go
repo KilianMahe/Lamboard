@@ -25,6 +25,7 @@ import (
 	"code.vikunja.io/api/pkg/config"
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/models"
 	"code.vikunja.io/api/pkg/notifications"
@@ -37,6 +38,8 @@ import (
 // Gate behaviour (404 on non-admin/unlicensed, 401 unauthenticated) is shared by
 // every /api/v2/admin route; covered once here against the overview endpoint.
 func TestHumaAdminOverview(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	t.Run("non-admin user gets 404", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)

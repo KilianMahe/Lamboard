@@ -261,6 +261,15 @@
 		</div>
 	</Card>
 
+	<!-- Fork: default kanban columns (ticket #32) -->
+	<Card
+		:title="$t('fork.kanbanColumns.section')"
+		class="general-settings section-block"
+		:loading="saving"
+	>
+		<ForkKanbanDefaultColumns v-model="settings.frontend_settings.fork_kanban_default_buckets" />
+	</Card>
+
 	<Card
 		v-if="ownAccount && isDesktop"
 		:title="$t('user.settings.sections.desktop')"
@@ -351,6 +360,7 @@ import {RELATION_KINDS} from '@/types/IRelationKind'
 import {isDesktopApp} from '@/helpers/desktopAuth'
 import ShortcutRecorder from '@/components/misc/ShortcutRecorder.vue'
 import Reminders from '@/components/tasks/partials/Reminders.vue'
+import ForkKanbanDefaultColumns from '@/components/fork/ForkKanbanDefaultColumns.vue'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 
 const props = defineProps<{

@@ -24,6 +24,7 @@ import (
 	"testing"
 
 	"code.vikunja.io/api/pkg/db"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/models"
 
@@ -39,6 +40,8 @@ import (
 // The gate is the one v2-specific concern with no model-level equivalent: every
 // time-tracking route 404s on an instance without the feature.
 func TestHumaTimeEntry_LicenseGate(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	t.Run("disabled feature 404s the list", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)

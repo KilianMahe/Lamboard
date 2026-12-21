@@ -23,6 +23,7 @@ import (
 	"testing"
 
 	"code.vikunja.io/api/pkg/db"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/user"
 
@@ -43,6 +44,8 @@ func setDefaultProject(t *testing.T, userID, projectID int64) {
 // The error body shape is covered by TestHuma_ErrorShapeIsRFC9457; this test
 // only asserts gate status codes (404 on failure, matching v1).
 func TestHumaAdminProjects(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	t.Run("non-admin user gets 404", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)

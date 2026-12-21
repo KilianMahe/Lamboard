@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"code.vikunja.io/api/pkg/db"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/user"
 	"code.vikunja.io/api/pkg/web"
@@ -70,6 +71,8 @@ func TestAdminBypass_Project(t *testing.T) {
 
 // Without the admin-panel license, flipping is_admin must not recover the paid bypass.
 func TestAdminBypass_Project_LicenseInactive(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	db.LoadAndAssertFixtures(t)
 	license.ResetForTests()
 	s := db.NewSession()

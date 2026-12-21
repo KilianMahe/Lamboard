@@ -540,17 +540,18 @@ test.describe('Time tracking', () => {
 		})
 	})
 
-	test.describe('without the feature licensed', () => {
+	// Lamboard enables time tracking without a license.
+	test.describe('without a license', () => {
 		test.beforeEach(async () => {
 			await LicenseFactory.disable()
 		})
 
-		test('hides the sidebar entry and blocks the route', async ({authenticatedPage: page}) => {
+		test('keeps the sidebar entry and the route', async ({authenticatedPage: page}) => {
 			await page.goto('/')
-			await expect(page.locator('.menu-container').getByRole('link', {name: 'Time tracking'})).toHaveCount(0)
+			await expect(page.locator('.menu-container').getByRole('link', {name: 'Time tracking'})).toBeVisible()
 
 			await page.goto('/time-tracking')
-			await expect(page.locator('[data-cy="addTimeEntry"]')).not.toBeVisible()
+			await expect(page.locator('[data-cy="addTimeEntry"]')).toBeVisible()
 		})
 	})
 })

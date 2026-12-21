@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/user"
 	"code.vikunja.io/api/pkg/utils"
@@ -201,7 +202,7 @@ func usableInviteLinkQuery(s *xorm.Session, token string) *xorm.Session {
 }
 
 func GetInviteLinkByToken(s *xorm.Session, token string) (*UserInviteLink, error) {
-	if !license.IsFeatureEnabled(license.FeatureUserInvites) {
+	if !forkfeatures.IsEnabled(license.FeatureUserInvites) {
 		return nil, ErrInviteLinkInvalid{}
 	}
 	link := &UserInviteLink{}
@@ -219,7 +220,7 @@ func GetInviteLinkByToken(s *xorm.Session, token string) (*UserInviteLink, error
 }
 
 func RegisterUserViaInviteLink(s *xorm.Session, token string, u *user.User) (*user.User, error) {
-	if !license.IsFeatureEnabled(license.FeatureUserInvites) {
+	if !forkfeatures.IsEnabled(license.FeatureUserInvites) {
 		return nil, ErrInviteLinkInvalid{}
 	}
 	claimed, err := usableInviteLinkQuery(s, token).Incr("uses").Update(&UserInviteLink{})

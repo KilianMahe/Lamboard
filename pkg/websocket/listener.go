@@ -21,6 +21,7 @@ import (
 
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/log"
 	"code.vikunja.io/api/pkg/models"
@@ -91,7 +92,7 @@ type TimeEntryListener struct {
 func (l *TimeEntryListener) Name() string { return "websocket.push." + l.wsEvent }
 
 func (l *TimeEntryListener) Handle(msg *message.Message) error {
-	if !license.IsFeatureEnabled(license.FeatureTimeTracking) {
+	if !forkfeatures.IsEnabled(license.FeatureTimeTracking) {
 		return nil
 	}
 

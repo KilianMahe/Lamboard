@@ -222,6 +222,11 @@ func (tl *TeamProject) ReadAll(s *xorm.Session, a web.Auth, search string, page 
 
 	limit, start := getLimitFromPageIndex(page, perPage)
 
+	// Fork: decided before the query below is built, because IsInstanceAdmin runs its own
+	// query on the same session and would consume the pending Table/Join/Where (this only
+	// happens when the admin panel is enabled, which Lamboard always does).
+	searchReadableTeamsOnly := search != "" && !IsInstanceAdmin(s, a)
+
 	// Get the teams
 	all := []*TeamWithPermission{}
 	query := s.
@@ -229,7 +234,6 @@ func (tl *TeamProject) ReadAll(s *xorm.Session, a web.Auth, search string, page 
 		Join("INNER", "team_projects", "team_id = teams.id").
 		Where("team_projects.project_id = ?", tl.ProjectID).
 		Where(db.ILIKE("teams.name", search))
-	searchReadableTeamsOnly := search != "" && !IsInstanceAdmin(s, a)
 	if searchReadableTeamsOnly {
 		query = query.Where(readableTeamSearchCond(a))
 	}

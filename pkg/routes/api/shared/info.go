@@ -20,7 +20,7 @@ import (
 	"slices"
 
 	"code.vikunja.io/api/pkg/config"
-	"code.vikunja.io/api/pkg/license"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/log"
 	"code.vikunja.io/api/pkg/modules/auth/openid"
 	csvmigrator "code.vikunja.io/api/pkg/modules/migration/csv"
@@ -138,7 +138,7 @@ func buildLegalInfo() LegalInfo {
 // BuildInfo assembles the public instance information returned by GET /info on
 // both API versions.
 func BuildInfo() VikunjaInfos {
-	enabledProFeatures := license.EnabledProFeatures()
+	enabledProFeatures := forkfeatures.EnabledProFeatures()
 	proFeatureNames := make([]string, 0, len(enabledProFeatures))
 	for _, feature := range enabledProFeatures {
 		proFeatureNames = append(proFeatureNames, feature.String())

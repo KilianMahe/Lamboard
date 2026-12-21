@@ -1,5 +1,7 @@
 import {test, expect} from '../../support/fixtures'
 import type {Page} from '@playwright/test'
+import {ProjectFactory} from '../../factories/project'
+import {TaskFactory} from '../../factories/task'
 
 function dateKey(date: Date) {
 	const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -40,5 +42,27 @@ test.describe('Upcoming date range picker', () => {
 		const todayRange = await pickPreset(page, 'Today')
 		await expect(todayRange).toHaveCount(1)
 		await expect(todayRange).toHaveAttribute('data-date', dateKey(today))
+	})
+})
+
+test.describe('Upcoming start and end dates', () => {
+	test('lists tasks whose start or end date falls in the period', async ({authenticatedPage: page}) => {
+		const project = (await ProjectFactory.create())[0]
+		const now = new Date()
+		const inDays = (days: number) => new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString()
+		const base = {project_id: project.id, done: false, created_by_id: 1, created: now.toISOString(), updated: now.toISOString()}
+		await TaskFactory.seed(TaskFactory.table, [
+			{...base, id: 1, index: 1, title: 'Ends this week', end_date: inDays(2)},
+			{...base, id: 2, index: 2, title: 'Starts this week', start_date: inDays(3), end_date: inDays(30)},
+			{...base, id: 3, index: 3, title: 'Ends much later', end_date: inDays(60)},
+		])
+
+		await page.goto('/tasks/by/upcoming')
+
+		const list = page.locator('[data-cy="showTasks"] .card')
+		await expect(list.getByText('Ends this week')).toBeVisible()
+		await expect(list.getByText('Starts this week')).toBeVisible()
+		await expect(list.getByText('Ends much later')).toHaveCount(0)
+		await expect(list.locator('[data-cy="forkRangeDate"]').first()).toContainText('Ends')
 	})
 })

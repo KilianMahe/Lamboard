@@ -42,7 +42,7 @@ test.describe('Admin panel', () => {
 			await expect(page).toHaveURL(/\/admin\/projects/)
 		})
 
-		test('admin user changes persist and license removal rejects new requests', async ({page, apiContext}) => {
+		test('admin user changes persist and stay available without a license', async ({page, apiContext}) => {
 			const [admin] = await UserFactory.create(1, {is_admin: true}, false)
 			const {token} = await login(page, apiContext, admin)
 			await page.goto('/admin/users')
@@ -73,9 +73,10 @@ test.describe('Admin panel', () => {
 			const users = await apiContext.get('/api/v2/admin/users?q=managed-user', {headers})
 			expect(users.ok()).toBe(true)
 			expect((await users.json()).items ?? []).toEqual([])
+			// Lamboard keeps the admin panel without a license.
 			await LicenseFactory.disable()
-			const blocked = await apiContext.get('/api/v2/admin/users', {headers})
-			expect(blocked.status()).toBe(404)
+			const stillOpen = await apiContext.get('/api/v2/admin/users', {headers})
+			expect(stillOpen.ok()).toBe(true)
 		})
 	})
 
@@ -84,9 +85,19 @@ test.describe('Admin panel', () => {
 			await LicenseFactory.disable()
 		})
 
-		test('even an admin user cannot access /admin', async ({page, apiContext}) => {
+		// Lamboard enables the admin panel without a license.
+		test('an admin user can access /admin', async ({page, apiContext}) => {
 			const [admin] = await UserFactory.create(1, {is_admin: true}, false)
 			await login(page, apiContext, admin)
+
+			await page.goto('/admin')
+
+			await expect(page.locator('.side-nav-shell')).toBeVisible()
+		})
+
+		test('a normal user still cannot access /admin', async ({page, apiContext}) => {
+			const [member] = await UserFactory.create(1, {is_admin: false}, false)
+			await login(page, apiContext, member)
 
 			await page.goto('/admin')
 

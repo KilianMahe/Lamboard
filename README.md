@@ -2,6 +2,18 @@
 
 Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface retravaillée (inspirée de Linear/Plane) et des notifications ntfy par projet. Le développement se fait sur un dépôt Git privé ; les versions publiées sont sur GitHub ([`KilianMahe/Lamboard`](https://github.com/KilianMahe/Lamboard)).
 
+## Aperçu
+
+| Vue d'ensemble | Kanban |
+| --- | --- |
+| ![Vue d'ensemble : compteurs du jour et tâches groupées par projet parent puis sous-projet](docs/screenshots/vue-ensemble.png) | ![Kanban avec les colonnes par défaut choisies dans les paramètres personnels](docs/screenshots/kanban.png) |
+| **Vue d'ensemble** : compteurs du jour, tâches groupées par projet parent puis par sous-projet. | **Kanban** : cartes restylées, colonnes par défaut choisies dans les paramètres. |
+
+| Détail d'une tâche | Mobile |
+| --- | --- |
+| ![Détail d'une tâche avec description, liste à cocher et commentaires](docs/screenshots/tache.png) | <img src="docs/screenshots/mobile.png" alt="Vue d'ensemble sur mobile avec la barre flottante" width="260"> |
+| **Tâche** : description, liste à cocher, propriétés et commentaires. | **Mobile** : barre flottante (menu, accueil, projets) qui se cache au défilement. |
+
 ## Ce que Lamboard ajoute
 
 **Interface**
@@ -11,6 +23,16 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 - Kanban avec nouvelles cartes (animations de déplacement conservées), vues Liste et Tableau restylées.
 - Fenêtre « Nouvelle tâche » : quick-add magic dans le titre, raccourcis d'échéance, rappels, options avancées (début, fin, répétition).
 - Écran de connexion et pages de paramètres au style de Lamboard.
+- Barre flottante en bas de l'écran sur mobile (menu, accueil, projets).
+- Page « À venir » qui tient compte des dates de début et de fin, pas seulement de l'échéance.
+- Vue d'ensemble groupée par projet parent, puis par sous-projet.
+- Colonnes créées pour chaque nouveau kanban configurables dans *Paramètres › Général*.
+- Lien « Propulsé par Vikunja » toujours visible en bas de la barre latérale.
+- Interface en français complète.
+
+**Fonctions disponibles sans licence**
+
+- Suivi du temps, liens d'invitation et panneau d'administration, qui sont des fonctions payantes dans Vikunja. Les journaux d'audit restent sous licence.
 
 **Notifications**
 
@@ -57,6 +79,7 @@ Pour rester compatible avec les installations Vikunja existantes, la configurati
 - Frontend Vue 3 : `cd frontend && pnpm install && pnpm dev`, puis `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`.
 - Client API généré : `go tool mage generate:frontendClient`.
 - Contrôles API : `go tool mage check:apiV1Frozen` (v1 figée) et `go tool mage check:apiV2Compat`.
+- Captures du README : `cd frontend && node scripts/readme-screenshots.mjs`, avec l’API et `pnpm vite --port 4173` lancés en local (crée un compte « demo » avec des données d’exemple).
 
 La CI lance le frontend, le backend et les contrôles d'API sur chaque PR.
 

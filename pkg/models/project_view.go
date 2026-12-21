@@ -458,38 +458,30 @@ func createProjectView(s *xorm.Session, p *ProjectView, a web.Auth, createBacklo
 }
 
 func createDefaultKanbanBuckets(s *xorm.Session, a web.Auth, p *ProjectView, addExistingTasksToView bool) (err error) {
-	backlog := &Bucket{
-		ProjectViewID: p.ID,
-		Title:         "To-Do",
-		Position:      100,
-	}
-	err = backlog.Create(s, a)
-	if err != nil {
-		return
-	}
-
-	doing := &Bucket{
-		ProjectViewID: p.ID,
-		Title:         "Doing",
-		Position:      200,
-	}
-	err = doing.Create(s, a)
-	if err != nil {
-		return
-	}
-
-	done := &Bucket{
-		ProjectViewID: p.ID,
-		Title:         "Done",
-		Position:      300,
-	}
-	err = done.Create(s, a)
-	if err != nil {
-		return
+	// Fork (ticket #32): the columns come from the user's settings (fork_kanban_buckets.go).
+	var backlog, done *Bucket
+	for i, spec := range forkDefaultBucketsFor(s, a) {
+		bucket := &Bucket{
+			ProjectViewID: p.ID,
+			Title:         spec.Title,
+			Position:      float64((i + 1) * 100),
+		}
+		err = bucket.Create(s, a)
+		if err != nil {
+			return
+		}
+		if spec.Default {
+			backlog = bucket
+		}
+		if spec.Done {
+			done = bucket
+		}
 	}
 
 	p.DefaultBucketID = backlog.ID
-	p.DoneBucketID = done.ID
+	if done != nil {
+		p.DoneBucketID = done.ID
+	}
 	_, err = s.ID(p.ID).Cols("default_bucket_id", "done_bucket_id").Update(p)
 	if err != nil {
 		return

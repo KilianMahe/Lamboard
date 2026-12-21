@@ -24,6 +24,7 @@ import (
 
 	"code.vikunja.io/api/pkg/db"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/user"
 	"code.vikunja.io/api/pkg/web"
@@ -884,6 +885,8 @@ func TestTimeEntry_Delete(t *testing.T) {
 }
 
 func TestTimeEntry_TaskCount(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	u := &user.User{ID: 1}
 
 	t.Run("attaches counts for a licensed, non-share caller", func(t *testing.T) {

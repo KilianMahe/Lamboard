@@ -600,6 +600,56 @@ export type BulkTaskUpdate = {
     values?: Task;
 };
 
+export type CalendarSource = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    readonly created?: string;
+    /**
+     * Whether the calendar is synchronised every 15 minutes.
+     */
+    enabled?: boolean;
+    readonly id?: number;
+    /**
+     * Tasks created by the last synchronisation.
+     */
+    readonly last_created?: number;
+    /**
+     * Why the last synchronisation failed; empty when it succeeded.
+     */
+    readonly last_error?: string;
+    /**
+     * Tasks sent to the trash by the last synchronisation.
+     */
+    readonly last_removed?: number;
+    /**
+     * When the last synchronisation ran.
+     */
+    readonly last_synced_at?: string;
+    /**
+     * Tasks updated by the last synchronisation.
+     */
+    readonly last_updated?: number;
+    /**
+     * The project events are imported into. Needs write access.
+     */
+    project_id?: number;
+    /**
+     * A name for the calendar, e.g. Personal.
+     */
+    title?: string;
+    readonly updated?: string;
+    /**
+     * The iCal address (https or webcal), e.g. the secret address of a Google Calendar. Write-only: never returned; send an empty value to keep the stored one.
+     */
+    url?: string;
+    /**
+     * The host of the stored address, to recognise it without revealing the secret part.
+     */
+    readonly url_hint?: string;
+};
+
 export type Callback = {
     /**
      * A URL to the JSON Schema for this object.
@@ -4751,6 +4801,25 @@ export type BulkTaskUpdateWritable = {
      * The task carrying the values to set. Only the fields named in fields are read from it and applied to every task. For a move, a non-zero bucket_id names the bucket of a kanban view with manual buckets in the target project where the moved tasks land, at the top; other kanban views of the target use their default bucket. Done tasks go to the view's done bucket, and choosing the done bucket marks open tasks done. Tasks already in the target project are not affected by bucket_id.
      */
     values?: TaskWritable;
+};
+
+export type CalendarSourceWritable = {
+    /**
+     * Whether the calendar is synchronised every 15 minutes.
+     */
+    enabled?: boolean;
+    /**
+     * The project events are imported into. Needs write access.
+     */
+    project_id?: number;
+    /**
+     * A name for the calendar, e.g. Personal.
+     */
+    title?: string;
+    /**
+     * The iCal address (https or webcal), e.g. the secret address of a Google Calendar. Write-only: never returned; send an empty value to keep the stored one.
+     */
+    url?: string;
 };
 
 export type CallbackWritable = {
@@ -13430,6 +13499,137 @@ export type UserSetAvatarProviderResponses = {
 };
 
 export type UserSetAvatarProviderResponse = UserSetAvatarProviderResponses[keyof UserSetAvatarProviderResponses];
+
+export type CalendarSourcesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/settings/calendar-sources';
+};
+
+export type CalendarSourcesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type CalendarSourcesListError = CalendarSourcesListErrors[keyof CalendarSourcesListErrors];
+
+export type CalendarSourcesListResponses = {
+    /**
+     * OK
+     */
+    200: Array<CalendarSource> | null;
+};
+
+export type CalendarSourcesListResponse = CalendarSourcesListResponses[keyof CalendarSourcesListResponses];
+
+export type CalendarSourcesCreateData = {
+    body: CalendarSourceWritable;
+    path?: never;
+    query?: never;
+    url: '/user/settings/calendar-sources';
+};
+
+export type CalendarSourcesCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type CalendarSourcesCreateError = CalendarSourcesCreateErrors[keyof CalendarSourcesCreateErrors];
+
+export type CalendarSourcesCreateResponses = {
+    /**
+     * Created
+     */
+    201: CalendarSource;
+};
+
+export type CalendarSourcesCreateResponse = CalendarSourcesCreateResponses[keyof CalendarSourcesCreateResponses];
+
+export type CalendarSourcesDeleteData = {
+    body?: never;
+    path: {
+        source: number;
+    };
+    query?: never;
+    url: '/user/settings/calendar-sources/{source}';
+};
+
+export type CalendarSourcesDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type CalendarSourcesDeleteError = CalendarSourcesDeleteErrors[keyof CalendarSourcesDeleteErrors];
+
+export type CalendarSourcesDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type CalendarSourcesDeleteResponse = CalendarSourcesDeleteResponses[keyof CalendarSourcesDeleteResponses];
+
+export type CalendarSourcesUpdateData = {
+    body: CalendarSourceWritable;
+    path: {
+        source: number;
+    };
+    query?: never;
+    url: '/user/settings/calendar-sources/{source}';
+};
+
+export type CalendarSourcesUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type CalendarSourcesUpdateError = CalendarSourcesUpdateErrors[keyof CalendarSourcesUpdateErrors];
+
+export type CalendarSourcesUpdateResponses = {
+    /**
+     * OK
+     */
+    200: CalendarSource;
+};
+
+export type CalendarSourcesUpdateResponse = CalendarSourcesUpdateResponses[keyof CalendarSourcesUpdateResponses];
+
+export type CalendarSourcesSyncData = {
+    body?: never;
+    path: {
+        source: number;
+    };
+    query?: never;
+    url: '/user/settings/calendar-sources/{source}/sync';
+};
+
+export type CalendarSourcesSyncErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type CalendarSourcesSyncError = CalendarSourcesSyncErrors[keyof CalendarSourcesSyncErrors];
+
+export type CalendarSourcesSyncResponses = {
+    /**
+     * OK
+     */
+    200: CalendarSource;
+};
+
+export type CalendarSourcesSyncResponse = CalendarSourcesSyncResponses[keyof CalendarSourcesSyncResponses];
 
 export type UserCancelEmailUpdateData = {
     body?: never;

@@ -146,6 +146,9 @@
 		"list_last_separator": "et"
 	},
 	"fork": {
+		"calendar_import": {
+			"untitled": "Événement sans titre"
+		},
 		"notify": {
 			"someone": "Quelqu'un",
 			"open": "Ouvrir dans Lamboard",

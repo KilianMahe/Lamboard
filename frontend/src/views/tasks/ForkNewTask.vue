@@ -26,6 +26,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 import {success} from '@/message'
+import {fromDayParam} from '@/helpers/forkCalendar'
 import type {Label, Task, TaskReminder} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
 
@@ -86,6 +87,10 @@ const shortcuts = computed(() => {
 function setDue(date: Date) {
 	dueDate.value = atDefaultTime(new Date(date))
 }
+
+// The calendar opens this dialog with ?date=YYYY-MM-DD for the day that was clicked.
+const dayFromCalendar = fromDayParam(route.query.date)
+if (dayFromCalendar) setDue(dayFromCalendar)
 
 const iso = (date: Date | null) => date ? date.toISOString() : undefined
 

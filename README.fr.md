@@ -32,6 +32,12 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 - Lien « Propulsé par Vikunja » toujours visible en bas de la barre latérale.
 - Interface en français complète.
 
+**Calendrier**
+
+- Calendrier mois et semaine, par projet (onglet *Calendrier*, sous-projets inclus) et pour tous les projets (*Calendrier* dans la barre latérale). Les tâches avec un début et une fin s'étendent sur plusieurs jours.
+- Glisser une tâche sur un autre jour décale ses dates ; cliquer sur un jour crée une tâche à cette date.
+- Import Google Agenda (*Paramètres › Agendas importés*) : collez l'adresse secrète iCal d'un agenda et choisissez un projet. Les événements deviennent des tâches, synchronisées à sens unique toutes les 15 minutes (ou à la demande) : événements à venir, récurrences sur 30 jours ; un événement modifié met à jour sa tâche, un événement supprimé l'envoie à la corbeille. Rien n'est jamais écrit dans Google.
+
 **Notifications**
 
 - ntfy configuré dans le profil utilisateur (serveur, topic, jeton d'accès ou utilisateur et mot de passe, bouton de test).
@@ -41,7 +47,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 **API**
 
 - `/api/v1` est inchangée : les clients existants (dont le MCP Vikunja) continuent de fonctionner.
-- Nouvelles routes uniquement sous `/api/v2` : `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`.
+- Nouvelles routes uniquement sous `/api/v2` : `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`.
 
 ## Migrer depuis une instance Vikunja existante
 

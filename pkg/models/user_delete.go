@@ -217,6 +217,12 @@ func deleteUserInViews(s *xorm.Session, u *user.User, views []*ProjectView) (err
 		}
 	}
 
+	// Fork: imported calendars belong to their user only.
+	err = deleteCalendarSourcesOfUser(s, u.ID)
+	if err != nil {
+		return err
+	}
+
 	// Container-less entries are author-only and would become unreachable.
 	err = deleteUserPrivateTimeEntries(s, u.ID)
 	if err != nil {

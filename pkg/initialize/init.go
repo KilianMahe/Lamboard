@@ -143,6 +143,7 @@ func FullInit() {
 	models.RegisterOverdueReminderCron()
 	models.RegisterUserDeletionCron()
 	models.RegisterTaskCleanupCron()
+	models.RegisterCalendarImportCron() // fork: Google Calendar / iCal import
 	models.RegisterProjectCleanupCron()
 	models.RegisterOldExportCleanupCron()
 	migrationmodule.RegisterImportUploadCleanupCron()

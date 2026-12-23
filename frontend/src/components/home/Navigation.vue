@@ -44,6 +44,17 @@
 				</li>
 				<li>
 					<RouterLink
+						:to="{ name: 'calendar'}"
+						data-cy="forkNavCalendar"
+					>
+						<span class="menu-item-icon icon">
+							<Icon icon="calendar-week" />
+						</span>
+						{{ $t('fork.calendar.title') }}
+					</RouterLink>
+				</li>
+				<li>
+					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.projects"
 						:to="{ name: 'projects.index'}"
 					>

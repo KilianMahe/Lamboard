@@ -82,6 +82,11 @@ const navigationItems = computed(() => {
 			routeName: 'user.settings.notifications',
 		},
 		{
+			// Fork: imported calendars (Google Calendar)
+			title: t('fork.calendarImport.title'),
+			routeName: 'user.settings.calendarImport',
+		},
+		{
 			title: t('fork.notifications.webhooks.title'),
 			routeName: 'user.settings.webhooks',
 			condition: configStore.webhooks_enabled,

@@ -201,6 +201,12 @@ const router = createRouter({
 					component: () => import('@/views/user/settings/Notifications.vue'),
 				},
 				{
+					// Fork: imported calendars (Google Calendar)
+					path: '/user/settings/calendars',
+					name: 'user.settings.calendarImport',
+					component: () => import('@/views/user/settings/CalendarImport.vue'),
+				},
+				{
 					path: '/user/settings/webhooks',
 					name: 'user.settings.webhooks',
 					component: () => import('@/views/user/settings/Webhooks.vue'),
@@ -267,6 +273,12 @@ const router = createRouter({
 				showNulls: route.query.showNulls === 'true',
 				showOverdue: route.query.showOverdue === 'true',
 			}),
+		},
+		{
+			// Fork: calendar of every project
+			path: '/calendar',
+			name: 'calendar',
+			component: () => import('@/views/fork/CalendarPage.vue'),
 		},
 		{
 			// Redirect old list routes to the respective project routes
@@ -431,6 +443,13 @@ const router = createRouter({
 					},
 				}
 			},
+		},
+		{
+			// Fork: calendar of a project, next to its views
+			path: '/projects/:projectId(\\d+)/calendar',
+			name: 'project.calendar',
+			component: () => import('@/views/project/ProjectCalendar.vue'),
+			props: route => ({projectId: parseInt(route.params.projectId as string)}),
 		},
 		{
 			path: '/projects/:projectId/:viewId',

@@ -3,8 +3,14 @@ import {describe, expect, it, vi} from 'vitest'
 
 import type {ProjectResponse} from '@/client/queries/projects'
 
-const {currentProject} = vi.hoisted(() => ({
+const {currentProject, route} = vi.hoisted(() => ({
 	currentProject: {value: null as ProjectResponse | null},
+	route: {name: 'project.view' as string},
+}))
+
+vi.mock('vue-router', async importOriginal => ({
+	...await importOriginal<typeof import('vue-router')>(),
+	useRoute: () => route,
 }))
 
 vi.mock('@/composables/useCurrentProject', () => ({
@@ -66,5 +72,19 @@ describe('ProjectWrapper', () => {
 		const wrapper = mountWrapper(1)
 
 		expect(wrapper.find('.switch-view').exists()).toBe(true)
+	})
+
+	it('offers the calendar next to the stored views', () => {
+		currentProject.value = {
+			id: 1,
+			title: 'Test',
+			views: [{id: 10, title: 'List', view_kind: 'list'}],
+		} as ProjectResponse
+		route.name = 'project.calendar'
+
+		const wrapper = mountWrapper(1)
+
+		expect(wrapper.find('[data-cy=forkProjectCalendar]').exists()).toBe(true)
+		route.name = 'project.view'
 	})
 })

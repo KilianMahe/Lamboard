@@ -201,6 +201,9 @@
         }
     },
     "fork": {
+        "calendar_import": {
+            "untitled": "Untitled event"
+        },
         "notify": {
             "someone": "Someone",
             "open": "Open in Lamboard",

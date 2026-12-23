@@ -34,6 +34,12 @@ The screenshots show the French interface; Lamboard follows each user's language
 - "Powered by Vikunja" link always visible at the bottom of the sidebar.
 - Complete French translation.
 
+**Calendar**
+
+- Month and week calendar, for each project (*Calendar* tab, sub-projects included) and across all projects (*Calendar* in the sidebar). Tasks with a start and an end span several days.
+- Drag a task to another day to move its dates; click a day to create a task due that day.
+- Google Calendar import (*Settings › Imported calendars*): paste the secret iCal address of a calendar and choose a project. Events become tasks and are synchronised one way every 15 minutes (or on demand): future events, recurring events within 30 days; a changed event updates its task, a deleted event sends it to the trash. Nothing is ever written back to Google.
+
 **Notifications**
 
 - ntfy configured in the user profile (server, topic, access token or username and password, test button).
@@ -43,7 +49,7 @@ The screenshots show the French interface; Lamboard follows each user's language
 **API**
 
 - `/api/v1` is unchanged: existing clients (including the Vikunja MCP) keep working.
-- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`.
+- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`.
 
 ## Migrating from an existing Vikunja instance
 

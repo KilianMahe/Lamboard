@@ -13,11 +13,11 @@
 		<div
 			ref="switchViewContainerRef"
 			class="switch-view-container d-print-none"
-			:class="{'is-justify-content-flex-end': views.length === 1}"
+			:class="{'is-justify-content-flex-end': views.length === 0}"
 		>
 			<!-- Dropdown mode when buttons overflow -->
 			<Dropdown
-				v-if="isOverflowing && views.length > 1"
+				v-if="isOverflowing && views.length > 0"
 				class="switch-view-dropdown"
 			>
 				<template #trigger="{ toggleOpen, open }">
@@ -44,13 +44,20 @@
 						>
 							{{ getViewTitle(view) }}
 						</DropdownItem>
+						<!-- Fork: calendar, available in every project -->
+						<DropdownItem
+							:to="calendarRoute"
+							:class="{'is-active': isCalendar}"
+						>
+							{{ $t('fork.calendar.view') }}
+						</DropdownItem>
 					</div>
 				</template>
 			</Dropdown>
 
 			<!-- Inline buttons, hidden when overflowing but kept in DOM for width measurement -->
 			<SwitchView
-				v-if="views.length > 1"
+				v-if="views.length > 0"
 				ref="switchViewRef"
 				:class="{'switch-view--hidden': isOverflowing || !overflowChecked}"
 				:aria-hidden="isOverflowing || undefined"
@@ -64,6 +71,16 @@
 					:tabindex="isOverflowing ? -1 : undefined"
 				>
 					{{ getViewTitle(view) }}
+				</BaseButton>
+				<!-- Fork: calendar, available in every project -->
+				<BaseButton
+					class="switch-view-button"
+					:class="{'is-active': isCalendar}"
+					:to="calendarRoute"
+					:tabindex="isOverflowing ? -1 : undefined"
+					data-cy="forkProjectCalendar"
+				>
+					{{ $t('fork.calendar.view') }}
 				</BaseButton>
 			</SwitchView>
 			<slot name="header" />
@@ -98,6 +115,7 @@
 import {computed, ref, watch, nextTick, onMounted} from 'vue'
 import {unrefElement, useResizeObserver} from '@vueuse/core'
 import {useI18n} from 'vue-i18n'
+import {useRoute} from 'vue-router'
 
 import BaseButton from '@/components/base/BaseButton.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
@@ -157,7 +175,13 @@ useTitle(() => currentProject.value?.id ? getProjectTitle(currentProject.value) 
 
 const views = computed(() => currentProject.value.views)
 
+// Fork: the calendar is a route of its own, not a stored view (see views/project/ProjectCalendar.vue).
+const route = useRoute()
+const isCalendar = computed(() => route.name === 'project.calendar')
+const calendarRoute = computed(() => ({name: 'project.calendar', params: {projectId: props.projectId}}))
+
 const activeViewTitle = computed(() => {
+	if (isCalendar.value) return t('fork.calendar.view')
 	const activeView = views.value.find((view: ProjectView) => view.id === props.viewId)
 	return activeView ? getViewTitle(activeView) : ''
 })

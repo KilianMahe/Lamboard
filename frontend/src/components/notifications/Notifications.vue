@@ -307,7 +307,7 @@ function clearAll() { clearMutation.mutate() }
 			}
 
 			.created {
-				color: var(--grey-400);
+				color: var(--text-muted);
 			}
 
 			&:last-child {

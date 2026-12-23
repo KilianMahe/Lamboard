@@ -28,6 +28,11 @@
     .menu-show-button::after {
       background-color: var(--fork-shell-text-muted);
     }
+
+    // Le panneau a un fond clair : sans couleur propre, il hérite du texte clair de l'en-tête.
+    .notifications-list {
+      color: var(--text);
+    }
   }
 
   body .app-container .menu-container {

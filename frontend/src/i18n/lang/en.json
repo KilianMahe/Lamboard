@@ -2110,6 +2110,8 @@
         "ntfyTopicHint": "Leave empty to use the topic from your settings.",
         "includeChildren": "Also apply to sub-projects",
         "webhooksHint": "Webhook columns are your webhooks, created and edited in Settings ›",
+        "existingWebhooks": "Webhooks of this project",
+        "existingWebhooksHint": "These webhooks were created in Vikunja or through the API and send events for the whole project.",
         "saved": "The notification rules were saved."
       },
       "events": {

@@ -23,7 +23,13 @@ import {formatDateShort} from '@/helpers/time/formatDate'
 import {isValidHttpUrl} from '@/helpers/isValidHttpUrl'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 
-const props = defineProps<{scope: WebhookScope}>()
+const props = withDefaults(defineProps<{
+	scope: WebhookScope,
+	// Fork: project webhooks can only be enabled and deleted, new ones belong to the account.
+	existingOnly?: boolean,
+}>(), {
+	existingOnly: false,
+})
 const currentPage = ref(1)
 const {data: webhookData, isFetching, isPending, isPlaceholderData} = useQuery(computed(() => webhooksQuery(props.scope, currentPage.value)))
 const {data: eventData, isPending: isEventsPending} = useQuery(computed(() => webhookEventsQuery(props.scope.kind)))
@@ -175,7 +181,7 @@ function doDelete() {
 		:class="{'is-loading': showInitialLoader || reloading}"
 	>
 		<XButton
-			v-if="hasWebhooks && !showNewForm"
+			v-if="!existingOnly && hasWebhooks && !showNewForm"
 			icon="plus"
 			class="mbe-4"
 			@click="showNewForm = true"
@@ -184,7 +190,7 @@ function doDelete() {
 		</XButton>
 
 		<div
-			v-if="!isLoadingInitial && (!hasWebhooks || showNewForm)"
+			v-if="!existingOnly && !isLoadingInitial && (!hasWebhooks || showNewForm)"
 			class="p-4"
 		>
 			<FormField
@@ -296,61 +302,65 @@ function doDelete() {
 			</XButton>
 		</div>
 
-		<table
+		<div
 			v-if="webhooks.length > 0"
-			class="table has-actions is-striped is-hoverable is-fullwidth"
+			class="webhook-table-wrapper"
 		>
-			<thead>
-				<tr>
-					<th>{{ $t('project.webhooks.targetUrl') }}</th>
-					<th>{{ $t('project.webhooks.events') }}</th>
-					<th>{{ $t('misc.created') }}</th>
-					<th>{{ $t('misc.owner') }}</th>
-					<th />
-				</tr>
-			</thead>
-			<tbody>
-				<tr
-					v-for="w in webhooks"
-					:key="w.id"
-				>
-					<td class="webhook-target-url">
-						{{ w.target_url }}
-						<template v-if="w.is_enabled === false">
-							<p class="help">
-								{{ $t('project.webhooks.disabledWarning') }}
-							</p>
-							<XButton
-								class="enable-webhook"
-								icon="play"
-								:loading="enableMutation.isPending.value"
-								@click="enable(w)"
-							>
-								{{ $t('project.webhooks.enable') }}
-							</XButton>
-						</template>
-					</td>
-					<td>{{ (w.events ?? []).join(', ') }}</td>
-					<td>{{ formatDateShort(w.created) }}</td>
-					<td>
-						<User
-							:avatar-size="25"
-							:user="w.owner ?? {}"
-						/>
-					</td>
+			<table
+				class="table has-actions is-striped is-hoverable is-fullwidth"
+			>
+				<thead>
+					<tr>
+						<th>{{ $t('project.webhooks.targetUrl') }}</th>
+						<th>{{ $t('project.webhooks.events') }}</th>
+						<th>{{ $t('misc.created') }}</th>
+						<th>{{ $t('misc.owner') }}</th>
+						<th />
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="w in webhooks"
+						:key="w.id"
+					>
+						<td class="webhook-target-url">
+							{{ w.target_url }}
+							<template v-if="w.is_enabled === false">
+								<p class="help">
+									{{ $t('project.webhooks.disabledWarning') }}
+								</p>
+								<XButton
+									class="enable-webhook"
+									icon="play"
+									:loading="enableMutation.isPending.value"
+									@click="enable(w)"
+								>
+									{{ $t('project.webhooks.enable') }}
+								</XButton>
+							</template>
+						</td>
+						<td>{{ (w.events ?? []).join(', ') }}</td>
+						<td>{{ formatDateShort(w.created) }}</td>
+						<td>
+							<User
+								:avatar-size="25"
+								:user="w.owner ?? {}"
+							/>
+						</td>
 
-					<td class="actions">
-						<XButton
-							:ref="el => setDeleteButton(w.id, el)"
-							danger
-							icon="trash-alt"
-							:aria-label="$t('project.webhooks.delete')"
-							@click="() => w.id && confirmDelete(w.id)"
-						/>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+						<td class="actions">
+							<XButton
+								:ref="el => setDeleteButton(w.id, el)"
+								danger
+								icon="trash-alt"
+								:aria-label="$t('project.webhooks.delete')"
+								@click="() => w.id && confirmDelete(w.id)"
+							/>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 		<PaginationEmit
 			:total-pages="totalPages"
 			:current-page="currentPage"
@@ -383,6 +393,15 @@ function doDelete() {
 // width forces the whole table wider than its container.
 .webhook-target-url {
 	overflow-wrap: anywhere;
+}
+
+// Fork: narrow screens scroll the table instead of squeezing the URL to a few letters.
+.webhook-table-wrapper {
+	overflow-x: auto;
+
+	.table {
+		min-inline-size: 36rem;
+	}
 }
 
 .enable-webhook {

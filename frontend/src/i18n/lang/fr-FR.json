@@ -1932,6 +1932,8 @@
 				"ntfyTopicHint": "Laissez vide pour utiliser le topic de vos paramètres.",
 				"includeChildren": "Appliquer aussi aux sous-projets",
 				"webhooksHint": "Les colonnes webhook sont vos webhooks, créés et modifiés dans Paramètres ›",
+				"existingWebhooks": "Webhooks de ce projet",
+				"existingWebhooksHint": "Ces webhooks ont été créés dans Vikunja ou par l'API et envoient les événements de tout le projet.",
 				"saved": "Les règles de notification sont enregistrées."
 			},
 			"events": {

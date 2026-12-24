@@ -23,7 +23,7 @@ test('enables a retained webhook and takes it over without changing its destinat
 		is_enabled: false,
 	})
 
-	await page.goto('/projects/1/settings/webhooks')
+	await page.goto('/projects/1/settings/notifications')
 	const row = page.getByRole('row').filter({hasText: targetUrl})
 	await expect(row).toContainText('Disabled.')
 	await expect(row).toContainText('your project access')

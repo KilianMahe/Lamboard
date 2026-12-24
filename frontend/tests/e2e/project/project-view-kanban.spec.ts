@@ -633,8 +633,16 @@ test.describe('Project View Kanban', () => {
 		await expect(page.locator('.kanban .task')).toHaveCount(1)
 	})
 
-	test('Should not show task count by default when bucket has no limit', async ({authenticatedPage: page}) => {
+	test('Should not show task count without a limit when alwaysShowBucketTaskCount is disabled', async ({authenticatedPage: page, apiContext, userToken}) => {
 		await createTaskWithBuckets(buckets, 5)
+
+		// Fork: the count is shown by default.
+		await updateUserSettings(apiContext, userToken, {
+			frontend_settings: {
+				always_show_bucket_task_count: false,
+			},
+		})
+
 		await page.goto('/projects/1/4')
 
 		// Wait for buckets to load
@@ -644,15 +652,8 @@ test.describe('Project View Kanban', () => {
 		await expect(page.locator('.kanban .bucket .bucket-header span.limit').first()).not.toBeVisible()
 	})
 
-	test('Should show task count when alwaysShowBucketTaskCount setting is enabled', async ({authenticatedPage: page, apiContext, userToken}) => {
+	test('Should show task count by default', async ({authenticatedPage: page}) => {
 		await createTaskWithBuckets(buckets, 5)
-
-		// Enable the alwaysShowBucketTaskCount setting
-		await updateUserSettings(apiContext, userToken, {
-			frontend_settings: {
-				always_show_bucket_task_count: true,
-			},
-		})
 
 		await page.goto('/projects/1/4')
 

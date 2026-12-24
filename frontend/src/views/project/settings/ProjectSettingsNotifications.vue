@@ -11,6 +11,8 @@ import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import FormCheckbox from '@/components/input/FormCheckbox.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormInput from '@/components/input/FormInput.vue'
+import WebhookManager from '@/components/misc/WebhookManager.vue'
+import {PERMISSIONS} from '@/constants/permissions'
 import {useBaseStore} from '@/stores/base'
 import {useConfigStore} from '@/stores/config'
 import {projectQuery} from '@/client/queries/projects'
@@ -58,6 +60,15 @@ const {data: webhookPage} = useQuery(computed(() => ({
 	...webhooksQuery({kind: 'user'}, 1),
 	enabled: configStore.webhooks_enabled,
 })))
+// Webhooks of the project itself, from Vikunja or the API: they keep sending, so they stay manageable.
+const {data: projectWebhookPage} = useQuery(computed(() => ({
+	...webhooksQuery({kind: 'project', projectId: projectId.value}, 1),
+	placeholderData: undefined,
+	enabled: configStore.webhooks_enabled
+		&& project.value?.id === projectId.value
+		&& (project.value?.max_permission ?? 0) >= PERMISSIONS.READ_WRITE,
+})))
+const hasProjectWebhooks = computed(() => (projectWebhookPage.value?.total ?? 0) > 0)
 const {data: stored, isPending} = useQuery(computed(() => ({
 	...projectNotificationRulesQuery(projectId.value),
 	enabled: projectId.value > 0,
@@ -223,6 +234,22 @@ async function save() {
 				:label="$t('fork.notifications.project.includeChildren')"
 			/>
 		</div>
+
+		<section
+			v-if="hasProjectWebhooks"
+			v-cy="'forkProjectWebhooks'"
+			class="mbs-4"
+		>
+			<h3>{{ $t('fork.notifications.project.existingWebhooks') }}</h3>
+			<p class="help mbe-4">
+				{{ $t('fork.notifications.project.existingWebhooksHint') }}
+			</p>
+			<WebhookManager
+				:key="projectId"
+				:scope="{kind: 'project', projectId}"
+				existing-only
+			/>
+		</section>
 	</CreateEdit>
 </template>
 

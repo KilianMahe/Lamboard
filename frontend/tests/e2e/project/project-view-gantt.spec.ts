@@ -19,21 +19,37 @@ test.describe('Project View Gantt', () => {
 			return page.locator('label.base-checkbox__label').filter({hasText: 'Include subprojects'})
 		}
 
-		test('Stays checked after toggling it', async ({authenticatedPage: page}) => {
+		// Fork: a project with subprojects shows their tasks unless told otherwise.
+		test('Shows subproject tasks by default and hides them once turned off', async ({authenticatedPage: page}) => {
 			await createParentWithSubproject()
+			const now = dayjs()
+			await TaskFactory.create(1, {
+				project_id: 2,
+				title: 'Task of the subproject',
+				start_date: now.toISOString(),
+				end_date: now.add(4, 'day').toISOString(),
+			})
 
 			await page.goto('/projects/1/2')
 
 			const checkbox = includeSubprojectsCheckbox(page)
-			await expect(checkbox).toBeVisible()
+			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
+			await expect(page.locator('.gantt-rows')).toContainText('Task of the subproject')
+
 			await checkbox.click()
 
-			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
-			await expect(page).toHaveURL(/include_subprojects=true/)
+			await expect(checkbox.locator('input[type="checkbox"]')).not.toBeChecked()
+			await expect(page).toHaveURL(/include_subprojects=false/)
+			await expect(page.getByText('Task of the subproject')).toHaveCount(0)
 
-			// The gantt filters rebuild the url, and the flag has to survive that.
-			await page.waitForLoadState('networkidle')
+			await page.reload()
+			await expect(checkbox.locator('input[type="checkbox"]')).not.toBeChecked()
+			await expect(page.getByText('Task of the subproject')).toHaveCount(0)
+
+			await checkbox.click()
 			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
+			await expect(page).not.toHaveURL(/include_subprojects/)
+			await expect(page.locator('.gantt-rows')).toContainText('Task of the subproject')
 		})
 
 		test('Survives a change to the other gantt filters', async ({authenticatedPage: page}) => {
@@ -42,13 +58,16 @@ test.describe('Project View Gantt', () => {
 			await page.goto('/projects/1/2')
 
 			const checkbox = includeSubprojectsCheckbox(page)
-			await checkbox.click()
 			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
+			await checkbox.click()
+			await expect(checkbox.locator('input[type="checkbox"]')).not.toBeChecked()
 
 			await page.locator('label.base-checkbox__label').filter({hasText: 'Show tasks without date'}).click()
 
-			await expect(page).toHaveURL(/include_subprojects=true/)
-			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
+			// The gantt filters rebuild the url, and the choice has to survive that.
+			await expect(page).toHaveURL(/showTasksWithoutDates=true/)
+			await expect(page).toHaveURL(/include_subprojects=false/)
+			await expect(checkbox.locator('input[type="checkbox"]')).not.toBeChecked()
 		})
 	})
 

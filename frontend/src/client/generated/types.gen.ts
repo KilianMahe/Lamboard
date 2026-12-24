@@ -2081,6 +2081,25 @@ export type ProjectNotificationSettings = {
     rules?: Array<ProjectNotificationRule> | null;
 };
 
+export type ProjectPreferences = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * Hide the calendar tab of the project.
+     */
+    hide_calendar?: boolean;
+    /**
+     * Leave the project, its sub-projects and their tasks out of the overview (home page).
+     */
+    hide_from_overview?: boolean;
+    /**
+     * The project these choices apply to.
+     */
+    readonly project_id?: number;
+};
+
 export type ProjectReadBody = {
     /**
      * A URL to the JSON Schema for this object.
@@ -5509,6 +5528,17 @@ export type ProjectNotificationSettingsWritable = {
      * Every event × channel pair that is enabled. Replaced as a whole on update.
      */
     rules?: Array<ProjectNotificationRule> | null;
+};
+
+export type ProjectPreferencesWritable = {
+    /**
+     * Hide the calendar tab of the project.
+     */
+    hide_calendar?: boolean;
+    /**
+     * Leave the project, its sub-projects and their tasks out of the overview (home page).
+     */
+    hide_from_overview?: boolean;
 };
 
 export type ProjectReadBodyWritable = {
@@ -9267,6 +9297,33 @@ export type ProjectNotificationRulesUpdateResponses = {
 };
 
 export type ProjectNotificationRulesUpdateResponse = ProjectNotificationRulesUpdateResponses[keyof ProjectNotificationRulesUpdateResponses];
+
+export type ProjectPreferencesUpdateData = {
+    body: ProjectPreferencesWritable;
+    path: {
+        project: number;
+    };
+    query?: never;
+    url: '/projects/{project}/preferences';
+};
+
+export type ProjectPreferencesUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type ProjectPreferencesUpdateError = ProjectPreferencesUpdateErrors[keyof ProjectPreferencesUpdateErrors];
+
+export type ProjectPreferencesUpdateResponses = {
+    /**
+     * OK
+     */
+    200: ProjectPreferences;
+};
+
+export type ProjectPreferencesUpdateResponse = ProjectPreferencesUpdateResponses[keyof ProjectPreferencesUpdateResponses];
 
 export type SharesListData = {
     body?: never;
@@ -13985,6 +14042,31 @@ export type UserNtfyTestResponses = {
 };
 
 export type UserNtfyTestResponse = UserNtfyTestResponses[keyof UserNtfyTestResponses];
+
+export type ProjectPreferencesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/settings/project-preferences';
+};
+
+export type ProjectPreferencesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type ProjectPreferencesListError = ProjectPreferencesListErrors[keyof ProjectPreferencesListErrors];
+
+export type ProjectPreferencesListResponses = {
+    /**
+     * OK
+     */
+    200: Array<ProjectPreferences> | null;
+};
+
+export type ProjectPreferencesListResponse = ProjectPreferencesListResponses[keyof ProjectPreferencesListResponses];
 
 export type CaldavTokensListData = {
     body?: never;

@@ -10,6 +10,13 @@ import {
 	shiftTaskDates,
 	taskSpan,
 	toDayParam,
+	isAllDay,
+	layoutDay,
+	snapMinutes,
+	atMinutes,
+	shiftTaskDatesBy,
+	fromTimeParam,
+	toTimeParam,
 } from './forkCalendar'
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h, 0, 0)
@@ -120,5 +127,66 @@ describe('helpers', () => {
 		expect(fromDayParam('2026-01-05')).toEqual(new Date(2026, 0, 5))
 		expect(fromDayParam('2026-02-31')).toBeNull()
 		expect(fromDayParam(undefined)).toBeNull()
+	})
+})
+
+describe('week with hours', () => {
+	const t = (d: number, h: number, min = 0) => new Date(2026, 11, d, h, min)
+
+	it('keeps multi-day, whole-day and midnight tasks in the all-day band', () => {
+		expect(isAllDay({start_date: t(21, 9), end_date: t(23, 18)})).toBe(true)
+		expect(isAllDay({start_date: t(21, 0), end_date: t(21, 23, 59)})).toBe(true)
+		expect(isAllDay({due_date: t(21, 0)})).toBe(true)
+		expect(isAllDay({due_date: t(21, 12)})).toBe(false)
+		expect(isAllDay({start_date: t(21, 9), end_date: t(21, 10, 30)})).toBe(false)
+		expect(isAllDay({})).toBe(false)
+	})
+
+	it('places timed tasks on the hour grid with a minimum height', () => {
+		const blocks = layoutDay([
+			{id: 1, title: 'Réunion', start_date: t(21, 9), end_date: t(21, 10, 30)},
+			{id: 2, title: 'Rendu', due_date: t(21, 17)},
+			{id: 3, title: 'Autre jour', due_date: t(22, 9)},
+			{id: 4, title: 'Journée', due_date: t(21, 0)},
+		], new Date(2026, 11, 21))
+		expect(blocks.map(b => [b.task.id, b.top, b.bottom, b.isRange])).toEqual([
+			[1, 540, 630, true],
+			[2, 1020, 1050, false],
+		])
+		expect(blocks.every(b => b.cols === 1 && b.col === 0)).toBe(true)
+	})
+
+	it('splits overlapping tasks into columns', () => {
+		const blocks = layoutDay([
+			{id: 1, title: 'A', start_date: t(21, 9), end_date: t(21, 11)},
+			{id: 2, title: 'B', start_date: t(21, 10), end_date: t(21, 12)},
+			{id: 3, title: 'C', start_date: t(21, 11), end_date: t(21, 12)},
+			{id: 4, title: 'D', start_date: t(21, 14), end_date: t(21, 15)},
+		], new Date(2026, 11, 21))
+		const byId = Object.fromEntries(blocks.map(b => [b.task.id, [b.col, b.cols]]))
+		expect(byId).toEqual({1: [0, 2], 2: [1, 2], 3: [0, 2], 4: [0, 1]})
+	})
+
+	it('draws a task that ends the next morning until midnight', () => {
+		// More than one day: all-day band.
+		expect(layoutDay([{id: 1, start_date: t(21, 22), end_date: t(22, 2)}], new Date(2026, 11, 21))).toEqual([])
+		// Late point in time: the block stays inside the day.
+		const [late] = layoutDay([{id: 2, due_date: t(21, 23, 50)}], new Date(2026, 11, 21))
+		expect(late.bottom).toBe(1440)
+		expect(late.bottom - late.top).toBe(30)
+	})
+
+	it('snaps, builds and shifts times', () => {
+		expect(snapMinutes(547)).toBe(540)
+		expect(snapMinutes(553)).toBe(555)
+		expect(snapMinutes(-20)).toBe(0)
+		expect(snapMinutes(1500)).toBe(1425)
+		expect(atMinutes(new Date(2026, 11, 21, 15), 570)).toEqual(t(21, 9, 30))
+		const shifted = shiftTaskDatesBy({start_date: t(21, 9), end_date: t(21, 10), due_date: null}, 90 * 60 * 1000)
+		expect(shifted).toEqual({start_date: t(21, 10, 30).toISOString(), end_date: t(21, 11, 30).toISOString()})
+		expect(toTimeParam(t(21, 9, 5))).toBe('09:05')
+		expect(fromTimeParam('09:05')).toBe(545)
+		expect(fromTimeParam('25:00')).toBeNull()
+		expect(fromTimeParam(undefined)).toBeNull()
 	})
 })

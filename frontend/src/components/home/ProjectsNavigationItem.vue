@@ -76,25 +76,7 @@
 				<span class="is-sr-only">{{ project.is_favorite ? $t('project.unfavorite') : $t('project.favorite') }}</span>
 				<Icon :icon="project.is_favorite ? 'star' : ['far', 'star']" />
 			</BaseButton>
-			<ProjectSettingsDropdown
-				v-if="typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
-				class="menu-list-dropdown"
-				:project="project"
-			>
-				<template #trigger="{toggleOpen, open}">
-					<BaseButton
-						class="menu-list-dropdown-trigger"
-						:aria-expanded="open"
-						@click="toggleOpen"
-					>
-						<span class="is-sr-only">{{ $t('project.openSettingsMenu') }}</span>
-						<Icon
-							icon="ellipsis-h"
-							class="icon"
-						/>
-					</BaseButton>
-				</template>
-			</ProjectSettingsDropdown>
+			<!-- Fork: no settings menu here, the settings are on the project's overview page -->
 		</div>
 		<ProjectsNavigation
 			v-if="childProjectsOpen && canCollapse"
@@ -116,7 +98,6 @@ import {useStorage} from '@vueuse/core'
 import type {ProjectResponse} from '@/client/queries/projects'
 
 import BaseButton from '@/components/base/BaseButton.vue'
-import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
@@ -360,7 +341,7 @@ async function toggleProjectFavorite() {
 	box-shadow: 0 0 0 2px hsla(var(--primary-hsl), 0.5);
 	background-color: var(--white);
 
-	.favorite, .menu-list-dropdown {
+	.favorite {
 		opacity: 1;
 	}
 }

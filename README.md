@@ -23,6 +23,7 @@ The screenshots show the French interface; Lamboard follows each user's language
 **Interface**
 
 - Light theme with a gradient sidebar, collapsible project tree, search and settings menu at the bottom of the sidebar.
+- Projects page: top-level projects as squares; each one opens a page with its settings, subprojects and tasks.
 - Overview: greeting, three task counters, recent projects with progress.
 - Kanban with new cards (card movement animations kept), restyled List and Table views.
 - "New task" dialog: quick-add magic in the title, due date shortcuts, reminders, advanced options (start, end, repeat).
@@ -38,6 +39,8 @@ The screenshots show the French interface; Lamboard follows each user's language
 
 - Month and week calendar, for each project (*Calendar* tab, sub-projects included) and across all projects (*Calendar* in the sidebar). Tasks with a start and an end span several days.
 - Drag a task to another day to move its dates; click a day to create a task due that day.
+- The week shows hours: tasks with a time of day sit on an hour grid (drag to change the time in 15-minute steps, click a slot to create a one-hour task); tasks over several days or without a time stay in the *All day* band.
+- A project's *Calendar* tab can be hidden in *Edit views*, and a project can be left out of the home page in *Edit project*. Both choices are personal.
 - Google Calendar import (*Settings › Imported calendars*): paste the secret iCal address of a calendar and choose a project. Events become tasks and are synchronised one way every 15 minutes (or on demand): future events, recurring events within 30 days; a changed event updates its task, a deleted event sends it to the trash. Nothing is ever written back to Google.
 
 **Notifications**
@@ -49,7 +52,7 @@ The screenshots show the French interface; Lamboard follows each user's language
 **API**
 
 - `/api/v1` is unchanged: existing clients (including the Vikunja MCP) keep working.
-- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`.
+- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`, `/user/settings/project-preferences`, `/projects/{project}/preferences`.
 
 ## Migrating from an existing Vikunja instance
 

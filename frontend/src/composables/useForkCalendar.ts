@@ -12,8 +12,11 @@ import {
 	calendarPeriod,
 	fromDayParam,
 	shiftTaskDates,
+	shiftTaskDatesBy,
 	toDayParam,
+	toTimeParam,
 	type CalendarMode,
+	type CalendarShift,
 } from '@/helpers/forkCalendar'
 
 // Fork: state and data of a calendar (ticket #47). The month or week shown, the anchor day and
@@ -71,21 +74,23 @@ export function useForkCalendar(options: {
 
 	const update = useUpdateTaskMutation(true)
 
-	async function moveTask(task: TaskResponse, days: number) {
-		await update.mutateAsync({...task, ...shiftTaskDates(task, days), id: task.id})
+	async function moveTask(task: TaskResponse, shift: CalendarShift) {
+		const dates = 'days' in shift ? shiftTaskDates(task, shift.days) : shiftTaskDatesBy(task, shift.ms)
+		await update.mutateAsync({...task, ...dates, id: task.id})
 		// The shared task cache drops subproject tasks from a parent project's list after an
 		// update, and a task can leave the period: reload the calendar's own list.
 		await query.refetch()
 		success({message: t('fork.calendar.moved')})
 	}
 
-	function createOn(day: Date) {
+	/** Opens the new task dialog on a day; timed: at the time of the clicked slot. */
+	function createOn(day: Date, timed = false) {
 		const projectId = toValue(options.createProjectId)
 		if (!projectId) return
 		router.push({
 			name: 'project.task.new',
 			params: {projectId},
-			query: {date: toDayParam(day)},
+			query: {date: toDayParam(day), ...(timed ? {time: toTimeParam(day)} : {})},
 			state: {backdropView: route.fullPath},
 		})
 	}

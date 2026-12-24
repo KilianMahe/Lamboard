@@ -19,6 +19,11 @@ const transport = vi.hoisted(() => ({
 // cache was seeded with instead of dropping them.
 const server = vi.hoisted(() => ({viewsByProject: {} as Record<number, unknown[]>}))
 
+vi.mock('@/composables/useForkProjectPreferences', () => ({
+	useForkProjectPreferences: () => ({
+		forProject: () => ({hide_calendar: false, hide_from_overview: false}),
+	}),
+}))
 vi.mock('@/composables/useProject', async () => {
 	const {ref} = await import('vue')
 	return {

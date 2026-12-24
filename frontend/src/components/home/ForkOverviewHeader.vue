@@ -6,6 +6,8 @@ import {useI18n} from 'vue-i18n'
 
 import {useAuthStore} from '@/stores/auth'
 import {OVERVIEW_FILTERS, taskCountQuery} from '@/client/queries/forkOverview'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
+import {andFilters, excludeProjectsFilter} from '@/helpers/forkProjectPreferences'
 
 defineProps<{salutation?: string}>()
 
@@ -19,9 +21,17 @@ const today = computed(() => new Intl.DateTimeFormat(locale.value, {
 	month: 'long',
 }).format(new Date()))
 
-const {data: overdue} = useQuery(computed(() => taskCountQuery(OVERVIEW_FILTERS.overdue, timezone.value)))
-const {data: dueToday} = useQuery(computed(() => taskCountQuery(OVERVIEW_FILTERS.today, timezone.value)))
-const {data: doneToday} = useQuery(computed(() => taskCountQuery(OVERVIEW_FILTERS.doneToday, timezone.value)))
+// Fork: projects the user left out of the overview are not counted.
+const projectPreferences = useForkProjectPreferences()
+function countQuery(filter: string) {
+	return computed(() => ({
+		...taskCountQuery(andFilters(filter, excludeProjectsFilter(projectPreferences.overviewExcludedIds.value)), timezone.value),
+		enabled: projectPreferences.ready.value,
+	}))
+}
+const {data: overdue} = useQuery(countQuery(OVERVIEW_FILTERS.overdue))
+const {data: dueToday} = useQuery(countQuery(OVERVIEW_FILTERS.today))
+const {data: doneToday} = useQuery(countQuery(OVERVIEW_FILTERS.doneToday))
 
 const stats = computed(() => [
 	{key: 'overdue', value: overdue.value, tone: 'danger'},

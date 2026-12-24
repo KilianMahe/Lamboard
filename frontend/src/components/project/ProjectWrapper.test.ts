@@ -3,9 +3,10 @@ import {describe, expect, it, vi} from 'vitest'
 
 import type {ProjectResponse} from '@/client/queries/projects'
 
-const {currentProject, route} = vi.hoisted(() => ({
+const {currentProject, route, preferences} = vi.hoisted(() => ({
 	currentProject: {value: null as ProjectResponse | null},
 	route: {name: 'project.view' as string},
+	preferences: {hide_calendar: false, hide_from_overview: false},
 }))
 
 vi.mock('vue-router', async importOriginal => ({
@@ -27,6 +28,10 @@ vi.mock('vue-i18n', async importOriginal => ({
 }))
 
 vi.mock('@/composables/useTitle', () => ({useTitle: () => {}}))
+
+vi.mock('@/composables/useForkProjectPreferences', () => ({
+	useForkProjectPreferences: () => ({forProject: () => preferences}),
+}))
 
 import ProjectWrapper from './ProjectWrapper.vue'
 
@@ -86,5 +91,22 @@ describe('ProjectWrapper', () => {
 
 		expect(wrapper.find('[data-cy=forkProjectCalendar]').exists()).toBe(true)
 		route.name = 'project.view'
+	})
+
+	it('hides the calendar tab when the user chose so, unless it is open', () => {
+		currentProject.value = {
+			id: 1,
+			title: 'Test',
+			views: [{id: 10, title: 'List', view_kind: 'list'}],
+		} as ProjectResponse
+		preferences.hide_calendar = true
+
+		expect(mountWrapper(1).find('[data-cy=forkProjectCalendar]').exists()).toBe(false)
+
+		route.name = 'project.calendar'
+		expect(mountWrapper(1).find('[data-cy=forkProjectCalendar]').exists()).toBe(true)
+
+		route.name = 'project.view'
+		preferences.hide_calendar = false
 	})
 })

@@ -50,6 +50,7 @@ func GetTables() []interface{} {
 		&ProjectNotificationRule{},
 		&CalendarSource{},
 		&CalendarImportedEvent{},
+		&ProjectPreferences{},
 		&ProjectNotificationSettings{},
 		&Task{},
 		&ProjectTaskCounter{},

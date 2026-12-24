@@ -209,6 +209,7 @@ import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import type {TaskScope} from '@/client/queries/tasks'
 import {PERMISSIONS} from '@/constants/permissions'
 import {groupTasksByRootProject} from '@/helpers/forkOverviewGroups'
+import {excludeProjectsFilter} from '@/helpers/forkProjectPreferences'
 import {hasAnyDate, upcomingDate, upcomingDateFilter, type UpcomingDate} from '@/helpers/forkUpcomingRange'
 
 const props = withDefaults(defineProps<{
@@ -218,6 +219,8 @@ const props = withDefaults(defineProps<{
 	showOverdue?: boolean,
 	labelIds?: string[],
 	groupByProject?: boolean,
+	/** Fork: projects whose tasks are left out (the overview hides the ones the user chose). */
+	excludeProjectIds?: number[],
 }>(), {
 	showNulls: false,
 	showOverdue: false,
@@ -225,6 +228,7 @@ const props = withDefaults(defineProps<{
 	dateTo: undefined,
 	labelIds: undefined,
 	groupByProject: false,
+	excludeProjectIds: () => [],
 })
 
 const emit = defineEmits<{
@@ -401,6 +405,11 @@ async function loadPendingTasks(from: Date|string|undefined, to: Date|string|und
 		params.filter += params.filter ? ` && ${labelFilter}` : labelFilter
 	}
 
+	const excluded = excludeProjectsFilter(props.excludeProjectIds)
+	if (excluded) {
+		params.filter += ` && ${excluded}`
+	}
+
 	let projectId = null
 	if (showAll.value && filterId && typeof projectList.projects[filterId] !== 'undefined'
 		&& (!props.labelIds || props.labelIds.length === 0)) {
@@ -423,6 +432,7 @@ watch(
 		() => props.showOverdue,
 		() => props.showNulls,
 		() => props.labelIds,
+		() => props.excludeProjectIds.join(','),
 	],
 	([from, to, filterId]) => loadPendingTasks(from, to, filterId),
 	{immediate: true},

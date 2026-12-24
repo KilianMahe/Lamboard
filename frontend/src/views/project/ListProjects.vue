@@ -29,8 +29,26 @@
 			</div>
 		</header>
 
-		<!-- Fork: hierarchy instead of a flat card grid -->
-		<ForkProjectTree :projects="projects" />
+		<!-- Fork: top level projects as squares, subprojects are on each project's overview -->
+		<ForkProjectSquares
+			v-if="rootProjects.length > 0"
+			:projects="rootProjects"
+			:all-projects="projects"
+			data-cy="forkRootProjects"
+		/>
+		<p v-else-if="!projectList.isLoading">
+			{{ $t('fork.projects.empty') }}
+		</p>
+
+		<template v-if="pseudoProjects.length > 0">
+			<h2 class="fork-filters-title">
+				{{ $t('fork.projects.filters') }}
+			</h2>
+			<ForkProjectSquares
+				:projects="pseudoProjects"
+				:all-projects="projects"
+			/>
+		</template>
 	</div>
 </template>
 
@@ -39,18 +57,19 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
-import ForkProjectTree from '@/components/project/partials/ForkProjectTree.vue'
+import ForkProjectSquares from '@/components/project/partials/ForkProjectSquares.vue'
 
 import {useTitle} from '@/composables/useTitle'
 import {useStorage} from '@vueuse/core'
 
 import {useProjects} from '@/composables/useProjects'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {topLevelProjects} from '@/helpers/forkProjectHierarchy'
 
 const {t} = useI18n()
 const projectList = useProjects()
 
-useTitle(() => t('project.title'))
+useTitle(() => t('project.projects'))
 const showArchived = useStorage('showArchived', false)
 
 const loading = useDelayedLoading(() => projectList.isLoading)
@@ -59,6 +78,9 @@ const projects = computed(() => {
 		? projectList.projectsArray
 		: projectList.projectsArray.filter(({is_archived}) => !is_archived)
 })
+const rootProjects = computed(() => topLevelProjects(projects.value.filter(({id}) => id > 0)))
+// Favorites and saved filters
+const pseudoProjects = computed(() => projects.value.filter(({id}) => id < 0))
 </script>
 
 <style lang="scss" scoped>
@@ -86,23 +108,9 @@ const projects = computed(() => {
 	}
 }
 
-.project:not(:first-child) {
-	margin-block-start: 1rem;
-}
-
-.project-title {
-	display: flex;
-	align-items: center;
-}
-
-.is-archived {
-	font-size: 0.75rem;
-	border: 1px solid var(--grey-500);
-	color: $grey !important;
-	padding: 2px 4px;
-	border-radius: 3px;
-	font-family: $vikunja-font;
-	background: var(--white-translucent);
-	margin-inline-start: .5rem;
+.fork-filters-title {
+	margin-block: 2rem .75rem;
+	font-size: 1.1rem;
+	font-weight: 600;
 }
 </style>

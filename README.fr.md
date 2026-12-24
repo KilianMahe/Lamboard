@@ -21,6 +21,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 **Interface**
 
 - Thème clair avec barre latérale en dégradé, projets en arborescence pliable, recherche et menu paramètres en bas de la barre.
+- Page des projets : projets parents en carrés ; chacun ouvre une page avec sa configuration, ses sous-projets et ses tâches.
 - Vue d'ensemble : salutation, trois compteurs de tâches, projets récents avec progression.
 - Kanban avec nouvelles cartes (animations de déplacement conservées), vues Liste et Tableau restylées.
 - Fenêtre « Nouvelle tâche » : quick-add magic dans le titre, raccourcis d'échéance, rappels, options avancées (début, fin, répétition).
@@ -36,6 +37,8 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 
 - Calendrier mois et semaine, par projet (onglet *Calendrier*, sous-projets inclus) et pour tous les projets (*Calendrier* dans la barre latérale). Les tâches avec un début et une fin s'étendent sur plusieurs jours.
 - Glisser une tâche sur un autre jour décale ses dates ; cliquer sur un jour crée une tâche à cette date.
+- La semaine affiche les heures : les tâches avec une heure sont placées sur une grille horaire (glisser pour changer d'heure par pas de 15 minutes, cliquer sur un créneau pour créer une tâche d'une heure) ; les tâches sur plusieurs jours ou sans heure restent dans la bande *Journée*.
+- L'onglet *Calendrier* d'un projet peut être masqué dans *Modifier les vues*, et un projet peut être retiré de la page d'accueil dans *Modifier ce projet*. Ces deux choix sont personnels.
 - Import Google Agenda (*Paramètres › Agendas importés*) : collez l'adresse secrète iCal d'un agenda et choisissez un projet. Les événements deviennent des tâches, synchronisées à sens unique toutes les 15 minutes (ou à la demande) : événements à venir, récurrences sur 30 jours ; un événement modifié met à jour sa tâche, un événement supprimé l'envoie à la corbeille. Rien n'est jamais écrit dans Google.
 
 **Notifications**
@@ -47,7 +50,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 **API**
 
 - `/api/v1` est inchangée : les clients existants (dont le MCP Vikunja) continuent de fonctionner.
-- Nouvelles routes uniquement sous `/api/v2` : `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`.
+- Nouvelles routes uniquement sous `/api/v2` : `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`, `/user/settings/project-preferences`, `/projects/{project}/preferences`.
 
 ## Migrer depuis une instance Vikunja existante
 

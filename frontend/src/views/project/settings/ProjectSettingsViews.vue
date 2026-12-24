@@ -19,12 +19,26 @@ import {calculateItemPosition} from '@/helpers/calculateItemPosition'
 import {useProject} from '@/composables/useProject'
 import {useProjectViews} from '@/composables/useProjectViews'
 import ErrorMessage from '@/components/misc/Error.vue'
+import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
+import {useSaveProjectPreferencesMutation} from '@/client/queries/forkProjectPreferences'
 
 const props = defineProps<{
 	projectId: number
 }>()
 
 const draggable = draggableFor<ProjectView>()
+
+// Fork: personal choice to show the calendar tab (feedback on ticket #47).
+const projectPreferences = useForkProjectPreferences()
+const savePreferences = useSaveProjectPreferencesMutation()
+const calendarHidden = computed(() => projectPreferences.forProject(props.projectId).hide_calendar)
+function setCalendarShown(shown: boolean) {
+	savePreferences.mutate({
+		projectId: props.projectId,
+		body: {...projectPreferences.forProject(props.projectId), hide_calendar: !shown},
+	})
+}
 
 const query = useProjectViews(() => props.projectId)
 // useProject snapshots its project, which suits the permission check but would freeze the table.
@@ -198,10 +212,7 @@ async function saveViewPosition(e: {newIndex: number}) {
 				{{ $t('project.views.onlyAdminsCanEdit') }}
 			</Message>
 
-			<div
-				v-if="views?.length > 0"
-				class="has-horizontal-overflow"
-			>
+			<div class="has-horizontal-overflow">
 				<table class="table has-actions is-striped is-hoverable is-fullwidth">
 					<thead>
 						<tr>
@@ -262,8 +273,29 @@ async function saveViewPosition(e: {newIndex: number}) {
 							</tr>
 						</template>
 					</draggable>
+					<!-- Fork: the calendar is in every project; showing its tab is a personal choice -->
+					<tbody>
+						<tr data-cy="projectViewCalendar">
+							<td>{{ $t('fork.calendar.view') }}</td>
+							<td>calendar</td>
+							<td class="has-text-end actions">
+								<FancyCheckbox
+									:model-value="!calendarHidden"
+									:disabled="savePreferences.isPending.value"
+									class="fork-calendar-toggle"
+									data-cy="projectViewCalendarShown"
+									@update:modelValue="setCalendarShown"
+								>
+									{{ $t('fork.projectPreferences.calendarShown') }}
+								</FancyCheckbox>
+							</td>
+						</tr>
+					</tbody>
 				</table>
 			</div>
+			<p class="help">
+				{{ $t('fork.projectPreferences.calendarHelp') }}
+			</p>
 		</template>
 	</CreateEdit>
 
@@ -286,6 +318,10 @@ async function saveViewPosition(e: {newIndex: number}) {
 .handle {
 	cursor: grab;
 	margin-inline-start: .25rem;
+}
+
+.fork-calendar-toggle {
+	margin: 0;
 }
 
 .actions {

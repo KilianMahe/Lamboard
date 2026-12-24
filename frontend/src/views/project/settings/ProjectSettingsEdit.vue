@@ -59,6 +59,17 @@
 					</FormField>
 				</div>
 			</div>
+
+			<!-- Fork: personal choice, saved with the project (feedback on ticket #47) -->
+			<FancyCheckbox
+				v-model="showOnOverview"
+				data-cy="projectShowOnOverview"
+			>
+				{{ $t('fork.projectPreferences.showOnOverview') }}
+			</FancyCheckbox>
+			<p class="help">
+				{{ $t('fork.projectPreferences.showOnOverviewHelp') }}
+			</p>
 		</template>
 		<AccessLossConfirmModal
 			v-model:cleanup="accessLossCleanup"
@@ -79,10 +90,13 @@ import CreateEdit from '@/components/misc/CreateEdit.vue'
 import FormField from '@/components/input/FormField.vue'
 import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
 import ErrorMessage from '@/components/misc/Error.vue'
+import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import AccessLossConfirmModal from '@/components/sharing/AccessLossConfirmModal.vue'
 
 import type {ProjectResponse} from '@/client/queries/projects'
 import {useUpdateProjectMutation} from '@/client/queries/projects'
+import {useSaveProjectPreferencesMutation} from '@/client/queries/forkProjectPreferences'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
 
 import {useBaseStore} from '@/stores/base'
 import {useProjects} from '@/composables/useProjects'
@@ -150,6 +164,24 @@ function setParentProject(parent: ProjectResponse | null) {
 	parentProjectChanged.value = true
 }
 
+// Fork: whether the project appears on the home page is a personal choice, stored apart.
+const projectPreferences = useForkProjectPreferences()
+const savePreferences = useSaveProjectPreferencesMutation({toast: false})
+const storedPreferences = computed(() => projectPreferences.forProject(props.projectId))
+const showOnOverview = ref(true)
+watch(storedPreferences, value => {
+	showOnOverview.value = !value.hide_from_overview
+}, {immediate: true})
+
+async function savePreferencesIfChanged() {
+	const stored = storedPreferences.value
+	if (showOnOverview.value === !stored.hide_from_overview) return
+	await savePreferences.mutateAsync({
+		projectId: props.projectId,
+		body: {...stored, hide_from_overview: !showOnOverview.value},
+	})
+}
+
 useTitle(() => project.value.title ? t('project.edit.title', {project: project.value.title}) : '')
 
 async function save() {
@@ -168,6 +200,7 @@ async function save() {
 			accessLoss,
 		}))
 		if (!saved) return
+		await savePreferencesIfChanged()
 		useBaseStore().setCurrentProject(project.value)
 		goBack()
 	} finally {

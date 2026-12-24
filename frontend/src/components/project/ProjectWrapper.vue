@@ -46,6 +46,7 @@
 						</DropdownItem>
 						<!-- Fork: calendar, available in every project -->
 						<DropdownItem
+							v-if="showCalendarTab"
 							:to="calendarRoute"
 							:class="{'is-active': isCalendar}"
 						>
@@ -74,6 +75,7 @@
 				</BaseButton>
 				<!-- Fork: calendar, available in every project -->
 				<BaseButton
+					v-if="showCalendarTab"
 					class="switch-view-button"
 					:class="{'is-active': isCalendar}"
 					:to="calendarRoute"
@@ -131,6 +133,7 @@ import {useTitle} from '@/composables/useTitle'
 
 import {useViewFiltersStore} from '@/stores/viewFilters'
 import {useCurrentProject} from '@/composables/useCurrentProject'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
 
 import type {ProjectView} from '@/client/generated'
 import {normalizeProject} from '@/client/queries/projects'
@@ -179,6 +182,10 @@ const views = computed(() => currentProject.value.views)
 const route = useRoute()
 const isCalendar = computed(() => route.name === 'project.calendar')
 const calendarRoute = computed(() => ({name: 'project.calendar', params: {projectId: props.projectId}}))
+// The user can hide the calendar tab in the views settings; it stays while the calendar is open.
+const projectPreferences = useForkProjectPreferences()
+const showCalendarTab = computed(() => isCalendar.value || !projectPreferences.forProject(props.projectId).hide_calendar)
+watch(showCalendarTab, () => nextTick(() => checkOverflow()))
 
 const activeViewTitle = computed(() => {
 	if (isCalendar.value) return t('fork.calendar.view')

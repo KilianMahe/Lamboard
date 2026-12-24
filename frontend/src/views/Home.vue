@@ -26,9 +26,10 @@
 				<AddTask @tasksAdded="updateTaskKey" />
 				<ImportHint v-if="tasksLoaded" />
 				<ShowTasks
-					v-if="projectList.hasProjects"
+					v-if="projectList.hasProjects && preferencesReady"
 					:key="showTasksKey"
 					:label-ids="labelIds"
+					:exclude-project-ids="overviewExcludedIds"
 					group-by-project
 					class="show-tasks"
 					@tasksLoaded="tasksLoaded = true"
@@ -69,6 +70,7 @@ import {formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
 import {useDaytimeSalutation} from '@/composables/useDaytimeSalutation'
 
 import {useProjects} from '@/composables/useProjects'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
 import {useAuthStore} from '@/stores/auth'
 import {useBaseStore} from '@/stores/base'
 
@@ -76,6 +78,7 @@ const salutation = useDaytimeSalutation()
 
 const authStore = useAuthStore()
 const projectList = useProjects()
+const {ready: preferencesReady, overviewExcludedIds} = useForkProjectPreferences()
 const route = useRoute()
 const router = useRouter()
 const baseStore = useBaseStore()
@@ -101,6 +104,8 @@ const projectHistory = computed(() => {
 	return getHistory()
 		.map(l => projectList.projects[l.id])
 		.filter(l => Boolean(l))
+		// Fork: projects the user left out of the overview.
+		.filter(l => !overviewExcludedIds.value.includes(l.id))
 })
 
 const showRecentProjects = computed(() => authStore.settings.frontend_settings.show_last_viewed !== false && projectHistory.value.length > 0)

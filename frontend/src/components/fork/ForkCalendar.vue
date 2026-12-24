@@ -10,6 +10,7 @@ import Icon from '@/components/misc/Icon'
 import SwitchView from '@/components/misc/SwitchView.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import Loading from '@/components/misc/Loading.vue'
+import ForkCalendarWeek from '@/components/fork/ForkCalendarWeek.vue'
 
 import {useIsMobile} from '@/composables/useIsMobile'
 import {useProjects} from '@/composables/useProjects'
@@ -22,7 +23,10 @@ import {
 	layoutWeek,
 	shiftAnchor,
 	taskSpan,
+	isAllDay,
+	timedRange,
 	type CalendarMode,
+	type CalendarShift,
 	type CalendarTask,
 	type WeekSegment,
 } from '@/helpers/forkCalendar'
@@ -45,8 +49,9 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-	move: [task: T, days: number]
-	create: [day: Date]
+	move: [task: T, shift: CalendarShift]
+	/** timed: the date carries the time of the slot that was clicked. */
+	create: [day: Date, timed: boolean]
 }>()
 
 const mode = defineModel<CalendarMode>('mode', {required: true})
@@ -85,10 +90,12 @@ const weeks = computed(() => {
 // Mobile week: one list per day instead of seven narrow columns.
 const agenda = computed(() => period.value.days.map(day => ({
 	day,
-	tasks: props.tasks.filter(task => {
-		const span = taskSpan(task)
-		return span !== null && diffDays(day, span.start) >= 0 && diffDays(span.end, day) >= 0
-	}),
+	tasks: props.tasks
+		.filter(task => {
+			const span = taskSpan(task)
+			return span !== null && diffDays(day, span.start) >= 0 && diffDays(span.end, day) >= 0
+		})
+		.sort((a, b) => Number(!isAllDay(a)) - Number(!isAllDay(b)) || startMinutes(a) - startMinutes(b)),
 })))
 
 const weekdayNames = computed(() => period.value.days.slice(0, 7).map(day => ({
@@ -172,7 +179,7 @@ function onDrop(event: DragEvent, day: Date) {
 	dropTarget.value = null
 	if (!drag) return
 	const days = diffDays(day, drag.grabbedDay)
-	if (days !== 0) emit('move', drag.task, days)
+	if (days !== 0) emit('move', drag.task, {days})
 }
 
 function onDragEnd() {
@@ -183,7 +190,22 @@ function onDragEnd() {
 function onCellClick(event: MouseEvent, day: Date) {
 	// Only a click on the empty part of the day creates a task.
 	if (!props.canCreate || (event.target as HTMLElement).closest('a, button')) return
-	emit('create', day)
+	emit('create', day, false)
+}
+
+// Time of a task shown in the month bars and the mobile agenda; empty for all-day tasks.
+function timeOf(task: T): string {
+	const range = timedRange(task)
+	if (!range) return ''
+	const format = (date: Date) => date.toLocaleTimeString(locale.value, {hour: '2-digit', minute: '2-digit'})
+	return range.isRange && range.end.getTime() !== range.start.getTime()
+		? `${format(range.start)} – ${format(range.end)}`
+		: format(range.start)
+}
+
+function startMinutes(task: T): number {
+	const range = timedRange(task)
+	return range ? range.start.getHours() * 60 + range.start.getMinutes() : -1
 }
 </script>
 
@@ -280,7 +302,7 @@ function onCellClick(event: MouseEvent, day: Date) {
 						v-if="canCreate"
 						class="fork-calendar__add"
 						:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
-						@click="emit('create', day)"
+						@click="emit('create', day, false)"
 					>
 						<Icon icon="plus" />
 					</BaseButton>
@@ -300,6 +322,10 @@ function onCellClick(event: MouseEvent, day: Date) {
 					:style="{'--fork-event-color': taskColor(task)}"
 					data-cy="forkCalendarEvent"
 				>
+					<span
+						v-if="timeOf(task)"
+						class="fork-calendar__event-time"
+					>{{ timeOf(task) }}</span>
 					<span class="fork-calendar__event-title">{{ task.title }}</span>
 					<span
 						v-if="showProject && projectTitle(task)"
@@ -308,6 +334,21 @@ function onCellClick(event: MouseEvent, day: Date) {
 				</RouterLink>
 			</li>
 		</ol>
+
+		<!-- Desktop week: hour grid -->
+		<ForkCalendarWeek
+			v-else-if="mode === 'week'"
+			:days="period.days"
+			:tasks
+			:can-move="canMove"
+			:can-create="canCreate"
+			:show-project="showProject"
+			:color-of="taskColor"
+			:project-of="projectTitle"
+			:route-of="taskRoute"
+			@move="(task, shift) => emit('move', task, shift)"
+			@create="(date, timed) => emit('create', date, timed)"
+		/>
 
 		<div
 			v-else
@@ -372,7 +413,7 @@ function onCellClick(event: MouseEvent, day: Date) {
 							class="fork-calendar__add"
 							:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
 							:title="$t('fork.calendar.addOn', {day: dayLabel(day)})"
-							@click="emit('create', day)"
+							@click="emit('create', day, false)"
 						>
 							<Icon icon="plus" />
 						</BaseButton>
@@ -400,12 +441,16 @@ function onCellClick(event: MouseEvent, day: Date) {
 					@dragstart="onDragStart($event, segment, week.days)"
 					@dragend="onDragEnd"
 				>
+					<span
+						v-if="segment.span === 1 && timeOf(segment.task)"
+						class="fork-calendar__event-time"
+					>{{ timeOf(segment.task).split(' – ')[0] }}</span>
 					<span class="fork-calendar__event-title">{{ segment.task.title }}</span>
 				</RouterLink>
 			</div>
 		</div>
 		<p class="fork-calendar__hint help">
-			{{ canMove && !isMobile ? $t('fork.calendar.hintMove') : '' }}
+			{{ canMove && !isMobile ? $t(mode === 'week' ? 'fork.calendar.hintMoveWeek' : 'fork.calendar.hintMove') : '' }}
 		</p>
 	</section>
 </template>
@@ -642,6 +687,13 @@ function onCellClick(event: MouseEvent, day: Date) {
 	text-overflow: ellipsis;
 }
 
+.fork-calendar__event-time {
+	flex-shrink: 0;
+	font-size: .7rem;
+	font-weight: 600;
+	color: var(--grey-600);
+}
+
 .fork-calendar__event-project {
 	margin-inline-start: auto;
 	font-size: .7rem;
@@ -722,6 +774,10 @@ function onCellClick(event: MouseEvent, day: Date) {
 	}
 
 	.fork-calendar__add {
+		display: none;
+	}
+
+	.fork-calendar__bar .fork-calendar__event-time {
 		display: none;
 	}
 }

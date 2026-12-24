@@ -26,7 +26,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 import {success} from '@/message'
-import {fromDayParam} from '@/helpers/forkCalendar'
+import {atMinutes, fromDayParam, fromTimeParam} from '@/helpers/forkCalendar'
 import type {Label, Task, TaskReminder} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
 
@@ -88,9 +88,18 @@ function setDue(date: Date) {
 	dueDate.value = atDefaultTime(new Date(date))
 }
 
-// The calendar opens this dialog with ?date=YYYY-MM-DD for the day that was clicked.
+// The calendar opens this dialog with ?date=YYYY-MM-DD for the day that was clicked, and
+// &time=HH:MM for a slot of the week with hours: the task then runs from that time for an hour.
 const dayFromCalendar = fromDayParam(route.query.date)
-if (dayFromCalendar) setDue(dayFromCalendar)
+const timeFromCalendar = fromTimeParam(route.query.time)
+if (dayFromCalendar && timeFromCalendar !== null) {
+	const start = atMinutes(dayFromCalendar, timeFromCalendar)
+	startDate.value = start
+	endDate.value = new Date(start.getTime() + 60 * 60 * 1000)
+	showMore.value = true
+} else if (dayFromCalendar) {
+	setDue(dayFromCalendar)
+}
 
 const iso = (date: Date | null) => date ? date.toISOString() : undefined
 

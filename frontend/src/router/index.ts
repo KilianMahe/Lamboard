@@ -445,6 +445,13 @@ const router = createRouter({
 			},
 		},
 		{
+			// Fork: settings and subprojects of a project or saved filter
+			path: '/projects/:projectId(\\d+|-[2-9]\\d*|-1\\d+)/overview',
+			name: 'project.overview',
+			component: () => import('@/views/project/ForkProjectOverview.vue'),
+			props: route => ({projectId: Number(route.params.projectId as string)}),
+		},
+		{
 			// Fork: calendar of a project, next to its views
 			path: '/projects/:projectId(\\d+)/calendar',
 			name: 'project.calendar',

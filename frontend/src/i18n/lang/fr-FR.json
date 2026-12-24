@@ -1861,7 +1861,16 @@
 			}
 		},
 		"projects": {
-			"subprojects": "{count} sous-projet | {count} sous-projets"
+			"subprojects": "{count} sous-projet | {count} sous-projets",
+			"filters": "Filtres",
+			"empty": "Aucun projet pour le moment.",
+			"settings": "Configuration",
+			"children": "Sous-projets",
+			"noChildren": "Ce projet n’a pas de sous-projet.",
+			"newChild": "Nouveau sous-projet",
+			"openTasks": "Ouvrir les tâches",
+			"breadcrumb": "Projets parents",
+			"notFound": "Ce projet n’existe pas ou vous n’y avez pas accès."
 		},
 		"account": {
 			"title": "Compte",
@@ -2011,7 +2020,9 @@
 			"more": "+{count} autre | +{count} autres",
 			"noTasks": "Aucune tâche",
 			"hintMove": "Glissez une tâche sur un autre jour pour changer ses dates. Cliquez sur un jour pour ajouter une tâche.",
-			"moved": "Les dates de la tâche ont été modifiées."
+			"hintMoveWeek": "Glissez une tâche sur un autre créneau pour changer son heure. Cliquez sur un créneau pour ajouter une tâche.",
+			"moved": "Les dates de la tâche ont été modifiées.",
+			"allDay": "Journée"
 		},
 		"calendarImport": {
 			"title": "Agendas importés",
@@ -2042,6 +2053,13 @@
 			"deleteTitle": "Arrêter d'importer cet agenda",
 			"deleteText": "« {title} » ne sera plus synchronisé. Les tâches déjà importées restent dans leur projet.",
 			"openSettings": "Importer un agenda Google"
+		},
+		"projectPreferences": {
+			"saved": "Affichage enregistré.",
+			"calendarShown": "Affiché",
+			"calendarHelp": "Le calendrier est disponible dans tous les projets. Afficher ou masquer son onglet ne change que votre affichage.",
+			"showOnOverview": "Afficher ce projet sur la page d'accueil",
+			"showOnOverviewHelp": "Décoché, le projet, ses sous-projets et leurs tâches n'apparaissent plus sur votre page d'accueil (liste des tâches, compteurs et derniers projets consultés). Ce choix est personnel."
 		}
 	},
 	"timeTracking": {

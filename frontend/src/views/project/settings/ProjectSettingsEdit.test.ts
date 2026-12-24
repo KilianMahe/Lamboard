@@ -10,6 +10,14 @@ const state = vi.hoisted(() => ({
 	savedParentProjectIds: [] as number[],
 }))
 
+vi.mock('@/client/queries/forkProjectPreferences', () => ({
+	useSaveProjectPreferencesMutation: () => ({mutateAsync: vi.fn()}),
+}))
+vi.mock('@/composables/useForkProjectPreferences', () => ({
+	useForkProjectPreferences: () => ({
+		forProject: () => ({hide_calendar: false, hide_from_overview: false}),
+	}),
+}))
 vi.mock('@/components/input/AsyncEditor', () => ({default: defineComponent({name: 'AsyncEditor', render: () => null})}))
 
 vi.mock('@/client/queries/projects', async importOriginal => ({

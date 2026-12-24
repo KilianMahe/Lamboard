@@ -73,9 +73,9 @@ test.describe('Projects', () => {
 		await expect(page.locator('.project-title')).toContainText(newProjectName)
 		await expect(page.locator('.project-title')).not.toContainText(projects[0].title)
 		await expect(page.locator('.menu-container .menu-list').getByRole('listitem').filter({hasText: newProjectName})).toBeVisible()
-		await page.goto('/')
-		await expect(page.locator('.project-grid')).toContainText(newProjectName)
-		await expect(page.locator('.project-grid')).not.toContainText(projects[0].title)
+		await page.goto('/projects')
+		await expect(page.locator('[data-cy="forkRootProjects"]')).toContainText(newProjectName)
+		await expect(page.locator('[data-cy="forkRootProjects"]')).not.toContainText(projects[0].title)
 	})
 
 	test('Should remove a project when deleting it', async ({authenticatedPage: page}) => {
@@ -155,16 +155,16 @@ test.describe('Projects', () => {
 		const project = projects[0]
 		const projectView = `/projects/${project.id}/${project.views[0].id}`
 		const background = page.locator('.app-container-background')
-		const card = page.locator('.project-card').filter({has: page.getByRole('link', {name: project.title, exact: true})})
+		const overview = `/projects/${project.id}/overview`
 
 		async function openBackgroundSettings() {
-			await page.locator('.project-title-dropdown .project-title-button').click()
 			await page.locator(`a[href="/projects/${project.id}/settings/background"]`).click()
 			await expect(page.locator('.project-background-setting')).toBeVisible()
 		}
 
 		await page.goto(projectView)
 		await expect(page.locator('.project-title')).toContainText(project.title)
+		await page.locator('.project-title-dropdown .project-title-button').click()
 		await openBackgroundSettings()
 		const upload = page.waitForResponse(response =>
 			new URL(response.url()).pathname.endsWith(`/projects/${project.id}/backgrounds/upload`) &&
@@ -185,9 +185,12 @@ test.describe('Projects', () => {
 		await expect(background).toHaveClass(/is-visible/)
 		await expect(background).toHaveCSS('background-image', /url\(/)
 		await page.goto('/projects')
-		await expect(card.locator('.project-background')).toHaveCSS('background-image', /url\(/)
+		await expect(background).toHaveCSS('background-image', 'none')
 
-		await card.getByRole('link', {name: project.title, exact: true}).click()
+		await page.locator('[data-cy="forkRootProjects"]').getByRole('link', {name: project.title}).click()
+		await expect(page).toHaveURL(overview)
+		await expect(background).toHaveClass(/is-visible/)
+		await expect(background).toHaveCSS('background-image', /url\(/)
 		await openBackgroundSettings()
 		const removal = page.waitForResponse(response =>
 			new URL(response.url()).pathname.endsWith(`/projects/${project.id}/background`) &&
@@ -195,16 +198,16 @@ test.describe('Projects', () => {
 		)
 		await page.getByRole('button', {name: 'Remove Background', exact: true}).click()
 		expect((await removal).ok()).toBe(true)
-		await expect(page).toHaveURL(projectView)
+		await expect(page).toHaveURL(overview)
 		await expect(background).not.toHaveClass(/is-visible/)
 		await expect(background).toHaveCSS('background-image', 'none')
 
 		await page.reload()
 		await expect(page.locator('.project-title')).toContainText(project.title)
 		await expect(background).toHaveCSS('background-image', 'none')
-		await page.goto('/projects')
-		await expect(card).not.toHaveClass(/has-background/)
-		await expect(card.locator('.project-background')).toHaveCSS('background-image', 'none')
+		await page.goto(projectView)
+		await expect(page.locator('.project-title')).toContainText(project.title)
+		await expect(background).toHaveCSS('background-image', 'none')
 	})
 
 	test('Should show all projects on the projects page', async ({authenticatedPage: page}) => {
@@ -214,7 +217,7 @@ test.describe('Projects', () => {
 		await page.waitForLoadState('networkidle')
 
 		for (const p of projects) {
-			await expect(page.locator('.project-grid')).toContainText(p.title)
+			await expect(page.locator('[data-cy="forkRootProjects"]')).toContainText(p.title)
 		}
 	})
 
@@ -230,12 +233,12 @@ test.describe('Projects', () => {
 		// Initial
 		await page.goto('/projects')
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('.project-grid')).not.toContainText('Archived')
+		await expect(page.locator('[data-cy="forkRootProjects"]')).not.toContainText('Archived')
 
 		// Show archived - click the checkbox label text
 		await page.getByText('Show Archived').click()
 		await expect(page.locator('input[type="checkbox"]').first()).toBeChecked()
-		await expect(page.locator('.project-grid')).toContainText('Archived')
+		await expect(page.locator('[data-cy="forkRootProjects"]')).toContainText('Archived')
 
 		// Don't show archived
 		await page.getByText('Show Archived').click()
@@ -245,6 +248,6 @@ test.describe('Projects', () => {
 		await page.goto('/projects')
 		await page.waitForLoadState('networkidle')
 		await expect(page.locator('input[type="checkbox"]').first()).not.toBeChecked()
-		await expect(page.locator('.project-grid')).not.toContainText('Archived')
+		await expect(page.locator('[data-cy="forkRootProjects"]')).not.toContainText('Archived')
 	})
 })

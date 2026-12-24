@@ -1868,6 +1868,8 @@
 			"children": "Sous-projets",
 			"noChildren": "Ce projet n’a pas de sous-projet.",
 			"newChild": "Nouveau sous-projet",
+			"progress": "{done} tâche faite sur {total} | {done} tâches faites sur {total}",
+			"noTasks": "Aucune tâche",
 			"openTasks": "Ouvrir les tâches",
 			"breadcrumb": "Projets parents",
 			"notFound": "Ce projet n’existe pas ou vous n’y avez pas accès."
@@ -2058,6 +2060,9 @@
 			"saved": "Affichage enregistré.",
 			"calendarShown": "Affiché",
 			"calendarHelp": "Le calendrier est disponible dans tous les projets. Afficher ou masquer son onglet ne change que votre affichage.",
+			"noViews": "Aucune vue n'est affichée dans ce projet.",
+			"noViewsHelp": "Ses tâches sont toujours là. Affichez le calendrier ou créez une vue pour les retrouver.",
+			"manageViews": "Gérer les vues",
 			"showOnOverview": "Afficher ce projet sur la page d'accueil",
 			"showOnOverviewHelp": "Décoché, le projet, ses sous-projets et leurs tâches n'apparaissent plus sur votre page d'accueil (liste des tâches, compteurs et derniers projets consultés). Ce choix est personnel."
 		}

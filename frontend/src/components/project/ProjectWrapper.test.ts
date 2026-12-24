@@ -109,4 +109,14 @@ describe('ProjectWrapper', () => {
 		route.name = 'project.view'
 		preferences.hide_calendar = false
 	})
+
+	it('keeps the calendar tab when no stored view is left', () => {
+		currentProject.value = {id: 1, title: 'Test', views: []} as unknown as ProjectResponse
+
+		expect(mountWrapper(1).find('[data-cy=forkProjectCalendar]').exists()).toBe(true)
+
+		preferences.hide_calendar = true
+		expect(mountWrapper(1).find('.switch-view').exists()).toBe(false)
+		preferences.hide_calendar = false
+	})
 })

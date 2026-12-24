@@ -5,6 +5,8 @@ import {useStorage} from '@vueuse/core'
 
 import Message from '@/components/misc/Message.vue'
 import ForkProjectSettings from '@/components/project/ForkProjectSettings.vue'
+import ForkProjectBadge from '@/components/project/partials/ForkProjectBadge.vue'
+import ForkProjectProgress from '@/components/project/partials/ForkProjectProgress.vue'
 import ForkProjectSquares from '@/components/project/partials/ForkProjectSquares.vue'
 
 import {useProjects} from '@/composables/useProjects'
@@ -53,6 +55,10 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 	>
 		<template v-if="project">
 			<header class="fork-project-overview__panel fork-project-overview__header">
+				<ForkProjectBadge
+					:project="project"
+					class="fork-project-overview__badge"
+				/>
 				<div class="fork-project-overview__intro">
 					<nav
 						class="fork-project-overview__breadcrumb"
@@ -72,11 +78,6 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 						</template>
 					</nav>
 					<h1 class="fork-project-overview__title">
-						<span
-							v-if="project.hex_color"
-							class="fork-project-overview__color"
-							:style="{'background-color': project.hex_color}"
-						/>
 						{{ getProjectTitle(project) }}
 					</h1>
 					<p
@@ -85,6 +86,11 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 					>
 						{{ description }}
 					</p>
+					<ForkProjectProgress
+						v-if="project.id > 0"
+						:project="project"
+						class="fork-project-overview__progress"
+					/>
 				</div>
 				<XButton
 					:to="{name: 'project.index', params: {projectId: project.id}}"
@@ -102,42 +108,46 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 				{{ $t('project.archivedMessage') }}
 			</Message>
 
-			<section
-				v-if="canWrite"
-				class="fork-project-overview__panel"
-				data-cy="forkProjectSettings"
-			>
-				<h2>{{ $t('fork.projects.settings') }}</h2>
-				<ForkProjectSettings :project="project" />
-			</section>
-
-			<section
-				v-if="project.id > 0"
-				data-cy="forkProjectChildren"
-			>
-				<div class="fork-project-overview__section-header">
-					<h2>{{ $t('fork.projects.children') }}</h2>
-					<XButton
-						v-if="canWrite && !project.is_archived"
-						:to="{name: 'project.createFromParent', params: {parentProjectId: project.id}}"
-						variant="secondary"
-						icon="plus"
-					>
-						{{ $t('fork.projects.newChild') }}
-					</XButton>
-				</div>
-				<ForkProjectSquares
-					v-if="children.length > 0"
-					:projects="children"
-					:all-projects="visibleProjects"
-				/>
-				<p
-					v-else
-					class="fork-project-overview__empty"
+			<div class="fork-project-overview__columns">
+				<section
+					v-if="project.id > 0"
+					class="fork-project-overview__children"
+					data-cy="forkProjectChildren"
 				>
-					{{ $t('fork.projects.noChildren') }}
-				</p>
-			</section>
+					<div class="fork-project-overview__section-header">
+						<h2>{{ $t('fork.projects.children') }}</h2>
+						<XButton
+							v-if="canWrite && !project.is_archived"
+							:to="{name: 'project.createFromParent', params: {parentProjectId: project.id}}"
+							variant="secondary"
+							icon="plus"
+						>
+							{{ $t('fork.projects.newChild') }}
+						</XButton>
+					</div>
+					<ForkProjectSquares
+						v-if="children.length > 0"
+						:projects="children"
+						:all-projects="visibleProjects"
+						show-progress
+					/>
+					<p
+						v-else
+						class="fork-project-overview__empty"
+					>
+						{{ $t('fork.projects.noChildren') }}
+					</p>
+				</section>
+
+				<section
+					v-if="canWrite"
+					class="fork-project-overview__panel fork-project-overview__settings"
+					data-cy="forkProjectSettings"
+				>
+					<h2>{{ $t('fork.projects.settings') }}</h2>
+					<ForkProjectSettings :project="project" />
+				</section>
+			</div>
 		</template>
 		<Message
 			v-else-if="!projectList.isLoading"
@@ -182,7 +192,7 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 
 .fork-project-overview__intro {
 	min-inline-size: 0;
-	flex: 1 1 16rem;
+	flex: 1 1 12rem;
 }
 
 .fork-project-overview__breadcrumb {
@@ -194,19 +204,40 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 }
 
 .fork-project-overview__title {
-	display: flex;
-	align-items: center;
-	gap: .6rem;
 	margin: .25rem 0 0;
 	font-size: 1.5rem;
 	font-weight: 600;
 	overflow-wrap: anywhere;
 }
 
-.fork-project-overview__color {
-	flex: 0 0 .9rem;
-	block-size: .9rem;
-	border-radius: 4px;
+.fork-project-overview__badge {
+	align-self: flex-start;
+	inline-size: 4rem;
+	block-size: 4rem;
+	border-radius: var(--fork-radius-card);
+	font-size: 1.75rem;
+}
+
+.fork-project-overview__progress {
+	max-inline-size: 24rem;
+	margin-block-start: .75rem;
+}
+
+.fork-project-overview__columns {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 1.5rem;
+}
+
+// The settings sit next to the subprojects and wrap below them when there is no room.
+.fork-project-overview__children {
+	flex: 999 1 24rem;
+	min-inline-size: 0;
+}
+
+.fork-project-overview__settings {
+	flex: 1 1 18rem;
 }
 
 .fork-project-overview__description {
@@ -224,6 +255,10 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 }
 
 .fork-project-overview__empty {
+	padding: 2rem 1rem;
+	border: 1px dashed var(--grey-300);
+	border-radius: var(--fork-radius-card);
 	color: var(--text-muted);
+	text-align: center;
 }
 </style>

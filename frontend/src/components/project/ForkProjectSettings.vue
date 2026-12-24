@@ -3,7 +3,7 @@
 	     Keep both in sync when upstream adds an entry. -->
 	<ul class="fork-project-settings">
 		<li
-			v-for="entry in entries"
+			v-for="entry in mainEntries"
 			:key="entry.route"
 		>
 			<DropdownItem
@@ -24,6 +24,21 @@
 				type="dropdown"
 				@toggle="subscribed => subscriptionMutation.mutateAsync({projectId: project.id, subscribed})"
 			/>
+		</li>
+		<li
+			v-for="entry in lastEntries"
+			:key="entry.route"
+			:class="{'is-separated': entry.danger}"
+		>
+			<DropdownItem
+				v-tooltip="entry.disabledReason ?? ''"
+				:to="{name: entry.route, params: {projectId: project.id}}"
+				:icon="entry.icon"
+				:disabled="entry.disabledReason !== undefined"
+				:class="{'has-text-danger': entry.danger}"
+			>
+				{{ entry.label }}
+			</DropdownItem>
 		</li>
 	</ul>
 </template>
@@ -149,13 +164,23 @@ const entries = computed(() => {
 	}
 	return props.project.is_archived ? archivedEntries.value : projectEntries.value
 })
+
+// The subscription sits between the settings and the actions on the project as a whole.
+const LAST_ROUTES = [
+	'project.settings.duplicate',
+	'project.settings.archive',
+	'project.settings.delete',
+	'filter.settings.delete',
+]
+const mainEntries = computed(() => entries.value.filter(({route}) => !LAST_ROUTES.includes(route)))
+const lastEntries = computed(() => entries.value.filter(({route}) => LAST_ROUTES.includes(route)))
 </script>
 
 <style lang="scss" scoped>
 .fork-project-settings {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(200px, 45%), 1fr));
-	gap: .25rem;
+	display: flex;
+	flex-direction: column;
+	gap: .125rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -165,7 +190,7 @@ const entries = computed(() => {
 	}
 
 	:deep(.dropdown-item) {
-		padding: .6rem .75rem;
+		padding: .55rem .5rem;
 		border-radius: var(--fork-radius-control);
 		font-size: .95rem;
 		white-space: normal;
@@ -175,8 +200,19 @@ const entries = computed(() => {
 		}
 	}
 
+	.is-separated {
+		margin-block-start: .5rem;
+		padding-block-start: .5rem;
+		border-block-start: 1px solid var(--grey-200);
+	}
+
+	// One width for every icon, so the labels line up
 	:deep(.icon) {
+		inline-size: 1.25rem;
+		margin-inline-end: .75rem;
+		padding: 0;
 		color: var(--grey-500);
 	}
 }
+
 </style>

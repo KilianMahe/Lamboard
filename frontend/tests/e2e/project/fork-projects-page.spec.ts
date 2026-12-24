@@ -1,5 +1,6 @@
 import {test, expect} from '../../support/fixtures'
 import {ProjectFactory} from '../../factories/project'
+import {TaskFactory} from '../../factories/task'
 import {createDefaultViews} from './prepareProjects'
 
 test.describe('Projects page (fork)', () => {
@@ -52,6 +53,26 @@ test.describe('Projects page (fork)', () => {
 
 		await page.goto('/projects')
 		await expect(page.locator('[data-cy="forkRootProjects"]')).toContainText('Renamed')
+	})
+
+	test('Should show the task progress of a project and of its subprojects', async ({authenticatedPage: page}) => {
+		await TaskFactory.create(1, {
+			id: 1,
+			project_id: 1,
+			done: true,
+		})
+		await TaskFactory.create(1, {
+			id: 2,
+			project_id: 1,
+		}, false)
+		await TaskFactory.create(1, {
+			id: 3,
+			project_id: 2,
+		}, false)
+
+		await page.goto('/projects/1/overview')
+		await expect(page.locator('.fork-project-overview__header')).toContainText('1 of 2 tasks done')
+		await expect(page.locator('[data-cy="forkProjectChildren"]')).toContainText('0 of 1 task done')
 	})
 
 	test('Should have no settings menu in the sidebar', async ({authenticatedPage: page}) => {

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 // Fork: projects as clickable squares, used on the projects page and on a project's overview.
 import Icon from '@/components/misc/Icon'
+import ForkProjectBadge from './ForkProjectBadge.vue'
+import ForkProjectProgress from './ForkProjectProgress.vue'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
-import {getTextColor} from '@/helpers/color/getTextColor'
 import {childProjects} from '@/helpers/forkProjectHierarchy'
 import {
 	isFavoritesPseudoProject,
-	isSavedFilterProject,
 	type ProjectResponse,
 } from '@/client/queries/projects'
 
@@ -14,6 +14,8 @@ const props = defineProps<{
 	projects: ProjectResponse[],
 	// Every visible project, to count the subprojects of each square
 	allProjects: ProjectResponse[],
+	// Costs two requests per square, so only for a project's direct children
+	showProgress?: boolean,
 }>()
 
 const childCount = (project: ProjectResponse) => project.id > 0
@@ -25,15 +27,6 @@ const target = (project: ProjectResponse) => ({
 	name: isFavoritesPseudoProject(project) ? 'project.index' : 'project.overview',
 	params: {projectId: project.id},
 })
-
-const badgeStyle = (project: ProjectResponse) => project.hex_color
-	? {
-		'background-color': project.hex_color,
-		'color': getTextColor(project.hex_color),
-	}
-	: undefined
-
-const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim()][0] ?? '').toUpperCase()
 </script>
 
 <template>
@@ -48,21 +41,7 @@ const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim
 				:class="{'is-archived': project.is_archived}"
 			>
 				<span class="fork-project-square__top">
-					<span
-						class="fork-project-square__badge"
-						:style="badgeStyle(project)"
-						aria-hidden="true"
-					>
-						<Icon
-							v-if="isSavedFilterProject(project)"
-							icon="filter"
-						/>
-						<Icon
-							v-else-if="isFavoritesPseudoProject(project)"
-							icon="star"
-						/>
-						<template v-else>{{ initial(project) }}</template>
-					</span>
+					<ForkProjectBadge :project="project" />
 					<span class="fork-project-square__marks">
 						<span
 							v-if="project.is_shared"
@@ -79,7 +58,10 @@ const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim
 					</span>
 				</span>
 				<span class="fork-project-square__title">{{ getProjectTitle(project) }}</span>
-				<span class="fork-project-square__meta">
+				<span
+					v-if="project.is_archived || childCount(project) > 0 || !showProgress"
+					class="fork-project-square__meta"
+				>
 					<span
 						v-if="project.is_archived"
 						class="fork-project-square__archived"
@@ -88,6 +70,10 @@ const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim
 						{{ $t('fork.projects.subprojects', {count: childCount(project)}, childCount(project)) }}
 					</span>
 				</span>
+				<ForkProjectProgress
+					v-if="showProgress"
+					:project="project"
+				/>
 			</RouterLink>
 		</li>
 	</ul>
@@ -101,6 +87,10 @@ const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim
 	margin: 0;
 	padding: 0;
 	list-style: none;
+
+	@media screen and (min-width: $fullhd) {
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	}
 
 	@media screen and (max-width: $tablet) {
 		grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
@@ -153,19 +143,6 @@ const initial = (project: ProjectResponse) => ([...getProjectTitle(project).trim
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-}
-
-.fork-project-square__badge {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	border-radius: var(--fork-radius-control);
-	background: var(--grey-200);
-	color: var(--text);
-	font-size: 1.25rem;
-	font-weight: 600;
 }
 
 .fork-project-square__marks {

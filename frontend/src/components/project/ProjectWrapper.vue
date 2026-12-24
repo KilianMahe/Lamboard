@@ -13,11 +13,11 @@
 		<div
 			ref="switchViewContainerRef"
 			class="switch-view-container d-print-none"
-			:class="{'is-justify-content-flex-end': views.length === 0}"
+			:class="{'is-justify-content-flex-end': !hasTabs}"
 		>
 			<!-- Dropdown mode when buttons overflow -->
 			<Dropdown
-				v-if="isOverflowing && views.length > 0"
+				v-if="isOverflowing && hasTabs"
 				class="switch-view-dropdown"
 			>
 				<template #trigger="{ toggleOpen, open }">
@@ -58,7 +58,7 @@
 
 			<!-- Inline buttons, hidden when overflowing but kept in DOM for width measurement -->
 			<SwitchView
-				v-if="views.length > 0"
+				v-if="hasTabs"
 				ref="switchViewRef"
 				:class="{'switch-view--hidden': isOverflowing || !overflowChecked}"
 				:aria-hidden="isOverflowing || undefined"
@@ -185,7 +185,9 @@ const calendarRoute = computed(() => ({name: 'project.calendar', params: {projec
 // The user can hide the calendar tab in the views settings; it stays while the calendar is open.
 const projectPreferences = useForkProjectPreferences()
 const showCalendarTab = computed(() => isCalendar.value || !projectPreferences.forProject(props.projectId).hide_calendar)
-watch(showCalendarTab, () => nextTick(() => checkOverflow()))
+// Without any stored view left, the calendar is the only tab.
+const hasTabs = computed(() => views.value.length > 0 || (currentProject.value.id > 0 && showCalendarTab.value))
+watch([showCalendarTab, hasTabs], () => nextTick(() => checkOverflow()))
 
 const activeViewTitle = computed(() => {
 	if (isCalendar.value) return t('fork.calendar.view')

@@ -2046,6 +2046,8 @@
       "children": "Subprojects",
       "noChildren": "This project has no subprojects.",
       "newChild": "New subproject",
+      "progress": "{done} of {total} task done | {done} of {total} tasks done",
+      "noTasks": "No tasks yet",
       "openTasks": "Open tasks",
       "breadcrumb": "Parent projects",
       "notFound": "This project does not exist or you do not have access to it."
@@ -2236,6 +2238,9 @@
       "saved": "Display saved.",
       "calendarShown": "Shown",
       "calendarHelp": "The calendar is available in every project. Showing or hiding its tab only changes what you see.",
+      "noViews": "No view is shown in this project.",
+      "noViewsHelp": "Its tasks are still there. Show the calendar or create a view to see them again.",
+      "manageViews": "Manage views",
       "showOnOverview": "Show this project on the home page",
       "showOnOverviewHelp": "When unchecked, the project, its sub-projects and their tasks no longer appear on your home page (task list, counters and recently viewed projects). This choice is personal."
     }

@@ -15,9 +15,11 @@ import ProjectGantt from '@/components/project/views/ProjectGantt.vue'
 import ProjectTable from '@/components/project/views/ProjectTable.vue'
 import ProjectKanban from '@/components/project/views/ProjectKanban.vue'
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
+import ForkProjectNoViews from '@/components/project/ForkProjectNoViews.vue'
 
 import {saveProjectToHistory} from '@/modules/projectHistory'
 import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
+import {useForkProjectPreferences} from '@/composables/useForkProjectPreferences'
 
 const props = defineProps<{
 	projectId: number,
@@ -38,6 +40,14 @@ const currentView = computed(() => {
 })
 
 const isLoadingProject = project.isPending
+
+// Fork: every stored view can be deleted. The calendar is not a stored view, so it is what is
+// left to open then, unless the user hid it. Saved filters and favorites have no calendar.
+const projectPreferences = useForkProjectPreferences()
+const hasNoViews = computed(() => currentProject.value?.views.length === 0 && projectPreferences.ready.value)
+const opensCalendar = computed(() => hasNoViews.value
+	&& props.projectId > 0
+	&& !projectPreferences.forProject(props.projectId).hide_calendar)
 
 watch(
 	() => [currentProject.value, props.viewId] as const,
@@ -85,6 +95,12 @@ watch(
 	redirectToDefaultViewIfNecessary,
 )
 
+watch(opensCalendar, opens => {
+	if (opens) {
+		router.replace({name: 'project.calendar', params: {projectId: props.projectId}})
+	}
+}, {immediate: true})
+
 watchEffect(() => {
 	// Don't save to history if the user is not authenticated (e.g., during logout)
 	if (authStore.authenticated) {
@@ -131,5 +147,10 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
 		:is-loading-project="isLoadingProject"
 		:view-id
 		:view="currentView"
+	/>
+	<!-- Fork: no stored view left and the calendar is hidden -->
+	<ForkProjectNoViews
+		v-if="hasNoViews && !opensCalendar && !projectInTrash"
+		:project-id="projectId"
 	/>
 </template>

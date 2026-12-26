@@ -122,6 +122,8 @@
 			id="tiptap__image-upload"
 			ref="uploadInputRef"
 			type="file"
+			accept="image/*"
+			multiple
 			class="is-hidden"
 			@change="addImage"
 		>
@@ -478,28 +480,45 @@ onBeforeUnmount(() => {
 
 const uploadInputRef = ref<HTMLInputElement | null>(null)
 
-function uploadAndInsertFiles(files: File[] | FileList) {
+// Fork: one request per file, in order, so a failed image does not discard the ones that worked.
+async function uploadFiles(upload: UploadCallback, files: File[]): Promise<string[]> {
+	const urls: string[] = []
+	for (const file of files) {
+		try {
+			urls.push(...await upload([file]))
+		} catch (e) {
+			// The server reports failed uploads (quota, disk full) in the response body,
+			// so a rejection here is a message for the user, not a bug to report.
+			error(e)
+		}
+	}
+	return urls
+}
+
+async function uploadAndInsertFiles(files: File[] | FileList) {
 	if (typeof props.uploadCallback === 'undefined') {
 		throw new Error('Can\'t add files here')
 	}
 
-	// The server reports failed uploads (quota, disk full) in the response body,
-	// so a rejection here is a message for the user, not a bug to report.
-	props.uploadCallback(files).then(async urls => {
-		urls?.forEach(url => {
-			if (liveEditor()?.isEmpty) {
-				liveEditor()
-					?.chain()
-					.focus()
-					.insertContent(UPLOAD_PLACEHOLDER_ELEMENT)
-					.run()
-			}
+	const urls = await uploadFiles(props.uploadCallback, Array.from(files))
+	if (urls.length === 0) {
+		return
+	}
+
+	try {
+		if (liveEditor()?.isEmpty) {
 			liveEditor()
 				?.chain()
 				.focus()
-				.setImage({src: url})
+				.insertContent(UPLOAD_PLACEHOLDER_ELEMENT)
 				.run()
-		})
+		}
+		// inserted together so the order does not depend on the selection each insert leaves
+		liveEditor()
+			?.chain()
+			.focus()
+			.insertContent(urls.map(src => ({type: 'image', attrs: {src}})))
+			.run()
 
 		const html = liveEditor()?.getHTML().replace(UPLOAD_PLACEHOLDER_ELEMENT, '') ?? ''
 
@@ -513,10 +532,12 @@ function uploadAndInsertFiles(files: File[] | FileList) {
 		// Prompt for alt text right after insertion. setContent above resets node
 		// positions, so reliably locating each image is fragile for multi-uploads —
 		// prompt only when a single image was inserted.
-		if (urls?.length === 1) {
+		if (urls.length === 1) {
 			await promptImageAlt(urls[0])
 		}
-	}).catch(e => error(e))
+	} catch (e) {
+		error(e)
+	}
 }
 
 function triggerImageInput(event: Event) {
@@ -531,13 +552,15 @@ function triggerImageInput(event: Event) {
 async function addImage(event: Event) {
 
 	if (typeof props.uploadCallback !== 'undefined') {
-		const files = uploadInputRef.value?.files
+		const input = uploadInputRef.value
+		// copied before the reset below, which empties the live FileList
+		const files = Array.from(input?.files ?? [])
+		// without this, re-picking the same file fires no change event
+		if (input) input.value = ''
 
-		if (!files || files.length === 0) {
-			return
+		if (files.length > 0) {
+			await uploadAndInsertFiles(files)
 		}
-
-		uploadAndInsertFiles(files)
 
 		return
 	}

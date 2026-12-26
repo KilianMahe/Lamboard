@@ -18,8 +18,11 @@ export function contextMutationOptions<TData, TInput, TOptimistic = undefined>(o
 	onSettled?: (input: TInput, client: QueryClient, optimistic: TOptimistic) => Promise<unknown>
 	successMessage?: (data: TData, input: TInput) => string | undefined
 	toastError?: (input: TInput) => boolean
+	// Fork: mutations sharing a scope id run one after the other
+	scope?: {id: string}
 }) {
 	return mutationOptions({
+		scope: options.scope,
 		onMutate: async (input: TInput, {client}) => {
 			const request = captureClientRequestContext()
 			if (!options.optimistic) {

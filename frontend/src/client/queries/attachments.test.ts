@@ -35,6 +35,26 @@ beforeEach(() => {
 })
 
 describe('attachments', () => {
+	it('uploads one file at a time across callers', async () => {
+		let finishFirst: (result: unknown) => void = () => {}
+		sdk.taskAttachmentsUpload
+			.mockReturnValueOnce(new Promise(resolve => {
+				finishFirst = resolve
+			}))
+			.mockResolvedValue({data: {success: []}})
+		const upload = () => client.getMutationCache().build(client, uploadAttachmentsMutationOptions())
+			.execute({taskId: 1, files: [new File(['x'], 'x.png')]})
+
+		const uploads = [upload(), upload()]
+		await vi.waitFor(() => expect(sdk.taskAttachmentsUpload).toHaveBeenCalled())
+		await new Promise(resolve => setTimeout(resolve))
+		expect(sdk.taskAttachmentsUpload).toHaveBeenCalledTimes(1)
+
+		finishFirst({data: {success: []}})
+		await Promise.all(uploads)
+		expect(sdk.taskAttachmentsUpload).toHaveBeenCalledTimes(2)
+	})
+
 	it('keeps partial upload successes in mounted caches', async () => {
 		const attachment = {
 			id: 3,

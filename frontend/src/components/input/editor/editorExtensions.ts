@@ -167,6 +167,14 @@ const additionalLinkProtocols = [
 	'message',
 ]
 
+// Fork: every image of a paste or drop, not only the first one
+function imageFiles(data: DataTransfer | null): File[] {
+	return Array.from(data?.items ?? [])
+		.filter(item => item.kind === 'file' && item.type.startsWith('image/'))
+		.map(item => item.getAsFile())
+		.filter(file => file !== null)
+}
+
 export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 	const {
 		t,
@@ -280,17 +288,10 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 						handlePaste: (view, event) => {
 
 							// Handle images pasted from clipboard
-							if (typeof toValue(uploadCallback) !== 'undefined' && event.clipboardData?.items?.length) {
-
-								for (const item of event.clipboardData.items) {
-									if (item.kind === 'file' && item.type.startsWith('image/')) {
-										const file = item.getAsFile()
-										if (file) {
-											uploadAndInsertFiles([file])
-											return true
-										}
-									}
-								}
+							const pastedImages = imageFiles(event.clipboardData)
+							if (typeof toValue(uploadCallback) !== 'undefined' && pastedImages.length > 0) {
+								uploadAndInsertFiles(pastedImages)
+								return true
 							}
 
 							const text = event.clipboardData?.getData('text/plain') || ''
@@ -321,6 +322,21 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 							)
 
 							this.editor.commands.insertContent(fillRequiredContent(parsed.content))
+							return true
+						},
+
+						// Fork: images dropped on the text are uploaded and inserted where they land
+						handleDrop: (view, event, _slice, moved) => {
+							const droppedImages = imageFiles(event.dataTransfer)
+							if (moved || typeof toValue(uploadCallback) === 'undefined' || droppedImages.length === 0) {
+								return false
+							}
+
+							const target = view.posAtCoords({left: event.clientX, top: event.clientY})
+							if (target) {
+								this.editor.commands.setTextSelection(target.pos)
+							}
+							uploadAndInsertFiles(droppedImages)
 							return true
 						},
 					},

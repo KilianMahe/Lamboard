@@ -308,7 +308,8 @@ const props = withDefaults(defineProps<{
 	editEnabled: true,
 })
 
-const EDITOR_SELECTOR = '.tiptap, .tiptap__editor, [contenteditable]'
+// Fork: only a text being edited takes images itself, anything else becomes an attachment
+const EDITOR_SELECTOR = '.tiptap[contenteditable="true"]'
 
 function eventTargetsEditor(event: Event | null | undefined): boolean {
 	if (!event) {
@@ -419,12 +420,13 @@ const {isOverDropZone} = useDropZone(document, {
 		const dropOverEditor = eventTargetsEditor(event)
 		resetDragState()
 
-		// Ignore drops over editor - let TipTap handle them
-		if (dropOverEditor || !files || files.length === 0) {
+		// TipTap handles images dropped over the editor, other files still become attachments
+		const attachable = (files ?? []).filter(file => !dropOverEditor || !file.type.startsWith('image/'))
+		if (attachable.length === 0) {
 			return
 		}
 
-		uploadFilesToTask(files)
+		uploadFilesToTask(attachable)
 	},
 })
 
@@ -991,6 +993,7 @@ defineExpose({openFilePicker})
 	inset-inline-end: 0;
 	z-index: 4001; // above app chrome when teleported to body (no modal open)
 	text-align: center;
+	pointer-events: none; // Fork: lets the drag reach the editor underneath
 
 	&.hidden {
 		display: none;

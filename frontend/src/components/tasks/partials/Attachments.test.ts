@@ -117,7 +117,7 @@ describe('Attachments delete modal', () => {
 	})
 })
 
-function dropFile(file: File) {
+function dropFile(file: File, target: Element = document.body) {
 	const event = new Event('drop', {bubbles: true, cancelable: true})
 	Object.defineProperty(event, 'dataTransfer', {
 		value: {
@@ -127,7 +127,7 @@ function dropFile(file: File) {
 			dropEffect: 'none',
 		},
 	})
-	document.body.dispatchEvent(event)
+	target.dispatchEvent(event)
 }
 
 async function pickFiles(wrapper: VueWrapper, files: File[]) {
@@ -341,6 +341,31 @@ describe('Attachments upload', () => {
 
 		finishUpload({data: {success: []}})
 		await flushPromises()
+	})
+})
+
+describe('Attachments drop over a text', () => {
+	function editorElement(editable: boolean) {
+		const element = document.createElement('div')
+		element.className = 'tiptap'
+		element.setAttribute('contenteditable', String(editable))
+		document.body.appendChild(element)
+		return element
+	}
+
+	it.each([
+		['leaves an image to the editor being edited', true, 'image/png', 0],
+		['attaches another file dropped on the editor being edited', true, 'application/pdf', 1],
+		['attaches an image dropped on a text that is not being edited', false, 'image/png', 1],
+	])('%s', async (_name, editable, type, uploads) => {
+		sdk.taskAttachmentsUpload.mockResolvedValue({data: {success: []}})
+		mountAttachments()
+		await flushPromises()
+
+		dropFile(new File(['x'], 'file', {type}), editorElement(editable))
+		await flushPromises()
+
+		expect(sdk.taskAttachmentsUpload).toHaveBeenCalledTimes(uploads)
 	})
 })
 

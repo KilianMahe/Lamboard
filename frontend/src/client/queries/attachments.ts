@@ -69,6 +69,8 @@ export function uploadAttachmentsMutationOptions(shouldNotify: () => boolean = (
 		},
 		onSettled: ({taskId}, client) => invalidateTaskMembership(client, taskId),
 		toastError: shouldNotify,
+		// Fork: the editor and the attachment list can upload at once, and parallel uploads fail on SQLite ("database is locked")
+		scope: {id: 'attachment-upload'},
 	})
 }
 

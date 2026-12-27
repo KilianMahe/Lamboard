@@ -8,22 +8,33 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 
 | Vue d'ensemble | Kanban |
 | --- | --- |
-| ![Vue d'ensemble : compteurs du jour et tâches groupées par projet parent puis sous-projet](docs/screenshots/vue-ensemble.png) | ![Kanban avec les colonnes par défaut choisies dans les paramètres personnels](docs/screenshots/kanban.png) |
-| **Vue d'ensemble** : compteurs du jour, tâches groupées par projet parent puis par sous-projet. | **Kanban** : cartes restylées, colonnes par défaut choisies dans les paramètres. |
+| ![Vue d'ensemble : compteurs du jour, tâches groupées par projet parent puis sous-projet, projets consultés récemment](docs/screenshots/vue-ensemble.png) | ![Kanban avec les colonnes par défaut choisies dans les paramètres personnels](docs/screenshots/kanban.png) |
+| **Vue d'ensemble** : compteurs du jour, tâches groupées par projet parent puis par sous-projet, projets consultés récemment. | **Kanban** : cartes restylées, tri, colonnes par défaut choisies dans les paramètres. |
 
-| Détail d'une tâche | Mobile |
+| Calendrier | Projets |
 | --- | --- |
-| ![Détail d'une tâche avec description, liste à cocher et commentaires](docs/screenshots/tache.png) | <img src="docs/screenshots/mobile.png" alt="Vue d'ensemble sur mobile avec la barre flottante" width="260"> |
-| **Tâche** : description, liste à cocher, propriétés et commentaires. | **Mobile** : barre flottante (menu, accueil, projets) qui se cache au défilement. |
+| ![Calendrier de la semaine avec les tâches de tous les projets sur une grille horaire](docs/screenshots/calendrier.png) | ![Page des projets avec les projets parents en carrés](docs/screenshots/projets.png) |
+| **Calendrier** : tâches de tous les projets par mois ou par semaine, avec les heures. | **Projets** : projets parents en carrés. |
+
+| Page d'un projet | Détail d'une tâche |
+| --- | --- |
+| ![Page d'un projet avec son avancement, ses sous-projets et sa configuration](docs/screenshots/projet.png) | ![Détail d'une tâche avec description, liste à cocher et commentaires](docs/screenshots/tache.png) |
+| **Page d'un projet** : avancement, sous-projets et configuration au même endroit. | **Tâche** : description, liste à cocher, propriétés et commentaires. |
+
+| Mobile |
+| --- |
+| <img src="docs/screenshots/mobile.png" alt="Vue d'ensemble sur mobile avec la barre flottante" width="260"> |
+| **Mobile** : barre flottante (menu, accueil, projets) qui se cache au défilement. |
 
 ## Ce que Lamboard ajoute
 
 **Interface**
 
 - Thème clair avec barre latérale en dégradé, projets en arborescence pliable, recherche et menu paramètres en bas de la barre.
-- Page des projets : projets parents en carrés ; chacun ouvre une page avec sa configuration, ses sous-projets et ses tâches.
+- Page des projets : projets parents en carrés ; chacun ouvre une page avec son avancement, sa configuration, ses sous-projets et un accès à ses tâches.
 - Vue d'ensemble : salutation, trois compteurs de tâches, projets récents avec progression.
-- Kanban avec nouvelles cartes (animations de déplacement conservées), vues Liste et Tableau restylées.
+- Kanban avec nouvelles cartes (animations de déplacement conservées) et choix du tri dans les colonnes ; vues Liste et Tableau restylées.
+- Plusieurs images à la fois dans les descriptions et les commentaires : bouton image, collage ou glisser-déposer.
 - Fenêtre « Nouvelle tâche » : quick-add magic dans le titre, raccourcis d'échéance, rappels, options avancées (début, fin, répétition).
 - Écran de connexion et pages de paramètres au style de Lamboard.
 - Barre flottante en bas de l'écran sur mobile (menu, accueil, projets).
@@ -44,8 +55,9 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 **Notifications**
 
 - ntfy configuré dans le profil utilisateur (serveur, topic, jeton d'accès ou utilisateur et mot de passe, bouton de test).
-- Webhooks créés et modifiés dans *Paramètres › Notifications*.
+- Webhooks créés et modifiés dans *Paramètres › Webhooks*.
 - Par projet (*Paramètres du projet › Notifications*) : matrice événement × canal (ntfy, e-mail, une colonne par webhook), topic ntfy du projet et option d'héritage pour les sous-projets.
+- Les webhooks propres à un projet (créés dans Vikunja ou par l'API) continuent de fonctionner ; ils sont listés sur cette page, où l'on peut les réactiver ou les supprimer.
 
 **API**
 
@@ -55,7 +67,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 ## Migrer depuis une instance Vikunja existante
 
 1. Sur l'ancienne instance : *Paramètres › Exporter les données*, puis télécharger le ZIP.
-2. Sur Lamboard : *Paramètres › Migration › Vikunja* et envoyer ce ZIP.
+2. Sur Lamboard : *Paramètres › Importer depuis d'autres services › Vikunja* et envoyer ce ZIP.
 
 Projets, sous-projets, tâches, étiquettes et commentaires sont recréés.
 

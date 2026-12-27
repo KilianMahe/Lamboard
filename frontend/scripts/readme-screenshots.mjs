@@ -26,6 +26,26 @@ function at(days, hour = 18) {
 	return d.toISOString()
 }
 
+// Monday of the week shown on the calendar capture: next week, so that no task is overdue there.
+const monday = (() => {
+	const d = new Date()
+	d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7))
+	d.setHours(0, 0, 0, 0)
+	return d
+})()
+// `day` is 0 for that Monday, `time` is a decimal hour (9.5 for 9:30).
+function onWeek(day, time) {
+	const d = new Date(monday)
+	d.setDate(d.getDate() + day)
+	d.setHours(Math.floor(time), Math.round((time % 1) * 60), 0, 0)
+	return d.toISOString()
+}
+const mondayParam = [
+	monday.getFullYear(),
+	String(monday.getMonth() + 1).padStart(2, '0'),
+	String(monday.getDate()).padStart(2, '0'),
+].join('-')
+
 async function api(token, method, path, body) {
 	const res = await fetch(API + path, {
 		method,
@@ -52,6 +72,8 @@ async function seed() {
 		...user.settings,
 		name: 'Camille',
 		language: 'fr-FR',
+		timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		week_start: 1,
 		frontend_settings: {
 			...(user.settings.frontend_settings ?? {}),
 			fork_kanban_default_buckets: [
@@ -85,9 +107,14 @@ async function seed() {
 
 	const site = await project('Site web', '4f46e5')
 	const blog = await project('Blog', '0ea5e9', site)
+	const boutique = await project('Boutique', '8b5cf6', site)
 	const maison = await project('Maison', 'f59e0b')
 	const travaux = await project('Travaux', 'f97316', maison)
+	const jardin = await project('Jardin', '84cc16', maison)
 	const sport = await project('Sport', '10b981')
+	const voyage = await project('Voyage au Japon', 'ec4899')
+	const equipe = await project('Équipe', '6366f1')
+	const lectures = await project('Lectures', '64748b')
 	await api(t, 'POST', '/user/settings/general', {...settings, default_project_id: site})
 
 	const hero = await task(site, {
@@ -104,6 +131,7 @@ async function seed() {
 		await task(site, {title: 'Mettre à jour les mentions légales', due_date: at(9)}),
 		await task(site, {title: 'Configurer les sauvegardes', priority: 1}),
 		await task(site, {title: 'Installer le certificat HTTPS', done: true}),
+		await task(site, {title: 'Réserver le nom de domaine', done: true}),
 	]
 	await task(blog, {title: 'Écrire l\'article de lancement', priority: 3, due_date: at(3)}, [labels.design])
 	await task(blog, {title: 'Relire le brouillon de janvier', start_date: at(0, 9), end_date: at(5)})
@@ -113,6 +141,35 @@ async function seed() {
 	await task(travaux, {title: 'Demander un devis pour la cuisine', due_date: at(2)})
 	await task(sport, {title: 'Séance de course à pied', due_date: at(1, 7)})
 
+	// Progress bars of the projects page
+	for (const title of ['Choisir le thème du blog', 'Importer les anciens articles']) await task(blog, {title, done: true})
+	await task(boutique, {title: 'Comparer les moyens de paiement'})
+	for (const title of ['Photographier les produits', 'Choisir les couleurs']) await task(boutique, {title, done: true})
+	await task(jardin, {title: 'Tailler la haie'})
+	await task(travaux, {title: 'Changer les poignées de porte', done: true})
+	await task(voyage, {title: 'Réserver les vols', done: true})
+	await task(lectures, {title: 'Finir le roman en cours'})
+
+	// The week shown on the calendar capture
+	const week = [
+		[equipe, 'Point d\'équipe', 0, 9.5, 10.5],
+		[equipe, 'Atelier maquettes', 0, 14, 16],
+		[blog, 'Rédaction de l\'article', 1, 9, 11.5],
+		[maison, 'Rendez-vous plombier', 1, 14, 15],
+		[equipe, 'Revue de code', 2, 10, 11],
+		[sport, 'Course à pied', 2, 12, 13],
+		[voyage, 'Préparer l\'itinéraire', 2, 15, 17],
+		[boutique, 'Appel fournisseur', 3, 9, 10],
+		[equipe, 'Démo au client', 3, 11, 12],
+		[blog, 'Relecture', 3, 14, 15.5],
+		[equipe, 'Mise en ligne', 4, 10, 12],
+		[equipe, 'Bilan de la semaine', 4, 16, 17],
+		[jardin, 'Planter les bulbes', 5, 10, 12],
+	]
+	for (const [projectId, title, day, from, to] of week) {
+		await task(projectId, {title, start_date: onWeek(day, from), end_date: onWeek(day, to)})
+	}
+
 	const views = await api(t, 'GET', `/projects/${site}/views`)
 	const kanban = views.find(v => v.view_kind === 'kanban')
 	const buckets = await api(t, 'GET', `/projects/${site}/views/${kanban.id}/buckets`)
@@ -121,16 +178,17 @@ async function seed() {
 	for (const [i, bucket] of moves) {
 		await api(t, 'POST', `/projects/${site}/views/${kanban.id}/buckets/${byTitle[bucket]}/tasks`, {task_id: siteTasks[i].id})
 	}
-	return {site, kanban: kanban.id, hero: hero.id}
+	return {site, blog, maison, kanban: kanban.id, hero: hero.id}
 }
 
 async function findIds() {
 	const t = await login()
 	const projects = await api(t, 'GET', '/projects')
-	const site = projects.find(p => p.title === 'Site web').id
+	const byTitle = title => projects.find(p => p.title === title).id
+	const site = byTitle('Site web')
 	const kanban = (await api(t, 'GET', `/projects/${site}/views`)).find(v => v.view_kind === 'kanban').id
 	const tasks = await api(t, 'GET', `/projects/${site}/tasks`)
-	return {site, kanban, hero: tasks.find(x => x.title.startsWith('Refaire')).id}
+	return {site, blog: byTitle('Blog'), maison: byTitle('Maison'), kanban, hero: tasks.find(x => x.title.startsWith('Refaire')).id}
 }
 
 function chromiumPath() {
@@ -144,8 +202,10 @@ function chromiumPath() {
 async function capture(ids) {
 	mkdirSync(OUT, {recursive: true})
 	const browser = await chromium.launch({executablePath: chromiumPath(), args: ['--no-sandbox']})
-	const open = async (width, height) => {
-		const page = await browser.newPage({viewport: {width, height}, colorScheme: 'light', deviceScaleFactor: width < 600 ? 2 : 1})
+	const open = async (width, height, storageState) => {
+		const page = await browser.newPage({viewport: {width, height}, colorScheme: 'light', deviceScaleFactor: width < 600 ? 2 : 1, storageState})
+		// Already signed in: the login route is rate limited.
+		if (storageState) return page
 		await page.goto(APP + '/login')
 		await page.evaluate(url => {
 			localStorage.setItem('API_URL', url)
@@ -170,10 +230,18 @@ async function capture(ids) {
 	}
 
 	const desktop = await open(1440, 900)
+	// Fills the "last viewed" panel of the overview.
+	for (const id of [ids.maison, ids.blog, ids.site]) {
+		await desktop.goto(`${APP}/projects/${id}`)
+		await desktop.waitForLoadState('networkidle')
+	}
 	await shot(desktop, '/', 'vue-ensemble.png')
 	await shot(desktop, `/projects/${ids.site}/${ids.kanban}`, 'kanban.png')
 	await shot(desktop, `/tasks/${ids.hero}`, 'tache.png')
-	const mobile = await open(390, 844)
+	await shot(desktop, `/calendar?mode=week&date=${mondayParam}`, 'calendrier.png')
+	await shot(desktop, '/projects', 'projets.png')
+	await shot(desktop, `/projects/${ids.site}/overview`, 'projet.png')
+	const mobile = await open(390, 844, await desktop.context().storageState())
 	await shot(mobile, '/', 'mobile.png')
 	await browser.close()
 }

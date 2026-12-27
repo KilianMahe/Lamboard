@@ -10,22 +10,33 @@ The screenshots show the French interface; Lamboard follows each user's language
 
 | Overview | Kanban |
 | --- | --- |
-| ![Overview: today's counters and tasks grouped by parent project, then sub-project](docs/screenshots/vue-ensemble.png) | ![Kanban with the default columns chosen in the personal settings](docs/screenshots/kanban.png) |
-| **Overview**: today's counters, tasks grouped by parent project, then by sub-project. | **Kanban**: restyled cards, default columns chosen in the settings. |
+| ![Overview: today's counters, tasks grouped by parent project then sub-project, recently viewed projects](docs/screenshots/vue-ensemble.png) | ![Kanban with the default columns chosen in the personal settings](docs/screenshots/kanban.png) |
+| **Overview**: today's counters, tasks grouped by parent project then by sub-project, recently viewed projects. | **Kanban**: restyled cards, sorting, default columns chosen in the settings. |
 
-| Task detail | Mobile |
+| Calendar | Projects |
 | --- | --- |
-| ![Task detail with description, checklist and comments](docs/screenshots/tache.png) | <img src="docs/screenshots/mobile.png" alt="Overview on mobile with the floating bar" width="260"> |
-| **Task**: description, checklist, properties and comments. | **Mobile**: floating bar (menu, home, projects) that hides while scrolling. |
+| ![Week calendar with the tasks of every project on an hour grid](docs/screenshots/calendrier.png) | ![Projects page with top-level projects as squares](docs/screenshots/projets.png) |
+| **Calendar**: tasks of every project by month or by week, with hours. | **Projects**: top-level projects as squares. |
+
+| Project page | Task detail |
+| --- | --- |
+| ![Project page with its progress, sub-projects and settings](docs/screenshots/projet.png) | ![Task detail with description, checklist and comments](docs/screenshots/tache.png) |
+| **Project page**: progress, sub-projects and settings in one place. | **Task**: description, checklist, properties and comments. |
+
+| Mobile |
+| --- |
+| <img src="docs/screenshots/mobile.png" alt="Overview on mobile with the floating bar" width="260"> |
+| **Mobile**: floating bar (menu, home, projects) that hides while scrolling. |
 
 ## What Lamboard adds
 
 **Interface**
 
 - Light theme with a gradient sidebar, collapsible project tree, search and settings menu at the bottom of the sidebar.
-- Projects page: top-level projects as squares; each one opens a page with its settings, subprojects and tasks.
+- Projects page: top-level projects as squares; each one opens a page with its progress, settings, sub-projects and a shortcut to its tasks.
 - Overview: greeting, three task counters, recent projects with progress.
-- Kanban with new cards (card movement animations kept), restyled List and Table views.
+- Kanban with new cards (card movement animations kept) and a choice of sort order inside the columns; restyled List and Table views.
+- Several images at once in descriptions and comments: image button, paste or drag and drop.
 - "New task" dialog: quick-add magic in the title, due date shortcuts, reminders, advanced options (start, end, repeat).
 - Login screen and settings pages in the Lamboard style.
 - Floating bar at the bottom of the screen on mobile (menu, home, projects).
@@ -46,8 +57,9 @@ The screenshots show the French interface; Lamboard follows each user's language
 **Notifications**
 
 - ntfy configured in the user profile (server, topic, access token or username and password, test button).
-- Webhooks created and edited in *Settings › Notifications*.
+- Webhooks created and edited in *Settings › Webhooks*.
 - Per project (*Project settings › Notifications*): event × channel matrix (ntfy, email, one column per webhook), project ntfy topic and an option to apply the rules to sub-projects.
+- Webhooks that belong to a project (created in Vikunja or through the API) keep working and are listed on that page, where they can be enabled again or deleted.
 
 **API**
 

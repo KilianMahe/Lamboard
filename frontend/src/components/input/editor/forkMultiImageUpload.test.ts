@@ -13,6 +13,9 @@ vi.mock('@/message', async importOriginal => ({
 	error: errorMessage,
 }))
 
+// The real prompt adds a listener after 100 ms, when the test dom may already be gone.
+vi.mock('@/helpers/inputPrompt', () => ({default: vi.fn(async () => null)}))
+
 const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
 const mounted: VueWrapper[] = []
 

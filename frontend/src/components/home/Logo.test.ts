@@ -38,4 +38,14 @@ describe('Logo.vue', () => {
 
 		expect(wrapper.find('img').attributes('src')).toBe('https://example.com/logo.png')
 	})
+
+	it('gives each instance its own gradient id', () => {
+		const wrapper = mount({components: {Logo}, template: '<div><Logo /><Logo /></div>'})
+
+		const ids = wrapper.findAll('linearGradient').map(g => g.attributes('id'))
+		const fills = wrapper.findAll('circle[fill^="url("]').map(c => c.attributes('fill'))
+
+		expect(new Set(ids).size).toBe(2)
+		expect(fills).toEqual(ids.map(id => `url(#${id})`))
+	})
 })

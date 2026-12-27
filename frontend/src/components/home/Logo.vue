@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useIntervalFn, useNow } from '@vueuse/core'
 import { useAuthStore } from '@/stores/auth'
 import { useConfigStore } from '@/stores/config'
 import { useColorScheme } from '@/composables/useColorScheme'
+import { useUniqueSvgIds } from '@/composables/useUniqueSvgIds'
 
 import LogoFull from '@/assets/logo-full.svg?component'
 import LogoFullPride from '@/assets/logo-full-pride.svg?component'
 import {MILLISECONDS_A_HOUR} from '@/constants/date'
+
+// Fork: the logo is inlined in the header and in the sidebar, one of them hidden.
+const root = useTemplateRef<HTMLElement>('root')
+useUniqueSvgIds(root)
 
 const now = useNow({
 	scheduler: cb => useIntervalFn(cb, MILLISECONDS_A_HOUR),
@@ -36,7 +41,7 @@ const CustomLogo = computed(() => {
 </script>
 
 <template>
-	<div>
+	<div ref="root">
 		<Logo
 			v-if="!CustomLogo"
 			alt="Lamboard"

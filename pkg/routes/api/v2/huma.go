@@ -49,7 +49,8 @@ func NewAPI(e *echo.Echo, g *echo.Group) huma.API {
 	cfg.FieldsOptionalByDefault = true
 	jsonFormat := huma.DefaultJSONFormat
 	jsonFormat.Unmarshal = func(data []byte, v any) error {
-		if err := utils.CheckJSONForNUL(data); err != nil {
+		// Fork: also rejects invalid UTF-8.
+		if err := utils.CheckJSONText(data); err != nil {
 			return err
 		}
 		return huma.DefaultJSONFormat.Unmarshal(data, v)

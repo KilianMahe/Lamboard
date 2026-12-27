@@ -31,6 +31,7 @@ import (
 	"code.vikunja.io/api/pkg/models"
 	"code.vikunja.io/api/pkg/modules/humabridge"
 	apiv2 "code.vikunja.io/api/pkg/routes/api/v2"
+	"code.vikunja.io/api/pkg/utils"
 	"code.vikunja.io/api/pkg/version"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -225,6 +226,10 @@ func limitRequestBody(c *echo.Context, req *http.Request) (proceed bool, err err
 			})
 		}
 		return false, echo.NewHTTPError(http.StatusBadRequest, "could not read request body")
+	}
+	// Fork: the MCP SDK would replace invalid bytes with U+FFFD before a tool sees them.
+	if err := utils.CheckUTF8(body); err != nil {
+		return false, echo.NewHTTPError(http.StatusBadRequest, err.Error()).Wrap(err)
 	}
 	if count, isBatch := countBatchMessages(body); isBatch && count > maxMessagesPerRequest {
 		return false, echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("MCP requests are limited to %d batched messages", maxMessagesPerRequest))

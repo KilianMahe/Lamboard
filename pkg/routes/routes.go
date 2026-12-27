@@ -502,6 +502,8 @@ func registerAPIRoutesV2(e *echo.Echo, a *echo.Group, noAuthRateLimit, refreshRa
 	// Must come after rate limiting: the gate does a per-request admin DB read,
 	// so an unauthenticated flood to /api/v2/admin/* would otherwise be unbounded.
 	a.Use(gateV2AdminRoutes())
+	// Fork: refuse badly encoded text instead of storing it damaged.
+	a.Use(rejectInvalidUTF8Patch())
 	if auth := healthBasicAuth(); auth != nil {
 		a.Use(pathScoped(func(p string) bool { return p == "/api/v2/health" }, auth))
 	}

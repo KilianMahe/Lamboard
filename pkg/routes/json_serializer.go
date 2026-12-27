@@ -38,7 +38,8 @@ func (jsonSerializer) Deserialize(c *echo.Context, target any) error {
 		}
 		return echo.ErrBadRequest.Wrap(err)
 	}
-	if err := utils.CheckJSONForNUL(body); err != nil {
+	// Fork: also rejects invalid UTF-8.
+	if err := utils.CheckJSONText(body); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error()).Wrap(err)
 	}
 	if err := json.Unmarshal(body, target); err != nil {

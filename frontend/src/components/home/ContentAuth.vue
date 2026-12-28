@@ -94,6 +94,7 @@ import {useRenewTokenOnFocus} from '@/composables/useRenewTokenOnFocus'
 import {useSidebarResize} from '@/composables/useSidebarResize'
 import {useWebSocket} from '@/composables/useWebSocket'
 import {useServerCacheEvents} from '@/composables/useServerCacheEvents'
+import {useForkLiveUpdates} from '@/composables/useForkLiveUpdates'
 import {useAuthStore} from '@/stores/auth'
 
 const authStore = useAuthStore()
@@ -143,6 +144,7 @@ watch(() => route.name as string, (routeName) => {
 
 useRenewTokenOnFocus()
 
+useForkLiveUpdates()
 useServerCacheEvents()
 const {connect} = useWebSocket()
 connect()

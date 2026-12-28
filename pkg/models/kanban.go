@@ -363,6 +363,10 @@ func (b *Bucket) Create(s *xorm.Session, a web.Auth) (err error) {
 
 	b.Position = calculateDefaultPosition(b.ID, b.Position)
 	_, err = s.Where("id = ?", b.ID).Update(b)
+	if err != nil {
+		return
+	}
+	dispatchProjectLayoutChanged(s, b.ProjectID) // Fork: live updates
 	return
 }
 
@@ -391,6 +395,10 @@ func (b *Bucket) Update(s *xorm.Session, _ web.Auth) (err error) {
 			"position",
 		).
 		Update(b)
+	if err != nil {
+		return
+	}
+	dispatchProjectLayoutChanged(s, b.ProjectID) // Fork: live updates
 	return
 }
 
@@ -459,5 +467,9 @@ func (b *Bucket) Delete(s *xorm.Session, a web.Auth) (err error) {
 
 	// Remove the bucket itself
 	_, err = s.Where("id = ?", b.ID).Delete(&Bucket{})
+	if err != nil {
+		return
+	}
+	dispatchProjectLayoutChanged(s, b.ProjectID) // Fork: live updates
 	return
 }

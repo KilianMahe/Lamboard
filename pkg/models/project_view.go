@@ -684,6 +684,7 @@ func (pv *ProjectView) Update(s *xorm.Session, a web.Auth) (err error) {
 		return
 	}
 
+	dispatchProjectLayoutChanged(s, pv.ProjectID) // Fork: live updates, the done and default columns live here
 	return syncManualKanbanBuckets(s, a, pv, oldView)
 }
 

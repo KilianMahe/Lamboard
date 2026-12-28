@@ -34,6 +34,7 @@ Lamboard est un fork de [Vikunja](https://vikunja.io) v2.9.1 avec une interface 
 - Page des projets : projets parents en carrés ; chacun ouvre une page avec son avancement, sa configuration, ses sous-projets et un accès à ses tâches.
 - Vue d'ensemble : salutation, trois compteurs de tâches, projets récents avec progression.
 - Kanban avec nouvelles cartes (animations de déplacement conservées) et choix du tri dans les colonnes ; vues Liste et Tableau restylées.
+- Mise à jour en direct : une tâche ou une colonne modifiée sur un autre ordinateur ou par le MCP apparaît dans le kanban, la liste, le tableau, le Gantt, le calendrier ou la tâche ouverte, et un projet créé, renommé, partagé ou supprimé apparaît dans la barre latérale et sur la page des projets, sans recharger la page.
 - Plusieurs images à la fois dans les descriptions et les commentaires : bouton image, collage ou glisser-déposer.
 - Fenêtre « Nouvelle tâche » : quick-add magic dans le titre, raccourcis d'échéance, rappels, options avancées (début, fin, répétition).
 - Écran de connexion et pages de paramètres au style de Lamboard.

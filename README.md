@@ -36,6 +36,7 @@ The screenshots show the French interface; Lamboard follows each user's language
 - Projects page: top-level projects as squares; each one opens a page with its progress, settings, sub-projects and a shortcut to its tasks.
 - Overview: greeting, three task counters, recent projects with progress.
 - Kanban with new cards (card movement animations kept) and a choice of sort order inside the columns; restyled List and Table views.
+- Live updates: a task or column changed on another computer or through MCP shows up in the open kanban, list, table, Gantt, calendar or task, and a project created, renamed, shared or deleted shows up in the sidebar and on the projects page, without reloading the page.
 - Several images at once in descriptions and comments: image button, paste or drag and drop.
 - "New task" dialog: quick-add magic in the title, due date shortcuts, reminders, advanced options (start, end, repeat).
 - Login screen and settings pages in the Lamboard style.

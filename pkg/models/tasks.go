@@ -1647,6 +1647,7 @@ func (t *Task) updateSingleTaskInViews(s *xorm.Session, a web.Auth, fields []str
 		if err != nil {
 			return err
 		}
+		dispatchTaskLeftProject(s, ot.ProjectID, t.ID) // Fork: live updates
 	}
 
 	// When a task changed its done status, make sure it is in the correct bucket

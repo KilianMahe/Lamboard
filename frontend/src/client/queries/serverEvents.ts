@@ -16,6 +16,8 @@ import {
 import {notificationKeys} from './notifications'
 import {commentKeys} from './comments'
 import {taskKeys} from './tasks'
+import {bucketKeys, kanbanKeys} from './kanban'
+import {projectKeys} from './projects'
 import {
 	invalidateTaskMembership,
 	taskQueryKeys,
@@ -136,7 +138,11 @@ export function serverCacheEventMutationOptions() {
 				client.invalidateQueries({queryKey: notificationKeys.all}),
 				client.invalidateQueries({queryKey: commentKeys.all}),
 				client.invalidateQueries({queryKey: taskKeys.details}),
-				invalidateTaskMembership(client),
+				// Fork: project changes were missed too, so refetch the open lists and boards.
+				invalidateTaskMembership(client, undefined, 'active'),
+				client.invalidateQueries({queryKey: kanbanKeys.all}),
+				client.invalidateQueries({queryKey: bucketKeys.all}),
+				client.invalidateQueries({queryKey: projectKeys.all}),
 			])
 		},
 		toastError: () => false,

@@ -62,7 +62,7 @@
 						:component-data="bucketDraggableComponentData"
 						@update:modelValue="updateBuckets"
 						@end="updateBucketPosition"
-						@start="() => dragBucket = true"
+						@start="startBucketDrag"
 					>
 						<template #item="{element: bucket, index: bucketIndex }">
 							<li
@@ -90,9 +90,9 @@
 										@keydown.enter.prevent.stop="!$event.isComposing && ($event.target as HTMLElement).blur()"
 										@keydown.esc.prevent.stop="!$event.isComposing && ($event.target as HTMLElement).blur()"
 										@blur="saveBucketTitle(bucket.id, ($event.target as HTMLElement).textContent as string)"
-										@click="focusBucketTitle"
+										@click="focusBucketTitle($event, bucket)"
 									>
-										{{ bucket.title }}
+										{{ editedBucketTitle?.id === bucket.id ? editedBucketTitle.title : bucket.title }}
 									</h2>
 									<span
 										v-if="bucket.limit > 0 || alwaysShowBucketTaskCount"
@@ -421,6 +421,8 @@ const sourceBucket = ref(0)
 const showBucketDeleteModal = ref(false)
 const bucketToDelete = ref(0)
 const bucketTitleEditable = ref(false)
+// Fork: a rename arriving from another client must not replace the text being typed.
+const editedBucketTitle = ref<Pick<BucketResponse, 'id' | 'title'> | null>(null)
 
 const newTaskText = ref('')
 const showNewTaskInput = ref<number | null>(null)
@@ -774,15 +776,23 @@ async function deleteBucket() {
 }
 
 /** This little helper allows us to drag a bucket around at the title without focusing on it right away. */
-async function focusBucketTitle(e: Event) {
+async function focusBucketTitle(e: Event, {id, title}: BucketResponse) {
 	bucketTitleEditable.value = true
+	// A second click only moves the cursor.
+	if (editedBucketTitle.value?.id !== id) {
+		editedBucketTitle.value = {
+			id,
+			title,
+		}
+	}
 	await nextTick()
 	const target = e.target as HTMLInputElement
 	target.focus()
 }
 
 async function saveBucketTitle(bucketId: number, bucketTitle: string) {
-	
+	editedBucketTitle.value = null
+
 	const bucket = getBucketById(bucketId)
 	if (bucket?.title === bucketTitle) {
 		bucketTitleEditable.value = false
@@ -794,6 +804,12 @@ async function saveBucketTitle(bucketId: number, bucketTitle: string) {
 		title: bucketTitle,
 	}, saveBucketTitleMutation)
 	bucketTitleEditable.value = false
+}
+
+// Fork: freeze the board for the whole gesture, a live update would move columns under the pointer.
+function startBucketDrag() {
+	dragBucket.value = true
+	board.startDrag()
 }
 
 function updateBuckets(value: BucketResponse[]) {

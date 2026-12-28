@@ -76,7 +76,8 @@ export function useForkCalendar(options: {
 
 	async function moveTask(task: TaskResponse, shift: CalendarShift) {
 		const dates = 'days' in shift ? shiftTaskDates(task, shift.days) : shiftTaskDatesBy(task, shift.ms)
-		await update.mutateAsync({...task, ...dates, id: task.id})
+		// Only the dates: the rest of the dragged task may have changed elsewhere in the meantime.
+		await update.mutateAsync({...dates, id: task.id})
 		// The shared task cache drops subproject tasks from a parent project's list after an
 		// update, and a task can leave the period: reload the calendar's own list.
 		await query.refetch()

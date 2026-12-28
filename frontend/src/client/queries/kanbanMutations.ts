@@ -1,8 +1,15 @@
 import {useMutation} from '@tanstack/vue-query'
-import {bucketsCreate, bucketsUpdate, bucketsDelete, projectViewTasksList, type Bucket} from '@/client/generated'
+import {bucketsCreate, bucketsUpdate, bucketsDelete, type Bucket} from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
-import {BUCKET_TASK_PARAMS, bucketKeys, kanbanKeys, normalizeBucket, type BoardData} from './kanban'
-import {normalizeTask, type TaskFilterParams} from './tasks'
+import {
+	appendUnseenTasks,
+	bucketKeys,
+	fetchBucketPage,
+	kanbanKeys,
+	normalizeBucket,
+	type BoardData,
+	type BucketPageRequest,
+} from './kanban'
 import {invalidateTaskMembership} from './taskCache'
 import {projectKeys} from './projects'
 
@@ -88,38 +95,18 @@ export function deleteBucketMutationOptions(successMessage?: string) {
 
 export function loadBucketPageMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: async ({project, view, params, bucket, page}: {
-			project: number,
-			view: number,
-			params: TaskFilterParams,
-			bucket: number,
-			page: number,
-		}) => (await projectViewTasksList({
-			path: {project, view},
-			query: {
-				...params,
-				...BUCKET_TASK_PARAMS,
-				page,
-				// Fork: the bucket's chosen sort, with the manual position as tie-breaker.
-				sort_by: [...(params.sort_by ?? []), 'position'],
-				order_by: [...(params.order_by ?? []), 'asc'],
-				filter: `${params.filter ? `(${params.filter}) && ` : ''}bucket_id = ${bucket}`,
-			},
-		})).data,
+		mutationFn: (request: BucketPageRequest) => fetchBucketPage(request),
 		onSuccess: (data, {project, view, params, bucket}, client) => client.setQueryData<BoardData>(
 			kanbanKeys.board(project, view, params),
 			current => {
 				const target = current?.buckets.find(item => item.id === bucket)
 				if (!current || !target) return current
-				// Pages overlap with loaded tasks after moves, so only the unseen ones are appended.
-				const added = (data.items ?? [])
-					.map(normalizeTask)
-					.filter(task => !target.tasks.some(old => old.id === task.id))
-				if (added.length === 0) return current
+				const tasks = appendUnseenTasks(target.tasks, data.items ?? [])
+				if (tasks === target.tasks) return current
 				return {
 					...current,
 					buckets: current.buckets.map(item => item === target
-						? {...item, tasks: [...item.tasks, ...added]}
+						? {...item, tasks}
 						: item),
 				}
 			},

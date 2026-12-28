@@ -339,6 +339,7 @@ var validEvents = map[string]bool{
 	"timer.created":        true,
 	"timer.updated":        true,
 	"timer.deleted":        true,
+	projectChangedEvent:    true, // Fork: live updates
 }
 
 func isValidEvent(event string) bool {

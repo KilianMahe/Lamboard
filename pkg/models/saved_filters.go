@@ -140,6 +140,7 @@ func (sf *SavedFilter) Create(s *xorm.Session, auth web.Auth) (err error) {
 		return
 	}
 
+	dispatchProjectLayoutChanged(s, getProjectIDFromSavedFilterID(sf.ID)) // Fork: live updates
 	err = CreateDefaultViewsForProject(s, &Project{ID: getProjectIDFromSavedFilterID(sf.ID)}, auth, true, false)
 	return err
 }
@@ -225,6 +226,7 @@ func (sf *SavedFilter) Update(s *xorm.Session, _ web.Auth) error {
 	if err != nil {
 		return err
 	}
+	dispatchProjectLayoutChanged(s, getProjectIDFromSavedFilterID(sf.ID)) // Fork: live updates
 
 	// Add all tasks which are not already in a bucket to the default bucket
 	kanbanFilterViews := []*ProjectView{}
@@ -290,7 +292,11 @@ func (sf *SavedFilter) Delete(s *xorm.Session, _ web.Auth) error {
 	_, err := s.
 		Where("id = ?", sf.ID).
 		Delete(&SavedFilter{})
-	return err
+	if err != nil {
+		return err
+	}
+	dispatchProjectAccessLost(s, getProjectIDFromSavedFilterID(sf.ID), sf.OwnerID) // Fork: live updates
+	return nil
 }
 
 // dropFiltersWithInactiveOwners removes filters owned by a disabled, locked or deleted

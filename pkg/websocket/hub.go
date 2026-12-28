@@ -17,6 +17,7 @@
 package websocket
 
 import (
+	"slices"
 	"sync"
 
 	"code.vikunja.io/api/pkg/log"
@@ -77,6 +78,19 @@ func (h *Hub) DisconnectUser(userID int64) {
 	for _, conn := range h.connections[userID] {
 		conn.close("session revoked")
 	}
+}
+
+// Fork: lets the live updates check access only for users who are listening.
+func (h *Hub) subscribedUserIDs(event string) []int64 {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	userIDs := []int64{}
+	for userID, conns := range h.connections {
+		if slices.ContainsFunc(conns, func(conn *Connection) bool { return conn.IsSubscribed(event) }) {
+			userIDs = append(userIDs, userID)
+		}
+	}
+	return userIDs
 }
 
 // PublishForUser sends an event to all connections of a specific user that are subscribed to the given event.

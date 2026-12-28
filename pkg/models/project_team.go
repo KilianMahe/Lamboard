@@ -185,6 +185,7 @@ func (tl *TeamProject) Delete(s *xorm.Session, a web.Auth) (err error) {
 	if err != nil {
 		return err
 	}
+	dispatchProjectAccessLost(s, tl.ProjectID, memberIDs...) // Fork: live updates
 
 	err = updateProjectLastUpdated(s, &Project{ID: tl.ProjectID})
 	return
@@ -316,6 +317,7 @@ func (tl *TeamProject) Update(s *xorm.Session, _ web.Auth) (err error) {
 	if err != nil {
 		return err
 	}
+	dispatchProjectLayoutChanged(s, tl.ProjectID) // Fork: live updates
 
 	err = updateProjectLastUpdated(s, &Project{ID: tl.ProjectID})
 	return

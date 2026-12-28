@@ -655,15 +655,18 @@ function followServerFields(loaded: ITask, previous: ITask) {
 	const draft = createTaskDraft(klona(loaded))
 	task.value = {
 		...draft,
-		priority,
-		percent_done,
+		// Fork: these follow the server too unless edited here, or another client's change would stay hidden.
+		priority: priority === previous.priority ? draft.priority : priority,
+		percent_done: percent_done === previous.percent_done ? draft.percent_done : percent_done,
 		due_date: due_date === previous.due_date ? loaded.due_date : due_date,
 		start_date: start_date === previous.start_date ? loaded.start_date : start_date,
 		end_date: end_date === previous.end_date ? loaded.end_date : end_date,
 		reminders: isEqual(reminders, previous.reminders) ? draft.reminders : reminders,
-		repeat_after,
-		repeat_mode,
+		repeat_after: repeat_after === previous.repeat_after ? draft.repeat_after : repeat_after,
+		repeat_mode: repeat_mode === previous.repeat_mode ? draft.repeat_mode : repeat_mode,
 	}
+	// Fork: every save sends the color, so a stale one would undo another client's change.
+	if (taskColor.value === (previous.hex_color ?? '')) taskColor.value = task.value.hex_color ?? ''
 }
 
 function seedTask(loaded: ITask) {

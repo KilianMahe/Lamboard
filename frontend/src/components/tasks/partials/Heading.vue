@@ -36,7 +36,7 @@
 			@keydown.enter.prevent.stop="!$event.isComposing && ($event.target as HTMLInputElement).blur()"
 			@keydown.esc.prevent.stop="!$event.isComposing && cancel($event.target as HTMLInputElement)"
 		>
-			{{ (task.title ?? '').trim() }}
+			{{ shownTitle.trim() }}
 		</h1>
 		<CustomTransition name="fade">
 			<span
@@ -134,6 +134,12 @@ onBeforeUnmount(() => {
 watch(() => props.task.id, () => {
 	titleHasChanges.value = false
 })
+
+// Fork: a title arriving from another client must not replace the text being typed.
+const shownTitle = ref('')
+watch([() => props.task.title, titleHasChanges], ([title, hasChanges]) => {
+	if (!hasChanges) shownTitle.value = title ?? ''
+}, {immediate: true})
 
 function handleTitleInput(event: Event) {
 	const target = event.target as HTMLInputElement

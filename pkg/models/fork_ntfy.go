@@ -58,6 +58,7 @@ type NtfySettings struct {
 	ClearPassword   bool   `xorm:"-" json:"clear_password,omitempty" doc:"Set to true to remove the stored password."`
 	HasPassword     bool   `xorm:"-" json:"has_password" readOnly:"true" doc:"Whether a basic auth password is stored."`
 	DefaultPriority int    `xorm:"int not null default 3" json:"default_priority" minimum:"1" maximum:"5" doc:"ntfy priority (1 = min, 3 = default, 5 = max) used for pushes."`
+	ActionsEnabled  bool   `xorm:"not null default false" json:"actions_enabled,omitempty" doc:"Whether notifications carry buttons to complete or postpone the task. The buttons work without a login for 24 hours, so anyone who can read the topic can use them: protect the topic."`
 
 	Created time.Time `xorm:"created not null" json:"created" readOnly:"true" doc:"When the settings were first saved."`
 	Updated time.Time `xorm:"updated not null" json:"updated" readOnly:"true" doc:"When the settings were last changed."`
@@ -146,7 +147,15 @@ func SaveNtfySettings(s *xorm.Session, userID int64, in *NtfySettings) (*NtfySet
 		return nil, err
 	}
 
+	// Buttons already sent must not outlive the choice to have them, or stay usable by readers of a previous topic.
+	if !in.Enabled || !in.ActionsEnabled || existing.ServerURL != in.ServerURL || existing.Topic != in.Topic {
+		if err := deleteNtfyActionTokensOfUser(s, userID); err != nil {
+			return nil, err
+		}
+	}
+
 	existing.Enabled = in.Enabled
+	existing.ActionsEnabled = in.ActionsEnabled
 	existing.ServerURL = in.ServerURL
 	existing.Topic = in.Topic
 	existing.DefaultPriority = in.DefaultPriority
@@ -169,7 +178,7 @@ func SaveNtfySettings(s *xorm.Session, userID int64, in *NtfySettings) (*NtfySet
 		_, err = s.Insert(existing)
 	} else {
 		_, err = s.ID(existing.ID).
-			Cols("enabled", "server_url", "topic", "token", "username", "password", "default_priority").
+			Cols("enabled", "server_url", "topic", "token", "username", "password", "default_priority", "actions_enabled").
 			Update(existing)
 	}
 	if err != nil {
@@ -180,12 +189,13 @@ func SaveNtfySettings(s *xorm.Session, userID int64, in *NtfySettings) (*NtfySet
 
 // NtfyMessage is one push sent to ntfy (JSON publishing, see https://docs.ntfy.sh/publish/#publish-as-json).
 type NtfyMessage struct {
-	Topic    string   `json:"topic"`
-	Title    string   `json:"title,omitempty"`
-	Message  string   `json:"message"`
-	Priority int      `json:"priority,omitempty"`
-	Tags     []string `json:"tags,omitempty"`
-	Click    string   `json:"click,omitempty"`
+	Topic    string        `json:"topic"`
+	Title    string        `json:"title,omitempty"`
+	Message  string        `json:"message"`
+	Priority int           `json:"priority,omitempty"`
+	Tags     []string      `json:"tags,omitempty"`
+	Click    string        `json:"click,omitempty"`
+	Actions  []*NtfyAction `json:"actions,omitempty"`
 }
 
 // ErrNtfyNotConfigured is returned when a push is requested without a usable configuration.

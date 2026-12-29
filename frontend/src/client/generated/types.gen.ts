@@ -257,6 +257,86 @@ export type AttachmentUploadResult = {
     success?: Array<TaskAttachment> | null;
 };
 
+export type AuditLogEntry = {
+    /**
+     * What happened, e.g. auth.login.failed.
+     */
+    action?: string;
+    /**
+     * The id of the user or link share.
+     */
+    actor_id?: number;
+    /**
+     * The current username of the actor. Empty when the account is gone.
+     */
+    actor_name?: string;
+    /**
+     * Who did it: user, link_share or system.
+     */
+    actor_type?: string;
+    /**
+     * The unique id of the event.
+     */
+    id?: string;
+    /**
+     * The address the request came from.
+     */
+    ip?: string;
+    /**
+     * Further ids which depend on the action.
+     */
+    metadata?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Whether the action succeeded.
+     */
+    outcome?: 'success' | 'failure';
+    /**
+     * Why the action failed.
+     */
+    reason?: string;
+    /**
+     * The id of the target.
+     */
+    target_id?: number;
+    /**
+     * The current username when the target is a user.
+     */
+    target_name?: string;
+    /**
+     * What it was done to: task, project, user, team or api_token.
+     */
+    target_type?: string;
+    /**
+     * When the event happened.
+     */
+    time?: string;
+    /**
+     * The browser or app which sent the request.
+     */
+    user_agent?: string;
+};
+
+export type AuditLogPage = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * Whether this server writes an audit log (audit.enabled). Without it the list is always empty.
+     */
+    enabled?: boolean;
+    /**
+     * The matching events, newest first.
+     */
+    items?: Array<AuditLogEntry> | null;
+    /**
+     * Pass it as before to get the next page. Empty on the last page.
+     */
+    next?: string;
+};
+
 export type AuthLinkShareRequest = {
     /**
      * A URL to the JSON Schema for this object.
@@ -1365,6 +1445,35 @@ export type MarkAllReadBodyBody = {
     readonly message?: string;
 };
 
+export type MemoryEntry = {
+    /**
+     * The other fields of the record, such as the method, route and status of an http request. Secrets are masked.
+     */
+    readonly attributes?: {
+        [key: string]: string;
+    };
+    /**
+     * The logger which wrote the record: server, http, database, events or mail.
+     */
+    readonly component?: string;
+    /**
+     * Increases with every record. Starts over when the server restarts.
+     */
+    readonly id?: number;
+    /**
+     * The severity of the record.
+     */
+    readonly level?: 'debug' | 'info' | 'warning' | 'error';
+    /**
+     * The message, empty for http requests. Secrets are masked.
+     */
+    readonly message?: string;
+    /**
+     * When the record was written.
+     */
+    readonly time?: string;
+};
+
 export type Message = {
     /**
      * A URL to the JSON Schema for this object.
@@ -1451,11 +1560,26 @@ export type MigrationTokenBody = {
     url: string;
 };
 
+export type NtfyActionsRunRequest = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The token from the notification button.
+     */
+    token?: string;
+};
+
 export type NtfySettings = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
+    /**
+     * Whether notifications carry buttons to complete or postpone the task. The buttons work without a login for 24 hours, so anyone who can read the topic can use them: protect the topic.
+     */
+    actions_enabled?: boolean;
     /**
      * Set to true to remove the stored password.
      */
@@ -2516,6 +2640,25 @@ export type SavedFilterReadBody = {
     readonly updated?: string;
 };
 
+export type ServerLogPage = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The matching records, newest first.
+     */
+    items?: Array<MemoryEntry> | null;
+    /**
+     * Pass it as before to get the next page. Empty on the last page.
+     */
+    next?: string;
+    /**
+     * When this server process started. Nothing older is kept.
+     */
+    started_at?: string;
+};
+
 export type Session = {
     /**
      * When this session was created (login time).
@@ -2941,6 +3084,21 @@ export type TaskDuplicate = {
      * The newly created duplicate task, populated by the server in the response.
      */
     readonly duplicated_task?: Task;
+};
+
+export type TaskEstimate = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * How long the task should take, in minutes. 0 means no estimate.
+     */
+    minutes?: number;
+    /**
+     * The task this estimate belongs to.
+     */
+    readonly task_id?: number;
 };
 
 export type TaskPosition = {
@@ -3477,6 +3635,287 @@ export type TeamWithPermission = {
      * A timestamp when this team was last updated. You cannot change this value.
      */
     readonly updated?: string;
+};
+
+export type Template = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * When this template was created.
+     */
+    readonly created?: string;
+    /**
+     * The description given to the created project. Not used by task templates.
+     */
+    description?: string;
+    /**
+     * The estimates of all tasks added up, in minutes.
+     */
+    readonly estimate_minutes?: number;
+    /**
+     * Whether any task has a date, so that the start date matters.
+     */
+    readonly has_dates?: boolean;
+    /**
+     * The color given to the created project. Not used by task templates.
+     */
+    hex_color?: string;
+    /**
+     * The unique, numeric id of this template.
+     */
+    readonly id?: number;
+    /**
+     * What the template creates. Cannot be changed.
+     */
+    readonly kind?: 'task' | 'project';
+    /**
+     * How many tasks the template creates, subtasks included.
+     */
+    readonly task_count?: number;
+    /**
+     * The tasks to create, parents before their subtasks. A task template has exactly one task without a parent. Left out of the list.
+     */
+    tasks?: Array<TemplateTask> | null;
+    /**
+     * The name of the template.
+     */
+    title?: string;
+    /**
+     * When this template was last updated.
+     */
+    readonly updated?: string;
+    /**
+     * The views of the project to create. Left out of the list.
+     */
+    readonly views?: Array<TemplateView> | null;
+};
+
+export type TemplateBucket = {
+    /**
+     * How many tasks the bucket can hold. 0 for no limit.
+     */
+    limit?: number;
+    /**
+     * The position of the bucket.
+     */
+    position?: number;
+    /**
+     * The title of the bucket.
+     */
+    title?: string;
+};
+
+export type TemplateDate = {
+    /**
+     * Days after the start date. 0 is the start date itself.
+     */
+    day?: number;
+    /**
+     * The time of day in the user's timezone, as HH:MM or HH:MM:SS.
+     */
+    time?: string;
+};
+
+export type TemplatePlacement = {
+    /**
+     * The index of the bucket in that view, or -1 for the default bucket.
+     */
+    bucket?: number;
+    /**
+     * The position of the task in that view.
+     */
+    position?: number;
+    /**
+     * The index of the view in the template's views.
+     */
+    view?: number;
+};
+
+export type TemplateRelation = {
+    /**
+     * One of blocking, precedes, duplicateof or related. The opposite direction is created with it.
+     */
+    kind?: string;
+    /**
+     * The id, in the template, of the other task.
+     */
+    task?: number;
+};
+
+export type TemplateReminder = {
+    /**
+     * When to remind. Only used without relative_to.
+     */
+    date?: TemplateDate;
+    /**
+     * Seconds after the date named by relative_to. Negative values remind before it.
+     */
+    relative_period?: number;
+    /**
+     * One of due_date, start_date, end_date, or empty for a reminder with its own date.
+     */
+    relative_to?: string;
+};
+
+export type TemplateResult = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The created project, or the project of the created task.
+     */
+    project_id?: number;
+    /**
+     * The created task. 0 for a project template.
+     */
+    task_id?: number;
+};
+
+export type TemplateSource = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * Whether source_id is a task or a project.
+     */
+    kind?: 'task' | 'project';
+    /**
+     * The task or project to copy.
+     */
+    source_id?: number;
+    /**
+     * The name of the template. Defaults to the title of the source, or to the current name when replacing a template.
+     */
+    title?: string;
+};
+
+export type TemplateTask = {
+    /**
+     * The description of the task, as HTML.
+     */
+    description?: string;
+    /**
+     * When the task is due.
+     */
+    due_date?: TemplateDate;
+    /**
+     * When the task ends.
+     */
+    end_date?: TemplateDate;
+    /**
+     * How long the task should take, in minutes. 0 means no estimate.
+     */
+    estimate_minutes?: number;
+    /**
+     * The task color as a hex string without the leading '#'.
+     */
+    hex_color?: string;
+    /**
+     * Identifies the task inside this template only.
+     */
+    id?: number;
+    /**
+     * The labels of the task. Labels you can no longer see are left out when the template is used.
+     */
+    label_ids?: Array<number> | null;
+    /**
+     * The id, in the template, of the task this one is a subtask of. 0 for none.
+     */
+    parent?: number;
+    /**
+     * Where the task sits in the views. A task without one goes to the end of the default bucket.
+     */
+    placements?: Array<TemplatePlacement> | null;
+    /**
+     * The priority of the task, from 0 (unset) to 5.
+     */
+    priority?: number;
+    /**
+     * Relations to other tasks of the template.
+     */
+    relations?: Array<TemplateRelation> | null;
+    /**
+     * The reminders of the task.
+     */
+    reminders?: Array<TemplateReminder> | null;
+    /**
+     * The interval in seconds this task repeats.
+     */
+    repeat_after?: number;
+    /**
+     * How the task repeats, see the task model.
+     */
+    repeat_mode?: number;
+    /**
+     * When the task starts.
+     */
+    start_date?: TemplateDate;
+    /**
+     * The title of the task.
+     */
+    title?: string;
+};
+
+export type TemplateUse = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The project a task is created in, or the parent of a created project (0 for none).
+     */
+    project_id?: number;
+    /**
+     * The day the dates of the template count from, as YYYY-MM-DD in the user's timezone. Defaults to today.
+     */
+    start_date?: string;
+    /**
+     * The title of the created task or project. Defaults to the title in the template.
+     */
+    title?: string;
+};
+
+export type TemplateView = {
+    /**
+     * The filters of the buckets.
+     */
+    bucket_configuration?: Array<ProjectViewBucketConfiguration> | null;
+    /**
+     * How the view fills its buckets.
+     */
+    bucket_configuration_mode?: 'none' | 'manual' | 'filter';
+    /**
+     * The buckets of the view.
+     */
+    buckets?: Array<TemplateBucket> | null;
+    /**
+     * The index of the bucket for new tasks, or -1.
+     */
+    default_bucket?: number;
+    /**
+     * The index of the bucket for done tasks, or -1.
+     */
+    done_bucket?: number;
+    /**
+     * The filter of the view.
+     */
+    filter?: TaskCollection;
+    /**
+     * The position of the view.
+     */
+    position?: number;
+    /**
+     * The title of the view.
+     */
+    title?: string;
+    /**
+     * The kind of the view.
+     */
+    view_kind?: 'list' | 'gantt' | 'table' | 'kanban';
 };
 
 export type TimeEntry = {
@@ -4670,6 +5109,21 @@ export type AttachmentUploadResultWritable = {
     success?: Array<TaskAttachmentWritable> | null;
 };
 
+export type AuditLogPageWritable = {
+    /**
+     * Whether this server writes an audit log (audit.enabled). Without it the list is always empty.
+     */
+    enabled?: boolean;
+    /**
+     * The matching events, newest first.
+     */
+    items?: Array<AuditLogEntry> | null;
+    /**
+     * Pass it as before to get the next page. Empty on the last page.
+     */
+    next?: string;
+};
+
 export type AuthLinkShareRequestWritable = {
     /**
      * The password for password-protected link shares. Ignored for shares without a password.
@@ -5171,7 +5625,18 @@ export type MigrationTokenBodyWritable = {
     url: string;
 };
 
+export type NtfyActionsRunRequestWritable = {
+    /**
+     * The token from the notification button.
+     */
+    token?: string;
+};
+
 export type NtfySettingsWritable = {
+    /**
+     * Whether notifications carry buttons to complete or postpone the task. The buttons work without a login for 24 hours, so anyone who can read the topic can use them: protect the topic.
+     */
+    actions_enabled?: boolean;
     /**
      * Set to true to remove the stored password.
      */
@@ -5743,6 +6208,21 @@ export type SavedFilterReadBodyWritable = {
     title?: string;
 };
 
+export type ServerLogPageWritable = {
+    /**
+     * The matching records, newest first.
+     */
+    items?: Array<unknown> | null;
+    /**
+     * Pass it as before to get the next page. Empty on the last page.
+     */
+    next?: string;
+    /**
+     * When this server process started. Nothing older is kept.
+     */
+    started_at?: string;
+};
+
 export type TaskWritable = {
     /**
      * The users assigned to this task. On write, users are matched by id and replace the current assignees.
@@ -5835,6 +6315,13 @@ export type TaskCommentReadBodyWritable = {
 
 export type TaskDuplicateWritable = {
     [key: string]: never;
+};
+
+export type TaskEstimateWritable = {
+    /**
+     * How long the task should take, in minutes. 0 means no estimate.
+     */
+    minutes?: number;
 };
 
 export type TaskPositionWritable = {
@@ -6035,6 +6522,66 @@ export type TeamWithPermissionWritable = {
      * The name of this team.
      */
     name?: string;
+};
+
+export type TemplateWritable = {
+    /**
+     * The description given to the created project. Not used by task templates.
+     */
+    description?: string;
+    /**
+     * The color given to the created project. Not used by task templates.
+     */
+    hex_color?: string;
+    /**
+     * The tasks to create, parents before their subtasks. A task template has exactly one task without a parent. Left out of the list.
+     */
+    tasks?: Array<TemplateTask> | null;
+    /**
+     * The name of the template.
+     */
+    title?: string;
+};
+
+export type TemplateResultWritable = {
+    /**
+     * The created project, or the project of the created task.
+     */
+    project_id?: number;
+    /**
+     * The created task. 0 for a project template.
+     */
+    task_id?: number;
+};
+
+export type TemplateSourceWritable = {
+    /**
+     * Whether source_id is a task or a project.
+     */
+    kind?: 'task' | 'project';
+    /**
+     * The task or project to copy.
+     */
+    source_id?: number;
+    /**
+     * The name of the template. Defaults to the title of the source, or to the current name when replacing a template.
+     */
+    title?: string;
+};
+
+export type TemplateUseWritable = {
+    /**
+     * The project a task is created in, or the parent of a created project (0 for none).
+     */
+    project_id?: number;
+    /**
+     * The day the dates of the template count from, as YYYY-MM-DD in the user's timezone. Defaults to today.
+     */
+    start_date?: string;
+    /**
+     * The title of the created task or project. Defaults to the title in the template.
+     */
+    title?: string;
 };
 
 export type TimeEntryWritable = {
@@ -6657,6 +7204,214 @@ export type AdminInviteLinksDeleteResponses = {
 };
 
 export type AdminInviteLinksDeleteResponse = AdminInviteLinksDeleteResponses[keyof AdminInviteLinksDeleteResponses];
+
+export type AdminLogsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only records of this level or a more severe one.
+         */
+        level?: 'debug' | 'info' | 'warning' | 'error';
+        /**
+         * Only records of this logger.
+         */
+        component?: 'server' | 'http' | 'database' | 'events' | 'mail';
+        /**
+         * Only records containing this text.
+         */
+        q?: string;
+        /**
+         * Only records written at or after this time.
+         */
+        from?: string;
+        /**
+         * Only records written at or before this time.
+         */
+        to?: string;
+        /**
+         * The next value of the previous page.
+         */
+        before?: number;
+        /**
+         * Records per page, capped at service.maxitemsperpage.
+         */
+        per_page?: number;
+    };
+    url: '/admin/logs';
+};
+
+export type AdminLogsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type AdminLogsListError = AdminLogsListErrors[keyof AdminLogsListErrors];
+
+export type AdminLogsListResponses = {
+    /**
+     * OK
+     */
+    200: ServerLogPage;
+};
+
+export type AdminLogsListResponse = AdminLogsListResponses[keyof AdminLogsListResponses];
+
+export type AdminAuditLogsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only actions starting with this word.
+         */
+        category?: 'auth' | 'user' | 'bot' | 'task' | 'project' | 'team' | 'admin';
+        /**
+         * Only actions of this user.
+         */
+        user_id?: number;
+        /**
+         * Only actions with this outcome.
+         */
+        outcome?: 'success' | 'failure';
+        /**
+         * Only events whose action, reason, address, browser or request id contains this text.
+         */
+        q?: string;
+        /**
+         * Only events at or after this time.
+         */
+        from?: string;
+        /**
+         * Only events at or before this time.
+         */
+        to?: string;
+        /**
+         * The next value of the previous page.
+         */
+        before?: string;
+        /**
+         * Events per page, capped at service.maxitemsperpage.
+         */
+        per_page?: number;
+    };
+    url: '/admin/logs/audit';
+};
+
+export type AdminAuditLogsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type AdminAuditLogsListError = AdminAuditLogsListErrors[keyof AdminAuditLogsListErrors];
+
+export type AdminAuditLogsListResponses = {
+    /**
+     * OK
+     */
+    200: AuditLogPage;
+};
+
+export type AdminAuditLogsListResponse = AdminAuditLogsListResponses[keyof AdminAuditLogsListResponses];
+
+export type AdminAuditLogsDownloadData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only actions starting with this word.
+         */
+        category?: 'auth' | 'user' | 'bot' | 'task' | 'project' | 'team' | 'admin';
+        /**
+         * Only actions of this user.
+         */
+        user_id?: number;
+        /**
+         * Only actions with this outcome.
+         */
+        outcome?: 'success' | 'failure';
+        /**
+         * Only events whose action, reason, address, browser or request id contains this text.
+         */
+        q?: string;
+        /**
+         * Only events at or after this time.
+         */
+        from?: string;
+        /**
+         * Only events at or before this time.
+         */
+        to?: string;
+    };
+    url: '/admin/logs/audit/download';
+};
+
+export type AdminAuditLogsDownloadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type AdminAuditLogsDownloadError = AdminAuditLogsDownloadErrors[keyof AdminAuditLogsDownloadErrors];
+
+export type AdminAuditLogsDownloadResponses = {
+    /**
+     * The file.
+     */
+    200: Blob | File;
+};
+
+export type AdminAuditLogsDownloadResponse = AdminAuditLogsDownloadResponses[keyof AdminAuditLogsDownloadResponses];
+
+export type AdminLogsDownloadData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Only records of this level or a more severe one.
+         */
+        level?: 'debug' | 'info' | 'warning' | 'error';
+        /**
+         * Only records of this logger.
+         */
+        component?: 'server' | 'http' | 'database' | 'events' | 'mail';
+        /**
+         * Only records containing this text.
+         */
+        q?: string;
+        /**
+         * Only records written at or after this time.
+         */
+        from?: string;
+        /**
+         * Only records written at or before this time.
+         */
+        to?: string;
+    };
+    url: '/admin/logs/download';
+};
+
+export type AdminLogsDownloadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type AdminLogsDownloadError = AdminLogsDownloadErrors[keyof AdminLogsDownloadErrors];
+
+export type AdminLogsDownloadResponses = {
+    /**
+     * The file.
+     */
+    200: Blob | File;
+};
+
+export type AdminLogsDownloadResponse = AdminLogsDownloadResponses[keyof AdminLogsDownloadResponses];
 
 export type AdminOverviewData = {
     body?: never;
@@ -8586,6 +9341,31 @@ export type NotificationsMarkReadResponses = {
 };
 
 export type NotificationsMarkReadResponse = NotificationsMarkReadResponses[keyof NotificationsMarkReadResponses];
+
+export type NtfyActionsRunData = {
+    body: NtfyActionsRunRequestWritable;
+    path?: never;
+    query?: never;
+    url: '/ntfy-actions';
+};
+
+export type NtfyActionsRunErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type NtfyActionsRunError = NtfyActionsRunErrors[keyof NtfyActionsRunErrors];
+
+export type NtfyActionsRunResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type NtfyActionsRunResponse = NtfyActionsRunResponses[keyof NtfyActionsRunResponses];
 
 export type OauthAuthorizeData = {
     body: AuthorizeRequestWritable;
@@ -10786,6 +11566,31 @@ export type SubscriptionsCreateResponses = {
 
 export type SubscriptionsCreateResponse = SubscriptionsCreateResponses[keyof SubscriptionsCreateResponses];
 
+export type TaskEstimatesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/task-estimates';
+};
+
+export type TaskEstimatesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TaskEstimatesListError = TaskEstimatesListErrors[keyof TaskEstimatesListErrors];
+
+export type TaskEstimatesListResponses = {
+    /**
+     * OK
+     */
+    200: Array<TaskEstimate> | null;
+};
+
+export type TaskEstimatesListResponse = TaskEstimatesListResponses[keyof TaskEstimatesListResponses];
+
 export type TasksListData = {
     body?: never;
     path?: never;
@@ -11730,6 +12535,87 @@ export type TasksDuplicateResponses = {
 
 export type TasksDuplicateResponse = TasksDuplicateResponses[keyof TasksDuplicateResponses];
 
+export type TaskEstimatesReadData = {
+    body?: never;
+    path: {
+        task: number;
+    };
+    query?: never;
+    url: '/tasks/{task}/estimate';
+};
+
+export type TaskEstimatesReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TaskEstimatesReadError = TaskEstimatesReadErrors[keyof TaskEstimatesReadErrors];
+
+export type TaskEstimatesReadResponses = {
+    /**
+     * OK
+     */
+    200: TaskEstimate;
+};
+
+export type TaskEstimatesReadResponse = TaskEstimatesReadResponses[keyof TaskEstimatesReadResponses];
+
+export type PatchTaskEstimatesReadData = {
+    body: Array<JsonPatchOp> | null;
+    path: {
+        task: number;
+    };
+    query?: never;
+    url: '/tasks/{task}/estimate';
+};
+
+export type PatchTaskEstimatesReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type PatchTaskEstimatesReadError = PatchTaskEstimatesReadErrors[keyof PatchTaskEstimatesReadErrors];
+
+export type PatchTaskEstimatesReadResponses = {
+    /**
+     * OK
+     */
+    200: TaskEstimate;
+};
+
+export type PatchTaskEstimatesReadResponse = PatchTaskEstimatesReadResponses[keyof PatchTaskEstimatesReadResponses];
+
+export type TaskEstimatesUpdateData = {
+    body: TaskEstimateWritable;
+    path: {
+        task: number;
+    };
+    query?: never;
+    url: '/tasks/{task}/estimate';
+};
+
+export type TaskEstimatesUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TaskEstimatesUpdateError = TaskEstimatesUpdateErrors[keyof TaskEstimatesUpdateErrors];
+
+export type TaskEstimatesUpdateResponses = {
+    /**
+     * OK
+     */
+    200: TaskEstimate;
+};
+
+export type TaskEstimatesUpdateResponse = TaskEstimatesUpdateResponses[keyof TaskEstimatesUpdateResponses];
+
 export type TaskLabelsListData = {
     body?: never;
     path: {
@@ -12526,6 +13412,218 @@ export type TeamsMembersToggleAdminResponses = {
 };
 
 export type TeamsMembersToggleAdminResponse = TeamsMembersToggleAdminResponses[keyof TeamsMembersToggleAdminResponses];
+
+export type TemplatesListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/templates';
+};
+
+export type TemplatesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesListError = TemplatesListErrors[keyof TemplatesListErrors];
+
+export type TemplatesListResponses = {
+    /**
+     * OK
+     */
+    200: Array<Template> | null;
+};
+
+export type TemplatesListResponse = TemplatesListResponses[keyof TemplatesListResponses];
+
+export type TemplatesCreateData = {
+    body: TemplateSourceWritable;
+    path?: never;
+    query?: never;
+    url: '/templates';
+};
+
+export type TemplatesCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesCreateError = TemplatesCreateErrors[keyof TemplatesCreateErrors];
+
+export type TemplatesCreateResponses = {
+    /**
+     * Created
+     */
+    201: Template;
+};
+
+export type TemplatesCreateResponse = TemplatesCreateResponses[keyof TemplatesCreateResponses];
+
+export type TemplatesDeleteData = {
+    body?: never;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}';
+};
+
+export type TemplatesDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesDeleteError = TemplatesDeleteErrors[keyof TemplatesDeleteErrors];
+
+export type TemplatesDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TemplatesDeleteResponse = TemplatesDeleteResponses[keyof TemplatesDeleteResponses];
+
+export type TemplatesReadData = {
+    body?: never;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}';
+};
+
+export type TemplatesReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesReadError = TemplatesReadErrors[keyof TemplatesReadErrors];
+
+export type TemplatesReadResponses = {
+    /**
+     * OK
+     */
+    200: Template;
+};
+
+export type TemplatesReadResponse = TemplatesReadResponses[keyof TemplatesReadResponses];
+
+export type PatchTemplatesReadData = {
+    body: Array<JsonPatchOp> | null;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}';
+};
+
+export type PatchTemplatesReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type PatchTemplatesReadError = PatchTemplatesReadErrors[keyof PatchTemplatesReadErrors];
+
+export type PatchTemplatesReadResponses = {
+    /**
+     * OK
+     */
+    200: Template;
+};
+
+export type PatchTemplatesReadResponse = PatchTemplatesReadResponses[keyof PatchTemplatesReadResponses];
+
+export type TemplatesUpdateData = {
+    body: TemplateWritable;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}';
+};
+
+export type TemplatesUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesUpdateError = TemplatesUpdateErrors[keyof TemplatesUpdateErrors];
+
+export type TemplatesUpdateResponses = {
+    /**
+     * OK
+     */
+    200: Template;
+};
+
+export type TemplatesUpdateResponse = TemplatesUpdateResponses[keyof TemplatesUpdateResponses];
+
+export type TemplatesReplaceData = {
+    body: TemplateSourceWritable;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}/replace';
+};
+
+export type TemplatesReplaceErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesReplaceError = TemplatesReplaceErrors[keyof TemplatesReplaceErrors];
+
+export type TemplatesReplaceResponses = {
+    /**
+     * OK
+     */
+    200: Template;
+};
+
+export type TemplatesReplaceResponse = TemplatesReplaceResponses[keyof TemplatesReplaceResponses];
+
+export type TemplatesUseData = {
+    body: TemplateUseWritable;
+    path: {
+        template: number;
+    };
+    query?: never;
+    url: '/templates/{template}/use';
+};
+
+export type TemplatesUseErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TemplatesUseError = TemplatesUseErrors[keyof TemplatesUseErrors];
+
+export type TemplatesUseResponses = {
+    /**
+     * Created
+     */
+    201: TemplateResult;
+};
+
+export type TemplatesUseResponse = TemplatesUseResponses[keyof TemplatesUseResponses];
 
 export type TimeEntriesListData = {
     body?: never;

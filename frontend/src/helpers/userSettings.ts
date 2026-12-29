@@ -28,6 +28,10 @@ export interface FrontendSettings {
 	default_task_relation_type: IRelationKind
 	background_brightness: number | null
 	always_show_bucket_task_count: boolean
+	// Fork: tasks to plan beside the calendar (ticket #75)
+	fork_show_calendar_planner: boolean
+	// Fork: swipe tasks on a touch screen (ticket #78)
+	fork_swipe_tasks: boolean
 	show_kanban_card_updated: boolean
 	show_last_viewed: boolean
 	sidebar_width: number | null
@@ -90,6 +94,8 @@ export function defaultFrontendSettings(): FrontendSettings {
 		default_task_relation_type: RELATION_KIND.RELATED,
 		background_brightness: null,
 		always_show_bucket_task_count: true,
+		fork_show_calendar_planner: true,
+		fork_swipe_tasks: true,
 		show_kanban_card_updated: false,
 		show_last_viewed: true,
 		sidebar_width: null,

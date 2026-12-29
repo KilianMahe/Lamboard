@@ -71,6 +71,6 @@ func TestForkFeatures_WithoutLicense(t *testing.T) {
 
 		rec := humaRequest(t, e, http.MethodGet, "/api/v1/info", "", "", "")
 		require.Equal(t, http.StatusOK, rec.Code)
-		assert.Contains(t, rec.Body.String(), `"enabled_pro_features":["admin_panel","time_tracking","user_invites"]`)
+		assert.Contains(t, rec.Body.String(), `"enabled_pro_features":["admin_panel","audit_logs","time_tracking","user_invites"]`)
 	})
 }

@@ -3,6 +3,7 @@
 import type {Query, QueryClient, QueryKey} from '@tanstack/vue-query'
 import {bucketKeys, kanbanKeys} from './kanban'
 import {commentKeys} from './comments'
+import {forkTaskEstimateKeys} from './forkTaskEstimates'
 import {taskKeys, type TaskFilterParams} from './tasks'
 import {taskQueryKeys} from './taskCache'
 import {getCachedProject, projectKeys} from './projects'
@@ -77,6 +78,7 @@ export async function refreshChangedProjects(client: QueryClient, changes: reado
 	}
 	await Promise.all([
 		client.invalidateQueries({predicate: isAffected}),
+		client.invalidateQueries({queryKey: forkTaskEstimateKeys.all}),
 		// Titles, sharing and views, which hold the default and done columns, all come with the project.
 		...(layouts.size > 0 ? [client.invalidateQueries({queryKey: projectKeys.all})] : []),
 	])

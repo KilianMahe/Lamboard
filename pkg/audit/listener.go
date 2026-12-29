@@ -20,6 +20,7 @@ import (
 	"encoding/json"
 
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/utils"
 
@@ -47,7 +48,7 @@ func RegisterEventForAudit[T any, PT interface {
 }](toEntry func(PT) *Entry) {
 	name := PT(new(T)).Name()
 	events.RegisterListener(name, &auditListener{handle: func(msg *message.Message) error {
-		if !license.IsFeatureEnabled(license.FeatureAuditLogs) {
+		if !forkfeatures.IsEnabled(license.FeatureAuditLogs) {
 			return nil // license is runtime-mutable — checked per event, not at registration
 		}
 		e := PT(new(T)) // fresh instance per message — handlers run concurrently

@@ -28,7 +28,19 @@ watch(currentProject, value => {
 const canWrite = computed(() => (currentProject.value?.max_permission ?? 0) >= PERMISSIONS.READ_WRITE
 	&& !currentProject.value?.is_archived)
 
-const {mode, anchor, showDone, weekStart, tasks, isLoading, moveTask, createOn} = useForkCalendar({
+const {
+	mode,
+	anchor,
+	showDone,
+	weekStart,
+	tasks,
+	planner,
+	plannerEnabled,
+	plannerOpen,
+	isLoading,
+	moveTask,
+	createOn,
+} = useForkCalendar({
 	projectId: () => props.projectId,
 	createProjectId: () => canWrite.value ? props.projectId : null,
 })
@@ -45,7 +57,9 @@ const {mode, anchor, showDone, weekStart, tasks, isLoading, moveTask, createOn} 
 			v-model:mode="mode"
 			v-model:anchor="anchor"
 			v-model:show-done="showDone"
+			v-model:planner-open="plannerOpen"
 			:tasks
+			:planner="plannerEnabled ? planner : undefined"
 			:week-start="weekStart"
 			:loading="isLoading"
 			:can-move="canWrite"

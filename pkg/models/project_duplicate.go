@@ -454,6 +454,10 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 	if err := copyTaskReferences(s, newTaskIDs); err != nil {
 		return nil, err
 	}
+	// Fork: the estimate lives beside the task
+	if err := copyTaskEstimates(s, newTaskIDs); err != nil {
+		return nil, err
+	}
 
 	// Relations in that project
 	// Low-Effort: Only copy those relations which are between tasks in the same project

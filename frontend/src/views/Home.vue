@@ -3,6 +3,8 @@
 	<div class="content fork-overview">
 		<ForkOverviewHeader :salutation="salutation" />
 
+		<ForkDayLoad />
+
 		<Message
 			v-if="deletionScheduledAt !== null"
 			variant="danger"
@@ -59,6 +61,7 @@ import {useRoute, useRouter} from 'vue-router'
 import Message from '@/components/misc/Message.vue'
 import ShowTasks from '@/views/tasks/ShowTasks.vue'
 import ForkOverviewHeader from '@/components/home/ForkOverviewHeader.vue'
+import ForkDayLoad from '@/components/fork/ForkDayLoad.vue'
 import ForkRecentProjectItem from '@/components/home/ForkRecentProjectItem.vue'
 import AddTask from '@/components/tasks/AddTask.vue'
 import ImportHint from '@/components/home/ImportHint.vue'

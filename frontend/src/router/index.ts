@@ -281,6 +281,54 @@ const router = createRouter({
 			component: () => import('@/views/fork/CalendarPage.vue'),
 		},
 		{
+			// Fork: task and project templates
+			path: '/templates',
+			name: 'templates.index',
+			component: () => import('@/views/fork/TemplatesPage.vue'),
+		},
+		{
+			path: '/templates/:templateId(\\d+)/use',
+			name: 'templates.use',
+			component: () => import('@/views/fork/TemplateUse.vue'),
+			meta: {
+				showAsModal: true,
+			},
+			props: route => ({templateId: Number(route.params.templateId)}),
+		},
+		{
+			path: '/templates/:templateId(\\d+)/edit',
+			name: 'templates.edit',
+			component: () => import('@/views/fork/TemplateEdit.vue'),
+			meta: {
+				showAsModal: true,
+			},
+			props: route => ({templateId: Number(route.params.templateId)}),
+		},
+		{
+			path: '/tasks/:taskId(\\d+)/template',
+			name: 'task.template',
+			component: () => import('@/views/fork/TemplateSave.vue'),
+			meta: {
+				showAsModal: true,
+			},
+			props: route => ({
+				kind: 'task',
+				sourceId: Number(route.params.taskId),
+			}),
+		},
+		{
+			path: '/projects/:projectId(\\d+)/settings/template',
+			name: 'project.settings.template',
+			component: () => import('@/views/fork/TemplateSave.vue'),
+			meta: {
+				showAsModal: true,
+			},
+			props: route => ({
+				kind: 'project',
+				sourceId: Number(route.params.projectId),
+			}),
+		},
+		{
 			// Redirect old list routes to the respective project routes
 			// see: https://router.vuejs.org/guide/essentials/dynamic-matching.html#catch-all-404-not-found-route
 			path: '/lists/:pathMatch(.*)*',
@@ -590,6 +638,19 @@ const router = createRouter({
 					meta: {
 						requiresUserInvites: true,
 					},
+				},
+				// Fork: server logs and audit log
+				{
+					path: 'logs',
+					name: 'admin.logs',
+					component: () => import('@/views/fork/AdminLogs.vue'),
+					props: {tab: 'server'},
+				},
+				{
+					path: 'logs/audit',
+					name: 'admin.logs.audit',
+					component: () => import('@/views/fork/AdminLogs.vue'),
+					props: {tab: 'audit'},
 				},
 			],
 		},

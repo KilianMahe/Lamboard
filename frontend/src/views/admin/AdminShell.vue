@@ -37,5 +37,11 @@ const navigationItems = computed(() => [
 		title: t('admin.inviteLinks.title'),
 		routeName: 'admin.inviteLinks',
 	}] : []),
+	// Fork: server logs and audit log
+	{
+		title: t('fork.logs.title'),
+		routeName: 'admin.logs',
+		activeRouteNames: ['admin.logs.audit'],
+	},
 ])
 </script>

@@ -279,7 +279,12 @@ func RegisterRoutes(e *echo.Echo) *mcpmodule.Module {
 		// We use UnsafeAllowOriginFunc to handle these patterns for backwards compatibility
 		e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 			AllowOrigins: []string{}, // Empty because we use UnsafeAllowOriginFunc
-			UnsafeAllowOriginFunc: func(_ *echo.Context, origin string) (string, bool, error) {
+			UnsafeAllowOriginFunc: func(c *echo.Context, origin string) (string, bool, error) {
+				// Fork: the ntfy web app sends button requests from its own origin. The route
+				// ignores cookies and tokens of the session, so any origin may call it.
+				if c.Request().URL.Path == ntfyActionsPath {
+					return origin, true, nil
+				}
 				return matchCORSOrigin(origin, allowedOrigins)
 			},
 			AllowCredentials: true,
@@ -313,6 +318,8 @@ func RegisterRoutes(e *echo.Echo) *mcpmodule.Module {
 	collectRoutesForAPITokens(e)
 	return mcp
 }
+
+const ntfyActionsPath = "/api/v2/ntfy-actions"
 
 // unauthenticatedAPIPaths contains paths that don't require JWT authentication
 var unauthenticatedAPIPaths = map[string]bool{
@@ -356,6 +363,9 @@ var unauthenticatedAPIPaths = map[string]bool{
 	// Authorization header, not a JWT; mounted only when that token is set.
 	"/api/v2/test/all":    true,
 	"/api/v2/test/:table": true,
+
+	// Fork: buttons of ntfy notifications, the body holds a single-use token.
+	ntfyActionsPath: true,
 
 	// Public infra healthcheck (a Huma op that opts out of the global auth).
 	"/api/v2/health": true,

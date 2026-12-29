@@ -229,6 +229,18 @@ func deleteUserInViews(s *xorm.Session, u *user.User, views []*ProjectView) (err
 		return err
 	}
 
+	// Fork: templates belong to their user only.
+	err = deleteTemplatesOfUser(s, u.ID)
+	if err != nil {
+		return err
+	}
+
+	// Fork: buttons of already sent ntfy notifications.
+	err = deleteNtfyActionTokensOfUser(s, u.ID)
+	if err != nil {
+		return err
+	}
+
 	// Container-less entries are author-only and would become unreachable.
 	err = deleteUserPrivateTimeEntries(s, u.ID)
 	if err != nil {

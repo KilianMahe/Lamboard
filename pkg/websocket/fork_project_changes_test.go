@@ -25,6 +25,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"xorm.io/xorm"
 )
 
 func projectConn(userID int64) *Connection {
@@ -201,4 +202,40 @@ func TestProjectChangeListener(t *testing.T) {
 
 		assert.Empty(t, conn.send)
 	})
+}
+
+// The flush runs on a timer goroutine: a panic there would stop the server.
+func TestProjectChangeFlushSurvivesDatabaseOutage(t *testing.T) {
+	unreachable, err := xorm.NewEngine("sqlite3", "file:flush-outage?mode=memory")
+	require.NoError(t, err)
+	require.NoError(t, unreachable.Close())
+
+	for name, open := range map[string]func() *xorm.Session{
+		"queries fail":   func() *xorm.Session { return unreachable.NewSession() },
+		"opening panics": func() *xorm.Session { panic("database unreachable") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			setupDBTest(t)
+			InitHub()
+			owner := projectConn(3)
+			GetHub().Register(owner)
+			l := newTestProjectListener()
+			event := &models.ProjectContentChangedEvent{
+				ProjectID: 3,
+				TaskID:    32,
+			}
+
+			working := newFlushSession
+			t.Cleanup(func() { newFlushSession = working })
+			newFlushSession = open
+			events.TestListener(t, event, l)
+			assert.NotPanics(t, l.collector.flush)
+			assert.Empty(t, owner.send)
+
+			newFlushSession = working
+			events.TestListener(t, event, l)
+			l.collector.flush()
+			assert.Equal(t, []int64{32}, receivedChange(t, owner).TaskIDs)
+		})
+	}
 }

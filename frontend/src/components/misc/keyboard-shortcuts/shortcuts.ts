@@ -104,6 +104,15 @@ export const KEYBOARD_SHORTCUTS: ShortcutGroup[] = [
 		title: 'project.kanban.title',
 		available: (route) => route.name === 'project.view',
 		shortcuts: [
+			// Fork: quick look at a card
+			{
+				title: 'fork.taskPeek.shortcut',
+				keys: ['space'],
+			},
+			{
+				title: 'fork.taskPeek.shortcutMove',
+				keys: ['↑ ↓ ← →'],
+			},
 			{
 				title: 'keyboardShortcuts.task.done',
 				keys: [ctrl, 'click'],

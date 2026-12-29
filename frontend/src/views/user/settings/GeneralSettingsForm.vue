@@ -246,6 +246,16 @@
 				v-model="settings.frontend_settings.show_kanban_card_updated"
 				:label="$t('user.settings.general.showKanbanCardUpdated')"
 			/>
+			<!-- Fork: planning panel of the calendar (ticket #75) -->
+			<FormCheckbox
+				v-model="settings.frontend_settings.fork_show_calendar_planner"
+				:label="$t('fork.planner.setting')"
+			/>
+			<!-- Fork: swipe gestures on touch screens (ticket #78) -->
+			<FormCheckbox
+				v-model="settings.frontend_settings.fork_swipe_tasks"
+				:label="$t('fork.swipe.setting')"
+			/>
 			<FormField
 				:label="$t('user.settings.backgroundBrightness.title')"
 				layout="two-col"

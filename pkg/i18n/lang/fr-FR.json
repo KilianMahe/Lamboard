@@ -172,6 +172,8 @@
 			"project_restored": "%s a restauré ce projet",
 			"project_shared_user": "%s a partagé ce projet avec un utilisateur",
 			"project_shared_team": "%s a partagé ce projet avec une équipe",
+			"action_done": "Terminé",
+			"action_tomorrow": "Reporter à demain",
 			"test_title": "Notification de test Lamboard",
 			"test_body": "Vos notifications ntfy fonctionnent."
 		}

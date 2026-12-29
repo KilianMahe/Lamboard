@@ -10,10 +10,14 @@ import Icon from '@/components/misc/Icon'
 import SwitchView from '@/components/misc/SwitchView.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import Loading from '@/components/misc/Loading.vue'
+import ForkCalendarDayLoad from '@/components/fork/ForkCalendarDayLoad.vue'
+import ForkCalendarPlanner from '@/components/fork/ForkCalendarPlanner.vue'
 import ForkCalendarWeek from '@/components/fork/ForkCalendarWeek.vue'
 
+import {useForkEstimates} from '@/composables/useForkEstimates'
 import {useIsMobile} from '@/composables/useIsMobile'
 import {useProjects} from '@/composables/useProjects'
+import type {ForkPlanner} from '@/composables/useForkPlanner'
 import {isSameDay} from '@/helpers/time/dateMath'
 import {colorFromHex} from '@/helpers/color/colorFromHex'
 import {
@@ -34,6 +38,8 @@ import {
 const props = withDefaults(defineProps<{
 	tasks: readonly T[]
 	weekStart: number
+	/** Tasks waiting for a day, in a panel beside the calendar. Left out when it is turned off. */
+	planner?: ForkPlanner
 	loading?: boolean
 	/** Tasks can be dragged to another day. */
 	canMove?: boolean
@@ -46,6 +52,7 @@ const props = withDefaults(defineProps<{
 	canMove: true,
 	canCreate: true,
 	showProject: false,
+	planner: undefined,
 })
 
 const emit = defineEmits<{
@@ -57,10 +64,14 @@ const emit = defineEmits<{
 const mode = defineModel<CalendarMode>('mode', {required: true})
 const anchor = defineModel<Date>('anchor', {required: true})
 const showDone = defineModel<boolean>('showDone', {default: false})
+const plannerOpen = defineModel<boolean>('plannerOpen', {default: false})
 
 const {locale} = useI18n({useScope: 'global'})
 const route = useRoute()
 const isMobile = useIsMobile()
+const {estimates} = useForkEstimates()
+// The load of the day takes the room of the longer text.
+const hasEstimates = computed(() => Object.keys(estimates.value).length > 0)
 const projectList = useProjects()
 
 const MONTH_LANES = 3
@@ -128,7 +139,9 @@ function showWeekOf(day: Date) {
 	mode.value = 'week'
 }
 
-function taskColor(task: T): string {
+type CalendarItem = Pick<T, 'hex_color' | 'project_id'>
+
+function taskColor(task: CalendarItem): string {
 	const own = colorFromHex(task.hex_color ?? '')
 	if (own) return `#${own}`
 	const project = task.project_id ? projectList.projects[task.project_id] : undefined
@@ -136,11 +149,11 @@ function taskColor(task: T): string {
 	return fromProject ? `#${fromProject}` : 'var(--primary)'
 }
 
-function projectTitle(task: T): string {
+function projectTitle(task: CalendarItem): string {
 	return task.project_id ? projectList.projects[task.project_id]?.title ?? '' : ''
 }
 
-function taskRoute(task: T) {
+function taskRoute(task: {id: number}) {
 	return {
 		name: 'task.detail',
 		params: {id: task.id},
@@ -166,8 +179,19 @@ function onDragStart(event: DragEvent, segment: WeekSegment<T>, days: Date[]) {
 	event.dataTransfer.setData('text/plain', String(segment.task.id))
 }
 
+// A task dragged from the panel, onto either grid.
+type PlannedTask = ForkPlanner['overdue'][number]
+const planning = shallowRef<PlannedTask | null>(null)
+
+function onPlan(day: Date, minutes: number | null) {
+	const task = planning.value
+	// The dropped row leaves the page, and with it its dragend event.
+	planning.value = null
+	if (task) void props.planner?.planTask(task, day, minutes)
+}
+
 function onDragOver(event: DragEvent, day: Date) {
-	if (!dragging.value) return
+	if (!dragging.value && !planning.value) return
 	event.preventDefault()
 	dropTarget.value = day
 }
@@ -177,13 +201,17 @@ function onDrop(event: DragEvent, day: Date) {
 	const drag = dragging.value
 	dragging.value = null
 	dropTarget.value = null
-	if (!drag) return
+	if (!drag) {
+		onPlan(day, null)
+		return
+	}
 	const days = diffDays(day, drag.grabbedDay)
 	if (days !== 0) emit('move', drag.task, {days})
 }
 
 function onDragEnd() {
 	dragging.value = null
+	planning.value = null
 	dropTarget.value = null
 }
 
@@ -256,6 +284,22 @@ function startMinutes(task: T): number {
 				/>
 			</div>
 			<div class="fork-calendar__options">
+				<BaseButton
+					v-if="planner && canMove"
+					class="fork-calendar__planner-toggle"
+					:class="{'is-active': plannerOpen}"
+					:aria-expanded="plannerOpen"
+					data-cy="forkPlannerToggle"
+					@click="plannerOpen = !plannerOpen"
+				>
+					<Icon icon="list-check" />
+					{{ $t('fork.planner.title') }}
+					<span
+						v-if="planner.overdue.length > 0"
+						class="fork-calendar__planner-count"
+						:title="$t('fork.planner.overdueCount', {count: planner.overdue.length}, planner.overdue.length)"
+					>{{ planner.overdue.length }}</span>
+				</BaseButton>
 				<FancyCheckbox
 					v-model="showDone"
 					data-cy="forkCalendarShowDone"
@@ -285,168 +329,197 @@ function startMinutes(task: T): number {
 			</div>
 		</header>
 
-		<!-- Mobile week: a list per day -->
-		<ol
-			v-if="mode === 'week' && isMobile"
-			class="fork-calendar__agenda"
-		>
-			<li
-				v-for="{day, tasks: dayTasks} in agenda"
-				:key="day.toISOString()"
-				class="fork-calendar__agenda-day"
-				:class="{'is-today': isSameDay(day, today)}"
-			>
-				<div class="fork-calendar__agenda-header">
-					<span>{{ dayLabel(day) }}</span>
-					<BaseButton
-						v-if="canCreate"
-						class="fork-calendar__add"
-						:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
-						@click="emit('create', day, false)"
+		<div class="fork-calendar__body">
+			<ForkCalendarPlanner
+				v-if="planner && canMove && plannerOpen"
+				class="fork-calendar__planner"
+				:planner
+				:can-drag="!isMobile"
+				:color-of="taskColor"
+				:project-of="projectTitle"
+				:route-of="taskRoute"
+				@dragStart="task => planning = task"
+				@dragEnd="onDragEnd"
+			/>
+			<div class="fork-calendar__main">
+				<!-- Mobile week: a list per day -->
+				<ol
+					v-if="mode === 'week' && isMobile"
+					class="fork-calendar__agenda"
+				>
+					<li
+						v-for="{day, tasks: dayTasks} in agenda"
+						:key="day.toISOString()"
+						class="fork-calendar__agenda-day"
+						:class="{'is-today': isSameDay(day, today)}"
 					>
-						<Icon icon="plus" />
-					</BaseButton>
-				</div>
-				<p
-					v-if="dayTasks.length === 0"
-					class="fork-calendar__agenda-empty"
-				>
-					{{ $t('fork.calendar.noTasks') }}
-				</p>
-				<RouterLink
-					v-for="task in dayTasks"
-					:key="task.id"
-					:to="taskRoute(task)"
-					class="fork-calendar__event"
-					:class="{'is-done': task.done}"
-					:style="{'--fork-event-color': taskColor(task)}"
-					data-cy="forkCalendarEvent"
-				>
-					<span
-						v-if="timeOf(task)"
-						class="fork-calendar__event-time"
-					>{{ timeOf(task) }}</span>
-					<span class="fork-calendar__event-title">{{ task.title }}</span>
-					<span
-						v-if="showProject && projectTitle(task)"
-						class="fork-calendar__event-project"
-					>{{ projectTitle(task) }}</span>
-				</RouterLink>
-			</li>
-		</ol>
-
-		<!-- Desktop week: hour grid -->
-		<ForkCalendarWeek
-			v-else-if="mode === 'week'"
-			:days="period.days"
-			:tasks
-			:can-move="canMove"
-			:can-create="canCreate"
-			:show-project="showProject"
-			:color-of="taskColor"
-			:project-of="projectTitle"
-			:route-of="taskRoute"
-			@move="(task, shift) => emit('move', task, shift)"
-			@create="(date, timed) => emit('create', date, timed)"
-		/>
-
-		<div
-			v-else
-			class="fork-calendar__grid"
-			role="grid"
-			:aria-label="title"
-		>
-			<div
-				class="fork-calendar__weekdays"
-				role="row"
-			>
-				<div
-					v-for="name in weekdayNames"
-					:key="name.long"
-					class="fork-calendar__weekday"
-					role="columnheader"
-					:aria-label="name.long"
-				>
-					{{ name.short }}
-				</div>
-			</div>
-			<div
-				v-for="week in weeks"
-				:key="week.days[0].toISOString()"
-				class="fork-calendar__week"
-				role="row"
-				:style="{'--fork-calendar-lanes': week.visibleLanes}"
-			>
-				<div
-					v-for="(day, col) in week.days"
-					:key="day.toISOString()"
-					class="fork-calendar__day"
-					:class="{
-						'is-other-month': mode === 'month' && day.getMonth() !== anchor.getMonth(),
-						'is-today': isSameDay(day, today),
-						'is-drop-target': dropTarget && isSameDay(day, dropTarget),
-						'can-create': canCreate,
-					}"
-					:style="{gridColumn: col + 1}"
-					role="gridcell"
-					:aria-label="dayLabel(day)"
-					data-cy="forkCalendarDay"
-					:data-day="day.toISOString()"
-					@click="onCellClick($event, day)"
-					@dragover="onDragOver($event, day)"
-					@dragleave="dropTarget = null"
-					@drop="onDrop($event, day)"
-				>
-					<div class="fork-calendar__day-header">
-						<span class="fork-calendar__day-number">{{ day.getDate() }}</span>
-						<BaseButton
-							v-if="week.hidden[col] > 0"
-							class="fork-calendar__more"
-							data-cy="forkCalendarMore"
-							:title="$t('fork.calendar.more', {count: week.hidden[col]}, week.hidden[col])"
-							@click="showWeekOf(day)"
+						<div class="fork-calendar__agenda-header">
+							<span>{{ dayLabel(day) }}</span>
+							<ForkCalendarDayLoad
+								class="fork-calendar__agenda-load"
+								:tasks
+								:day
+							/>
+							<BaseButton
+								v-if="canCreate"
+								class="fork-calendar__add"
+								:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
+								@click="emit('create', day, false)"
+							>
+								<Icon icon="plus" />
+							</BaseButton>
+						</div>
+						<p
+							v-if="dayTasks.length === 0"
+							class="fork-calendar__agenda-empty"
 						>
-							{{ isMobile ? `+${week.hidden[col]}` : $t('fork.calendar.more', {count: week.hidden[col]}, week.hidden[col]) }}
-						</BaseButton>
-						<BaseButton
-							v-if="canCreate"
-							class="fork-calendar__add"
-							:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
-							:title="$t('fork.calendar.addOn', {day: dayLabel(day)})"
-							@click="emit('create', day, false)"
+							{{ $t('fork.calendar.noTasks') }}
+						</p>
+						<RouterLink
+							v-for="task in dayTasks"
+							:key="task.id"
+							:to="taskRoute(task)"
+							class="fork-calendar__event"
+							:class="{'is-done': task.done}"
+							:style="{'--fork-event-color': taskColor(task)}"
+							data-cy="forkCalendarEvent"
 						>
-							<Icon icon="plus" />
-						</BaseButton>
+							<span
+								v-if="timeOf(task)"
+								class="fork-calendar__event-time"
+							>{{ timeOf(task) }}</span>
+							<span class="fork-calendar__event-title">{{ task.title }}</span>
+							<span
+								v-if="showProject && projectTitle(task)"
+								class="fork-calendar__event-project"
+							>{{ projectTitle(task) }}</span>
+						</RouterLink>
+					</li>
+				</ol>
+
+				<!-- Desktop week: hour grid -->
+				<ForkCalendarWeek
+					v-else-if="mode === 'week'"
+					:days="period.days"
+					:tasks
+					:can-move="canMove"
+					:can-create="canCreate"
+					:planning
+					:show-project="showProject"
+					:color-of="taskColor"
+					:project-of="projectTitle"
+					:route-of="taskRoute"
+					@move="(task, shift) => emit('move', task, shift)"
+					@create="(date, timed) => emit('create', date, timed)"
+					@plan="onPlan"
+				/>
+
+				<div
+					v-else
+					class="fork-calendar__grid"
+					role="grid"
+					:aria-label="title"
+				>
+					<div
+						class="fork-calendar__weekdays"
+						role="row"
+					>
+						<div
+							v-for="name in weekdayNames"
+							:key="name.long"
+							class="fork-calendar__weekday"
+							role="columnheader"
+							:aria-label="name.long"
+						>
+							{{ name.short }}
+						</div>
+					</div>
+					<div
+						v-for="week in weeks"
+						:key="week.days[0].toISOString()"
+						class="fork-calendar__week"
+						role="row"
+						:style="{'--fork-calendar-lanes': week.visibleLanes}"
+					>
+						<div
+							v-for="(day, col) in week.days"
+							:key="day.toISOString()"
+							class="fork-calendar__day"
+							:class="{
+								'is-other-month': mode === 'month' && day.getMonth() !== anchor.getMonth(),
+								'is-today': isSameDay(day, today),
+								'is-drop-target': dropTarget && isSameDay(day, dropTarget),
+								'can-create': canCreate,
+							}"
+							:style="{gridColumn: col + 1}"
+							role="gridcell"
+							:aria-label="dayLabel(day)"
+							data-cy="forkCalendarDay"
+							:data-day="day.toISOString()"
+							@click="onCellClick($event, day)"
+							@dragover="onDragOver($event, day)"
+							@dragleave="dropTarget = null"
+							@drop="onDrop($event, day)"
+						>
+							<div class="fork-calendar__day-header">
+								<span class="fork-calendar__day-number">{{ day.getDate() }}</span>
+								<ForkCalendarDayLoad
+									v-if="!isMobile"
+									class="fork-calendar__day-load"
+									:tasks
+									:day
+									short
+								/>
+								<BaseButton
+									v-if="week.hidden[col] > 0"
+									class="fork-calendar__more"
+									data-cy="forkCalendarMore"
+									:title="$t('fork.calendar.more', {count: week.hidden[col]}, week.hidden[col])"
+									@click="showWeekOf(day)"
+								>
+									{{ isMobile || hasEstimates ? `+${week.hidden[col]}` : $t('fork.calendar.more', {count: week.hidden[col]}, week.hidden[col]) }}
+								</BaseButton>
+								<BaseButton
+									v-if="canCreate"
+									class="fork-calendar__add"
+									:aria-label="$t('fork.calendar.addOn', {day: dayLabel(day)})"
+									:title="$t('fork.calendar.addOn', {day: dayLabel(day)})"
+									@click="emit('create', day, false)"
+								>
+									<Icon icon="plus" />
+								</BaseButton>
+							</div>
+						</div>
+						<RouterLink
+							v-for="segment in week.segments"
+							:key="segment.task.id"
+							:to="taskRoute(segment.task)"
+							class="fork-calendar__event fork-calendar__bar"
+							:class="{
+								'is-done': segment.task.done,
+								'continues-before': segment.continuesBefore,
+								'continues-after': segment.continuesAfter,
+								'is-dragging': dragging?.task.id === segment.task.id,
+							}"
+							:style="{
+								gridColumn: `${segment.startCol + 1} / span ${segment.span}`,
+								gridRow: segment.lane + 2,
+								'--fork-event-color': taskColor(segment.task),
+							}"
+							:draggable="canMove && !isMobile"
+							:title="showProject && projectTitle(segment.task) ? `${segment.task.title} · ${projectTitle(segment.task)}` : segment.task.title"
+							data-cy="forkCalendarEvent"
+							@dragstart="onDragStart($event, segment, week.days)"
+							@dragend="onDragEnd"
+						>
+							<span
+								v-if="segment.span === 1 && timeOf(segment.task)"
+								class="fork-calendar__event-time"
+							>{{ timeOf(segment.task).split(' – ')[0] }}</span>
+							<span class="fork-calendar__event-title">{{ segment.task.title }}</span>
+						</RouterLink>
 					</div>
 				</div>
-				<RouterLink
-					v-for="segment in week.segments"
-					:key="segment.task.id"
-					:to="taskRoute(segment.task)"
-					class="fork-calendar__event fork-calendar__bar"
-					:class="{
-						'is-done': segment.task.done,
-						'continues-before': segment.continuesBefore,
-						'continues-after': segment.continuesAfter,
-						'is-dragging': dragging?.task.id === segment.task.id,
-					}"
-					:style="{
-						gridColumn: `${segment.startCol + 1} / span ${segment.span}`,
-						gridRow: segment.lane + 2,
-						'--fork-event-color': taskColor(segment.task),
-					}"
-					:draggable="canMove && !isMobile"
-					:title="showProject && projectTitle(segment.task) ? `${segment.task.title} · ${projectTitle(segment.task)}` : segment.task.title"
-					data-cy="forkCalendarEvent"
-					@dragstart="onDragStart($event, segment, week.days)"
-					@dragend="onDragEnd"
-				>
-					<span
-						v-if="segment.span === 1 && timeOf(segment.task)"
-						class="fork-calendar__event-time"
-					>{{ timeOf(segment.task).split(' – ')[0] }}</span>
-					<span class="fork-calendar__event-title">{{ segment.task.title }}</span>
-				</RouterLink>
 			</div>
 		</div>
 		<p class="fork-calendar__hint help">
@@ -494,6 +567,63 @@ function startMinutes(task: T): number {
 
 	&:hover {
 		background: var(--grey-100);
+	}
+}
+
+.fork-calendar__planner-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .25rem .6rem;
+	border: 1px solid var(--grey-200);
+	border-radius: $radius;
+	font-size: .875rem;
+	color: var(--text);
+	white-space: nowrap;
+
+	&:hover {
+		background: var(--grey-100);
+	}
+
+	&.is-active {
+		border-color: var(--primary);
+		color: var(--primary);
+	}
+}
+
+.fork-calendar__planner-count {
+	min-inline-size: 1.25rem;
+	padding-inline: .3rem;
+	border-radius: 999px;
+	background: var(--danger);
+	color: var(--white);
+	font-size: .7rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+	text-align: center;
+}
+
+.fork-calendar__body {
+	display: flex;
+	gap: 1rem;
+}
+
+.fork-calendar__main {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.fork-calendar__planner {
+	flex: 0 0 16rem;
+}
+
+@media screen and (max-width: $desktop) {
+	.fork-calendar__body {
+		flex-direction: column;
+	}
+
+	.fork-calendar__planner {
+		flex-basis: auto;
 	}
 }
 
@@ -586,11 +716,21 @@ function startMinutes(task: T): number {
 }
 
 .fork-calendar__day-header {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: .25rem;
 	min-inline-size: 0;
 	overflow: hidden;
+
+	// Over the header rather than beside it: the hidden button would squeeze the load of the day.
+	@media (hover: hover) {
+		.fork-calendar__add {
+			position: absolute;
+			inset-inline-end: 0;
+			background: var(--grey-100);
+		}
+	}
 }
 
 .fork-calendar__day-number {
@@ -740,6 +880,14 @@ function startMinutes(task: T): number {
 	}
 }
 
+.fork-calendar__day-load {
+	flex-shrink: 0;
+}
+
+.fork-calendar__agenda-load {
+	margin-inline: auto .5rem;
+}
+
 .fork-calendar__agenda-empty {
 	margin: 0;
 	font-size: .8rem;
@@ -754,6 +902,10 @@ function startMinutes(task: T): number {
 @media screen and (max-width: $tablet) {
 	.fork-calendar {
 		padding: .75rem .5rem;
+	}
+
+	.fork-calendar__options {
+		flex-wrap: wrap;
 	}
 
 	.fork-calendar__week {

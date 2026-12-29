@@ -24,7 +24,19 @@ const createProjectId = computed(() => {
 	return projects.find(project => project.id === preferred)?.id ?? projects[0]?.id ?? null
 })
 
-const {mode, anchor, showDone, weekStart, tasks, isLoading, moveTask, createOn} = useForkCalendar({
+const {
+	mode,
+	anchor,
+	showDone,
+	weekStart,
+	tasks,
+	planner,
+	plannerEnabled,
+	plannerOpen,
+	isLoading,
+	moveTask,
+	createOn,
+} = useForkCalendar({
 	projectId: null,
 	createProjectId,
 })
@@ -52,7 +64,9 @@ const {mode, anchor, showDone, weekStart, tasks, isLoading, moveTask, createOn} 
 			v-model:mode="mode"
 			v-model:anchor="anchor"
 			v-model:show-done="showDone"
+			v-model:planner-open="plannerOpen"
 			:tasks
+			:planner="plannerEnabled ? planner : undefined"
 			:week-start="weekStart"
 			:loading="isLoading"
 			:can-create="createProjectId !== null"

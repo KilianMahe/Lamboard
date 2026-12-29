@@ -38,6 +38,8 @@ const projectChangedEvent = "project.changed"
 // A bulk update fires one event per task: collect them so clients refetch once and the send buffer never fills up.
 const projectChangeWindow = 200 * time.Millisecond
 
+var newFlushSession = db.NewReadSession
+
 // ProjectChange tells clients what to refetch. It carries ids only, so the API stays the one place
 // deciding what a user may see of a task.
 type ProjectChange struct {
@@ -107,7 +109,15 @@ func (c *projectChangeCollector) flush() {
 		return
 	}
 
-	s := db.NewSession()
+	// Runs on a timer goroutine, where a panic would take the whole server down.
+	defer func() {
+		if r := recover(); r != nil {
+			log.Errorf("WebSocket: could not announce project changes: %v", r)
+		}
+	}()
+
+	// Opening a transaction panics while the database is unreachable, and these reads need none.
+	s := newFlushSession()
 	defer s.Close()
 
 	for projectID, change := range pending {
@@ -131,9 +141,13 @@ func canReadProject(s *xorm.Session, projectID, userID int64) bool {
 	if models.IsErrProjectIsInTrash(err) {
 		return true
 	}
-	if err != nil {
-		// Expected for a project which was purged in the meantime.
+	// Expected for a project which was purged in the meantime.
+	if models.IsErrProjectDoesNotExist(err) {
 		log.Debugf("WebSocket: not announcing changes of project %d to user %d: %v", projectID, userID, err)
+		return false
+	}
+	if err != nil {
+		log.Warningf("WebSocket: could not check whether user %d may see changes of project %d: %v", userID, projectID, err)
 		return false
 	}
 	return canRead

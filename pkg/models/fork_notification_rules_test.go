@@ -295,6 +295,7 @@ func TestNotificationRouter(t *testing.T) {
 		events.TestListener(t, &TaskReminderFiredEvent{Task: task, User: &user.User{ID: 1}, Project: &Project{ID: 1}}, &NotificationRouter{EventName: "task.reminder.fired"})
 		require.Len(t, rec.messages, 1)
 		assert.Equal(t, 4, rec.messages[0].Priority)
+		assert.Equal(t, "Reminder for this task", rec.messages[0].Message)
 	})
 	t.Run("webhook rules dispatch a delivery to the user's webhook", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)

@@ -333,6 +333,7 @@ func (r *NotificationRouter) Handle(msg *message.Message) (err error) {
 	}
 
 	var webhookEvent map[string]interface{}
+	pushes := []func(){}
 	for userID, target := range targets {
 		u, err := user.GetUserByID(s, userID)
 		if err != nil {
@@ -355,7 +356,9 @@ func (r *NotificationRouter) Handle(msg *message.Message) (err error) {
 		if userID != doerID && (target.ntfy || target.email) {
 			title, body, link := r.buildMessage(u.Lang(), view, project)
 			if target.ntfy {
-				r.sendNtfy(s, u, target.ntfyTopic, title, body, link)
+				if push := r.prepareNtfy(s, u, target.ntfyTopic, title, body, link, view.Task); push != nil {
+					pushes = append(pushes, push)
+				}
 			}
 			if target.email {
 				if err := notifications.Notify(u, &RoutedNotification{EventName: r.EventName, Title: title, Body: body, URL: link}); err != nil {
@@ -373,6 +376,12 @@ func (r *NotificationRouter) Handle(msg *message.Message) (err error) {
 			}
 			r.dispatchWebhooks(s, u, target.webhooks, webhookEvent, projectID)
 		}
+	}
+
+	// Pushes store their action tokens in a transaction of their own, so end this one first.
+	s.Close()
+	for _, push := range pushes {
+		push()
 	}
 	return nil
 }
@@ -450,7 +459,11 @@ func (r *NotificationRouter) buildMessage(lang string, view *routedEventView, pr
 	if doerName == "" {
 		doerName = i18n.T(lang, "fork.notify.someone")
 	}
-	body = i18n.T(lang, forkNotifyKeys[r.EventName], doerName)
+	if forkTargetedEvents[r.EventName] {
+		body = i18n.T(lang, forkNotifyKeys[r.EventName]) // these texts name nobody
+	} else {
+		body = i18n.T(lang, forkNotifyKeys[r.EventName], doerName)
+	}
 
 	projectTitle := ""
 	if project != nil {
@@ -472,30 +485,43 @@ func (r *NotificationRouter) buildMessage(lang string, view *routedEventView, pr
 	return title, body, link
 }
 
-func (r *NotificationRouter) sendNtfy(s *xorm.Session, u *user.User, topic, title, body, link string) {
+// prepareNtfy returns a function sending the push, or nil when the user has ntfy disabled.
+func (r *NotificationRouter) prepareNtfy(s *xorm.Session, u *user.User, topic, title, body, link string, task *Task) func() {
 	settings, err := GetNtfySettings(s, u.ID)
 	if err != nil {
 		log.Errorf("Could not load ntfy settings of user %d: %s", u.ID, err)
-		return
+		return nil
 	}
 	if !settings.Enabled {
-		return
+		return nil
 	}
 	priority := settings.DefaultPriority
 	if forkTargetedEvents[r.EventName] && priority < 4 {
 		priority = 4
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(config.WebhooksTimeoutSeconds.GetInt()+5)*time.Second)
-	defer cancel()
-	err = SendNtfy(ctx, settings, topic, &NtfyMessage{
-		Title:    title,
-		Message:  body,
-		Priority: priority,
-		Click:    link,
-		Tags:     []string{"vikunja"},
-	})
-	if err != nil {
-		log.Errorf("Could not send ntfy push for %s to user %d: %s", r.EventName, u.ID, err)
+	return func() {
+		var actions []*NtfyAction
+		if settings.ActionsEnabled && task != nil {
+			actions, err = createNtfyActions(u, r.EventName, task.ID)
+			if err != nil {
+				// The notification still matters without its buttons.
+				log.Errorf("Could not create ntfy actions for %s to user %d: %s", r.EventName, u.ID, err)
+				actions = nil
+			}
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(config.WebhooksTimeoutSeconds.GetInt()+5)*time.Second)
+		defer cancel()
+		err = SendNtfy(ctx, settings, topic, &NtfyMessage{
+			Title:    title,
+			Message:  body,
+			Priority: priority,
+			Click:    link,
+			Tags:     []string{"vikunja"},
+			Actions:  actions,
+		})
+		if err != nil {
+			log.Errorf("Could not send ntfy push for %s to user %d: %s", r.EventName, u.ID, err)
+		}
 	}
 }
 

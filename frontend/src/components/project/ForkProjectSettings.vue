@@ -140,6 +140,11 @@ const projectEntries = computed<Entry[]>(() => {
 			label: t('menu.duplicate'),
 		},
 		{
+			route: 'project.settings.template',
+			icon: 'copy',
+			label: t('fork.templates.save'),
+		},
+		{
 			route: 'project.settings.archive',
 			icon: 'archive',
 			label: t('menu.archive'),
@@ -168,6 +173,7 @@ const entries = computed(() => {
 // The subscription sits between the settings and the actions on the project as a whole.
 const LAST_ROUTES = [
 	'project.settings.duplicate',
+	'project.settings.template',
 	'project.settings.archive',
 	'project.settings.delete',
 	'filter.settings.delete',

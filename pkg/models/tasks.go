@@ -2594,6 +2594,11 @@ func hardDeleteTask(s *xorm.Session, t *Task) (err error) {
 		return err
 	}
 
+	// Fork: the estimate lives beside the task
+	if err = deleteTaskEstimate(s, t.ID); err != nil {
+		return err
+	}
+
 	// Delete all relations
 	_, err = s.Where("task_id = ? OR other_task_id = ?", t.ID, t.ID).Delete(&TaskRelation{})
 	if err != nil {

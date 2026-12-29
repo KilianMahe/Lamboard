@@ -66,8 +66,7 @@ Lancer chaque commande et traiter ce qu'elle renvoie.
    ```bash
    git grep -n "license\.\(IsFeatureEnabled\|EnabledProFeatures\)" -- 'pkg/**/*.go' ':!pkg/license' ':!pkg/forkfeatures' ':!*_test.go'
    ```
-   Seul `pkg/audit/listener.go` (journaux d'audit, restés sous licence) doit apparaître.
-   Remplacer les autres par `forkfeatures.IsEnabled` / `forkfeatures.EnabledProFeatures`.
+   Rien ne doit apparaître. Remplacer ce qui reste par `forkfeatures.IsEnabled` / `forkfeatures.EnabledProFeatures`.
    Une **nouvelle** fonction payante n'est pas débloquée d'office : la laisser sous licence et
    créer un ticket dans le suivi pour que Kilian décide.
 2. **Tests de la barrière de licence.** Les nouveaux tests d'upstream qui attendent un refus sans

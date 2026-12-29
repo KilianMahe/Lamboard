@@ -10,18 +10,28 @@ The screenshots show the French interface; Lamboard follows each user's language
 
 | Overview | Kanban |
 | --- | --- |
-| ![Overview: today's counters, tasks grouped by parent project then sub-project, recently viewed projects](docs/screenshots/vue-ensemble.png) | ![Kanban with the default columns chosen in the personal settings](docs/screenshots/kanban.png) |
-| **Overview**: today's counters, tasks grouped by parent project then by sub-project, recently viewed projects. | **Kanban**: restyled cards, sorting, default columns chosen in the settings. |
+| ![Overview: today's counters and load, tasks grouped by parent project then sub-project, recently viewed projects](docs/screenshots/vue-ensemble.png) | ![Kanban with unfolded subtasks and estimated durations on the cards](docs/screenshots/kanban.png) |
+| **Overview**: today's counters, load of the day, tasks grouped by parent project then by sub-project, recently viewed projects. | **Kanban**: restyled cards, subtasks to tick on the card, sorting, default columns chosen in the settings. |
+
+| Kanban rows | Quick look |
+| --- | --- |
+| ![Kanban with its columns crossed with the priority](docs/screenshots/kanban-lignes.png) | ![Quick look at a kanban card with its properties and description](docs/screenshots/apercu-rapide.png) |
+| **Kanban rows**: columns crossed with the priority, the label or the project. | **Quick look**: *Space* shows a card without opening it. |
 
 | Calendar | Projects |
 | --- | --- |
-| ![Week calendar with the tasks of every project on an hour grid](docs/screenshots/calendrier.png) | ![Projects page with top-level projects as squares](docs/screenshots/projets.png) |
-| **Calendar**: tasks of every project by month or by week, with hours. | **Projects**: top-level projects as squares. |
+| ![Week calendar with the tasks of every project on an hour grid and the To plan panel](docs/screenshots/calendrier.png) | ![Projects page with top-level projects as squares](docs/screenshots/projets.png) |
+| **Calendar**: tasks of every project by month or by week, with hours, and a panel of tasks to plan. | **Projects**: top-level projects as squares. |
 
 | Project page | Task detail |
 | --- | --- |
 | ![Project page with its progress, sub-projects and settings](docs/screenshots/projet.png) | ![Task detail with description, checklist and comments](docs/screenshots/tache.png) |
 | **Project page**: progress, sub-projects and settings in one place. | **Task**: description, checklist, properties and comments. |
+
+| Templates | Command palette |
+| --- | --- |
+| ![Templates page with project and task templates](docs/screenshots/modeles.png) | ![Command palette with the actions of the open task](docs/screenshots/palette.png) |
+| **Templates**: start again from a saved project or task. | **Command palette**: *Ctrl K* searches, opens pages and acts on the open task. |
 
 | Mobile |
 | --- |
@@ -36,6 +46,13 @@ The screenshots show the French interface; Lamboard follows each user's language
 - Projects page: top-level projects as squares; each one opens a page with its progress, settings, sub-projects and a shortcut to its tasks.
 - Overview: greeting, three task counters, recent projects with progress.
 - Kanban with new cards (card movement animations kept) and a choice of sort order inside the columns; restyled List and Table views.
+- Kanban rows: cross the columns with the priority, the label or, in a saved filter, the project; dragging a card to another row changes that value.
+- Subtasks on kanban cards: a button such as "1/3" unfolds them, to tick or open them without opening the parent task.
+- Estimated duration on tasks: the load of the day on the overview and in the calendar, compared with the tracked time.
+- Task and project templates: save a project (views, columns, tasks) or a task with its subtasks, then start again from that copy with a start date of your choice.
+- Quick look at a kanban card: *Space* on the hovered or focused card shows its description and properties without opening it, the arrow keys move to the next card, *Enter* opens the task.
+- Command palette (*Ctrl K*): besides searching, it opens the pages and the settings and acts on the open task (mark as done, assign, "priority urgent", "due tomorrow", move, copy the link…). *Enter* runs the highlighted command.
+- Swipe gestures on mobile: in the lists, swipe a task right to complete it, left to postpone it to another date. Can be turned off in the settings.
 - Live updates: a task or column changed on another computer or through MCP shows up in the open kanban, list, table, Gantt, calendar or task, and a project created, renamed, shared or deleted shows up in the sidebar and on the projects page, without reloading the page.
 - Several images at once in descriptions and comments: image button, paste or drag and drop.
 - "New task" dialog: quick-add magic in the title, due date shortcuts, reminders, advanced options (start, end, repeat).
@@ -53,11 +70,13 @@ The screenshots show the French interface; Lamboard follows each user's language
 - Drag a task to another day to move its dates; click a day to create a task due that day.
 - The week shows hours: tasks with a time of day sit on an hour grid (drag to change the time in 15-minute steps, click a slot to create a one-hour task); tasks over several days or without a time stay in the *All day* band.
 - A project's *Calendar* tab can be hidden in *Edit views*, and a project can be left out of the home page in *Edit project*. Both choices are personal.
+- "To plan" panel: overdue tasks and tasks without a date next to the calendar; drag one onto a day or an hour to plan it, or move all the overdue ones to today at once. Can be turned off in the settings.
 - Google Calendar import (*Settings › Imported calendars*): paste the secret iCal address of a calendar and choose a project. Events become tasks and are synchronised one way every 15 minutes (or on demand): future events, recurring events within 30 days; a changed event updates its task, a deleted event sends it to the trash. Nothing is ever written back to Google.
 
 **Notifications**
 
 - ntfy configured in the user profile (server, topic, access token or username and password, test button).
+- Optional "Done" and "Postpone to tomorrow" buttons on ntfy task notifications. They work without signing in, through single-use tokens valid for 24 hours, so protect the topic.
 - Webhooks created and edited in *Settings › Webhooks*.
 - Per project (*Project settings › Notifications*): event × channel matrix (ntfy, email, one column per webhook), project ntfy topic and an option to apply the rules to sub-projects.
 - Webhooks that belong to a project (created in Vikunja or through the API) keep working and are listed on that page, where they can be enabled again or deleted.
@@ -65,7 +84,7 @@ The screenshots show the French interface; Lamboard follows each user's language
 **API**
 
 - `/api/v1` is unchanged: existing clients (including the Vikunja MCP) keep working.
-- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`, `/user/settings/project-preferences`, `/projects/{project}/preferences`.
+- New routes only under `/api/v2`: `/user/settings/ntfy`, `/user/settings/ntfy/test`, `/ntfy-actions`, `/notification-rules/events`, `/projects/{project}/notification-rules`, `/user/settings/calendar-sources`, `/user/settings/project-preferences`, `/projects/{project}/preferences`, `/task-estimates`, `/tasks/{task}/estimate`, `/templates`, `/admin/logs`, `/admin/logs/audit`.
 
 ## Migrating from an existing Vikunja instance
 
@@ -147,6 +166,8 @@ To enable the admin panel for a user, run this inside the container:
 ```sh
 /app/vikunja/vikunja user set-admin <username> --admin
 ```
+
+Administrators can read the server logs in the admin panel, under Logs. The audit log on the same page (who logged in, created or deleted what) is off by default. To turn it on, set `VIKUNJA_AUDIT_ENABLED=true` and `VIKUNJA_AUDIT_LOGFILE=/app/vikunja/files/audit.log`. It records IP addresses.
 
 ## Development
 

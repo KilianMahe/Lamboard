@@ -218,6 +218,7 @@ func isStandardCRUDRoute(routeGroupName string, routeParts []string, _ string) b
 		"tasks_relations":      true,
 		"teams_members":        true,
 		"projects_views_tasks": true,
+		"templates":            true, // Fork
 	}
 
 	// Check if this is a standard CRUD resource

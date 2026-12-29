@@ -66,6 +66,17 @@
 				</li>
 				<li>
 					<RouterLink
+						:to="{ name: 'templates.index'}"
+						data-cy="forkNavTemplates"
+					>
+						<span class="menu-item-icon icon">
+							<Icon icon="paste" />
+						</span>
+						{{ $t('fork.templates.title') }}
+					</RouterLink>
+				</li>
+				<li>
+					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.labels"
 						:to="{ name: 'labels.index'}"
 					>

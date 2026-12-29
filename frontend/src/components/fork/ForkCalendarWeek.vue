@@ -5,6 +5,9 @@ import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemp
 import {useI18n} from 'vue-i18n'
 import type {RouteLocationRaw} from 'vue-router'
 
+import ForkCalendarDayLoad from '@/components/fork/ForkCalendarDayLoad.vue'
+
+import {useForkEstimates} from '@/composables/useForkEstimates'
 import {isSameDay} from '@/helpers/time/dateMath'
 import {
 	atMinutes,
@@ -18,12 +21,15 @@ import {
 	type TimedBlock,
 	type WeekSegment,
 } from '@/helpers/forkCalendar'
+import {plannedMinutes, takesTime} from '@/helpers/forkPlanner'
 
 const props = defineProps<{
 	days: Date[]
 	tasks: readonly T[]
 	canMove: boolean
 	canCreate: boolean
+	/** A task being dragged from the planning panel. */
+	planning: CalendarTask | null
 	showProject: boolean
 	colorOf: (task: T) => string
 	projectOf: (task: T) => string
@@ -35,9 +41,12 @@ const emit = defineEmits<{
 	move: [task: T, shift: CalendarShift]
 	/** Create a task on this day, at this time when timed is true. */
 	create: [date: Date, timed: boolean]
+	/** The task of the planning panel was dropped on a day, at a time unless minutes is null. */
+	plan: [day: Date, minutes: number | null]
 }>()
 
 const {locale, t} = useI18n({useScope: 'global'})
+const {estimates} = useForkEstimates()
 
 const HOUR_PX = 48
 const PX_PER_MINUTE = HOUR_PX / 60
@@ -124,9 +133,26 @@ function pointerMinutes(event: MouseEvent | DragEvent, column: HTMLElement) {
 	return (event.clientY - column.getBoundingClientRect().top) / PX_PER_MINUTE
 }
 
+function onPlanDragOver(event: DragEvent, day: Date, task: CalendarTask) {
+	event.preventDefault()
+	if (!takesTime(task)) {
+		allDayTarget.value = day
+		return
+	}
+	const minutes = snapMinutes(pointerMinutes(event, event.currentTarget as HTMLElement))
+	preview.value = {
+		day,
+		minutes,
+		length: Math.min(plannedMinutes(task, estimates.value[task.id ?? 0]), 24 * 60 - minutes),
+	}
+}
+
 function onColumnDragOver(event: DragEvent, day: Date) {
 	const drag = dragging.value
-	if (!drag) return
+	if (!drag) {
+		if (props.planning) onPlanDragOver(event, day, props.planning)
+		return
+	}
 	event.preventDefault()
 	if (drag.kind === 'allDay') {
 		allDayTarget.value = day
@@ -141,7 +167,10 @@ function onColumnDrop(event: DragEvent, day: Date) {
 	const drag = dragging.value
 	const target = preview.value
 	endDrag()
-	if (!drag) return
+	if (!drag) {
+		if (props.planning) emit('plan', day, target?.minutes ?? null)
+		return
+	}
 	if (drag.kind === 'allDay') {
 		const days = diffDays(day, drag.grabbedDay)
 		if (days !== 0) emit('move', drag.task, {days})
@@ -153,8 +182,9 @@ function onColumnDrop(event: DragEvent, day: Date) {
 }
 
 function onAllDayDragOver(event: DragEvent, day: Date) {
-	if (!dragging.value) return
+	if (!dragging.value && !props.planning) return
 	event.preventDefault()
+	preview.value = null
 	allDayTarget.value = day
 }
 
@@ -162,7 +192,10 @@ function onAllDayDrop(event: DragEvent, day: Date) {
 	event.preventDefault()
 	const drag = dragging.value
 	endDrag()
-	if (!drag) return
+	if (!drag) {
+		if (props.planning) emit('plan', day, null)
+		return
+	}
 	const from = drag.kind === 'allDay' ? drag.grabbedDay : drag.start
 	const days = diffDays(day, from)
 	if (days !== 0) emit('move', drag.task, {days})
@@ -173,6 +206,11 @@ function endDrag() {
 	preview.value = null
 	allDayTarget.value = null
 }
+
+// Dropped elsewhere: the panel ends the drag, not this grid.
+watch(() => props.planning, task => {
+	if (!task) endDrag()
+})
 
 function onColumnClick(event: MouseEvent, day: Date) {
 	if (!props.canCreate || (event.target as HTMLElement).closest('a, button')) return
@@ -208,6 +246,12 @@ const nowTop = computed(() => (now.value.getHours() * 60 + now.value.getMinutes(
 				>
 					<span class="fork-week__weekday">{{ day.toLocaleDateString(locale, {weekday: 'short'}) }}</span>
 					<span class="fork-week__number">{{ day.getDate() }}</span>
+					<ForkCalendarDayLoad
+						class="fork-week__load"
+						:tasks
+						:day
+						short
+					/>
 				</div>
 			</div>
 
@@ -367,9 +411,12 @@ const nowTop = computed(() => (now.value.getHours() * 60 + now.value.getMinutes(
 
 .fork-week__day-head {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: baseline;
+	align-content: flex-start;
 	justify-content: center;
-	gap: .35rem;
+	gap: 0 .35rem;
+	min-inline-size: 0;
 	padding: .4rem .25rem;
 	border-inline-start: 1px solid var(--fork-calendar-border, var(--grey-200));
 
@@ -377,6 +424,11 @@ const nowTop = computed(() => (now.value.getHours() * 60 + now.value.getMinutes(
 		background: var(--primary);
 		color: var(--white);
 	}
+}
+
+.fork-week__load {
+	flex-basis: 100%;
+	text-align: center;
 }
 
 .fork-week__weekday {

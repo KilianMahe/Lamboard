@@ -14,7 +14,8 @@ import {mkdirSync} from 'node:fs'
 import {dirname, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-const API = (process.env.API_URL ?? 'http://localhost:3456') + '/api/v1'
+const BASE = process.env.API_URL ?? 'http://localhost:3456'
+const API = BASE + '/api/v1'
 const APP = process.env.APP_URL ?? 'http://localhost:4173'
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/screenshots')
 const USER = {username: 'demo', email: 'demo@example.com', password: 'demo-lamboard-2026'}
@@ -47,7 +48,8 @@ const mondayParam = [
 ].join('-')
 
 async function api(token, method, path, body) {
-	const res = await fetch(API + path, {
+	// Routes added by Lamboard only exist in v2 and are passed with their full path.
+	const res = await fetch((path.startsWith('/api/') ? BASE : API) + path, {
 		method,
 		headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
 		body: body === undefined ? undefined : JSON.stringify(body),
@@ -135,7 +137,7 @@ async function seed() {
 	]
 	await task(blog, {title: 'Écrire l\'article de lancement', priority: 3, due_date: at(3)}, [labels.design])
 	await task(blog, {title: 'Relire le brouillon de janvier', start_date: at(0, 9), end_date: at(5)})
-	await task(maison, {title: 'Faire les courses de la semaine', due_date: at(0, 19)}, [labels.courses])
+	const groceries = await task(maison, {title: 'Faire les courses de la semaine', due_date: at(0, 19)}, [labels.courses])
 	await task(maison, {title: 'Payer la facture d\'électricité', priority: 3, due_date: at(1)})
 	await task(travaux, {title: 'Repeindre le salon', start_date: at(-2, 9), end_date: at(6)})
 	await task(travaux, {title: 'Demander un devis pour la cuisine', due_date: at(2)})
@@ -170,6 +172,29 @@ async function seed() {
 		await task(projectId, {title, start_date: onWeek(day, from), end_date: onWeek(day, to)})
 	}
 
+	// Subtasks shown on the kanban card
+	const subtasks = [
+		await task(site, {title: 'Valider la maquette', done: true}),
+		await task(site, {title: 'Intégrer le bandeau', due_date: at(1)}),
+		await task(site, {title: 'Tester sur mobile', due_date: at(2)}),
+	]
+	for (const sub of subtasks) {
+		await api(t, 'PUT', `/tasks/${hero.id}/relations`, {other_task_id: sub.id, relation_kind: 'subtask'})
+	}
+
+	// Load of the day: estimated durations, in minutes
+	const estimate = (taskId, minutes) => api(t, 'PUT', `/api/v2/tasks/${taskId}/estimate`, {minutes})
+	await estimate(hero.id, 240)
+	await estimate(siteTasks[1].id, 45)
+	await estimate(siteTasks[2].id, 90)
+	await estimate(siteTasks[5].id, 60)
+	await estimate(groceries.id, 60)
+	await estimate((await task(site, {title: 'Répondre aux commentaires', due_date: at(0, 17)}, [labels.front])).id, 30)
+	await estimate((await task(equipe, {title: 'Préparer la démo au client', priority: 3, due_date: at(0, 18)})).id, 90)
+	const review = await task(equipe, {title: 'Relire le compte rendu', due_date: at(0, 12)})
+	await estimate(review.id, 60)
+	await api(t, 'POST', `/tasks/${review.id}`, {...review, done: true})
+
 	const views = await api(t, 'GET', `/projects/${site}/views`)
 	const kanban = views.find(v => v.view_kind === 'kanban')
 	const buckets = await api(t, 'GET', `/projects/${site}/views/${kanban.id}/buckets`)
@@ -178,6 +203,14 @@ async function seed() {
 	for (const [i, bucket] of moves) {
 		await api(t, 'POST', `/projects/${site}/views/${kanban.id}/buckets/${byTitle[bucket]}/tasks`, {task_id: siteTasks[i].id})
 	}
+
+	for (const tpl of (await api(t, 'GET', '/api/v2/templates')).items ?? []) await api(t, 'DELETE', `/api/v2/templates/${tpl.id}`)
+	const template = (kind, source_id, title) => api(t, 'POST', '/api/v2/templates', {kind, source_id, title})
+	await template('project', site, 'Site vitrine')
+	await template('project', voyage, 'Préparer un voyage')
+	await template('project', travaux, 'Petits travaux')
+	await template('task', hero.id, 'Refonte d\'une page')
+	await template('task', groceries.id, 'Courses de la semaine')
 	return {site, blog, maison, kanban: kanban.id, hero: hero.id}
 }
 
@@ -210,7 +243,7 @@ async function capture(ids) {
 		await page.evaluate(url => {
 			localStorage.setItem('API_URL', url)
 			localStorage.setItem('hideAddToHomeScreenMessage', 'true')
-		}, API.replace(/\/api\/v1$/, ''))
+		}, BASE)
 		await page.goto(APP + '/login')
 		await page.fill('#username', USER.username)
 		await page.fill('#password', USER.password)
@@ -219,12 +252,16 @@ async function capture(ids) {
 		await page.waitForTimeout(1500)
 		return page
 	}
-	const shot = async (page, path, file) => {
+	const shot = async (page, path, file, prepare) => {
 		await page.goto(APP + path)
 		await page.waitForLoadState('networkidle')
 		// The dev server's Vue devtools button is not part of the app.
 		await page.addStyleTag({content: '#__vue-devtools-container__ { display: none !important; }'})
 		await page.waitForTimeout(1500)
+		if (prepare) {
+			await prepare(page)
+			await page.waitForTimeout(800)
+		}
 		await page.screenshot({path: `${OUT}/${file}`})
 		console.log('wrote', file)
 	}
@@ -236,9 +273,24 @@ async function capture(ids) {
 		await desktop.waitForLoadState('networkidle')
 	}
 	await shot(desktop, '/', 'vue-ensemble.png')
-	await shot(desktop, `/projects/${ids.site}/${ids.kanban}`, 'kanban.png')
+	const board = `/projects/${ids.site}/${ids.kanban}`
+	await desktop.evaluate(id => localStorage.setItem('forkExpandedSubtasks', JSON.stringify([id])), ids.hero)
+	await shot(desktop, board, 'kanban.png')
+	await shot(desktop, board, 'apercu-rapide.png', async page => {
+		await page.locator('.kanban-card', {hasText: 'Refaire la page d\'accueil'}).first().hover()
+		await page.keyboard.press('Space')
+	})
+	const lanes = 'fork-kanban-lanes-' + ids.kanban
+	await desktop.evaluate(key => localStorage.setItem(key, 'priority'), lanes)
+	await shot(desktop, board, 'kanban-lignes.png')
+	await desktop.evaluate(key => localStorage.removeItem(key), lanes)
 	await shot(desktop, `/tasks/${ids.hero}`, 'tache.png')
-	await shot(desktop, `/calendar?mode=week&date=${mondayParam}`, 'calendrier.png')
+	await shot(desktop, `/tasks/${ids.hero}`, 'palette.png', page => page.keyboard.press('Control+k'))
+	await shot(desktop, `/calendar?mode=week&date=${mondayParam}`, 'calendrier.png', async page => {
+		const planner = page.getByRole('button', {name: 'À planifier'})
+		if (await planner.getAttribute('aria-expanded') !== 'true') await planner.click()
+	})
+	await shot(desktop, '/templates', 'modeles.png')
 	await shot(desktop, '/projects', 'projets.png')
 	await shot(desktop, `/projects/${ids.site}/overview`, 'projet.png')
 	const mobile = await open(390, 844, await desktop.context().storageState())

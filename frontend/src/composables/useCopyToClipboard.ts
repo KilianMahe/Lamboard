@@ -4,7 +4,8 @@ import {useI18n} from 'vue-i18n'
 export function useCopyToClipboard() {
 	const {t} = useI18n({useScope: 'global'})
 	
-	function fallbackCopyTextToClipboard(text: string) {
+	function fallbackCopyTextToClipboard(text: string): boolean {
+		let copied = false
 		const textArea = document.createElement('textarea')
 		textArea.value = text
 		
@@ -26,24 +27,28 @@ export function useCopyToClipboard() {
 			if (!successful) {
 				throw new Error()
 			}
+			copied = true
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch (e) {
 			error(t('misc.copyError'))
 		}
 	
 		textArea.remove()
+		return copied
 	}
 	
-	return async (text: string) => {
+	// Fork: tells whether the text was copied, so that callers can confirm it.
+	return async (text: string): Promise<boolean> => {
 		if (!navigator.clipboard) {
-			fallbackCopyTextToClipboard(text)
-			return
+			return fallbackCopyTextToClipboard(text)
 		}
 		try {
 			await navigator.clipboard.writeText(text)
+			return true
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		} catch(e) {
 			error(t('misc.copyError'))
+			return false
 		}
 	}
 }

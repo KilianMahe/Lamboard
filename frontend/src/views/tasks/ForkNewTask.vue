@@ -19,14 +19,17 @@ import Reminders from '@/components/tasks/partials/Reminders.vue'
 import RepeatAfter from '@/components/tasks/partials/RepeatAfter.vue'
 import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
 import Editor from '@/components/input/AsyncEditor'
+import ForkEstimateInput from '@/components/fork/ForkEstimateInput.vue'
+import ForkTemplatePicker from '@/components/fork/ForkTemplatePicker.vue'
 
 import {useQuickAddTask, reportSkippedLabels} from '@/composables/useQuickAddTask'
 import {useAddTaskLabelMutation, useUpdateTaskMutation} from '@/client/queries/taskMutations'
+import {useSaveTaskEstimateMutation} from '@/client/queries/forkTaskEstimates'
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 import {success} from '@/message'
-import {atMinutes, fromDayParam, fromTimeParam} from '@/helpers/forkCalendar'
+import {atMinutes, fromDayParam, fromTimeParam, toDayParam} from '@/helpers/forkCalendar'
 import type {Label, Task, TaskReminder} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
 
@@ -42,6 +45,7 @@ const projectList = useProjects()
 const {createNewTask, isLoading} = useQuickAddTask()
 const updateTask = useUpdateTaskMutation()
 const addLabel = useAddTaskLabelMutation()
+const saveEstimate = useSaveTaskEstimateMutation()
 
 const project = ref<ProjectResponse | null>(null)
 watch(() => [Number(route.params.projectId), projectList.projects] as const, ([id]) => {
@@ -52,6 +56,7 @@ const title = ref('')
 const titleError = ref<string | null>(null)
 const description = ref('')
 const priority = ref(0)
+const estimate = ref(0)
 const labels = ref<Label[]>([])
 const dueDate = ref<Date | null>(null)
 const startDate = ref<Date | null>(null)
@@ -148,6 +153,13 @@ async function create() {
 	const overrides = formOverrides(created)
 	if (Object.keys(overrides).length) await updateTask.mutateAsync({...created, ...overrides, id: created.id!})
 	await addPickedLabels(created)
+	if (estimate.value > 0) {
+		// The task exists by now: a failure is reported by the mutation and must not create it twice.
+		await saveEstimate.mutateAsync({
+			taskId: created.id!,
+			minutes: estimate.value,
+		}).catch(() => undefined)
+	}
 
 	success({message: t('fork.newTask.created')})
 	router.back()
@@ -164,6 +176,11 @@ async function create() {
 	>
 		<div class="fork-new-task">
 			<div class="fork-new-task__main">
+				<ForkTemplatePicker
+					kind="task"
+					:project-id="project?.id ?? Number(route.params.projectId)"
+					:start="dayFromCalendar ? toDayParam(dayFromCalendar) : undefined"
+				/>
 				<FormField
 					:label="$t('fork.newTask.taskTitle')"
 					:error="titleError"
@@ -226,6 +243,10 @@ async function create() {
 						{{ $t(`fork.newTask.shortcuts.${shortcut.key}`) }}
 					</BaseButton>
 				</div>
+
+				<FormField :label="$t('fork.estimate.title')">
+					<ForkEstimateInput v-model="estimate" />
+				</FormField>
 
 				<FormField :label="$t('task.attributes.reminders')">
 					<Reminders

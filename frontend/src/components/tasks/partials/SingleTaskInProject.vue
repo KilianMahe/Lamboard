@@ -1,7 +1,16 @@
 <template>
 	<div
 		:data-task-id="task.id"
+		class="fork-swipe-parent"
 	>
+		<!-- Fork: swipe to complete or postpone (ticket #78) -->
+		<ForkTaskSwipe
+			:row="taskRoot"
+			:task="task"
+			:disabled="isArchived || disabled || !canMarkAsDone"
+			@done="markAsDone(!task.done)"
+			@updated="updated => emit('taskUpdated', updated)"
+		/>
 		<div
 			ref="taskRoot"
 			:class="{'is-loading': isLoading}"
@@ -161,6 +170,12 @@
 					/>
 				</span>
 
+				<!-- Fork: estimated duration -->
+				<ForkEstimateBadge
+					:task="task"
+					class="mis-1"
+				/>
+
 				<ChecklistSummary :task="task" />
 			</div>
 
@@ -224,6 +239,8 @@ import {ref, watch, onMounted, computed} from 'vue'
 import {getHexColor, isRecurringTask} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 
+import ForkEstimateBadge from '@/components/fork/ForkEstimateBadge.vue'
+import ForkTaskSwipe from '@/components/fork/ForkTaskSwipe.vue'
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import Labels from '@/components/tasks/partials/Labels.vue'
 import TaskGlanceTooltip from '@/components/tasks/partials/TaskGlanceTooltip.vue'
@@ -591,6 +608,16 @@ defineExpose({
 		block-size: 2rem;
 		border-inline-start-color: var(--grey-300);
 		border-block-end-color: var(--grey-300);
+	}
+}
+
+// Fork: holds the action shown under a swiped row
+.fork-swipe-parent {
+	position: relative;
+
+	// The swiped row must not widen the page.
+	&:has(> .fork-swipe) {
+		overflow: clip;
 	}
 }
 

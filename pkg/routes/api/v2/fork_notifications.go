@@ -18,6 +18,7 @@ package apiv2
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -66,6 +67,18 @@ func RegisterForkNotificationRoutes(api huma.API) {
 		DefaultStatus: http.StatusNoContent,
 		Tags:          tags,
 	}, userNtfyTest)
+
+	Register(api, huma.Operation{
+		OperationID:   "ntfy-actions-run",
+		Summary:       "Run a notification button",
+		Description:   "Called by the buttons of an ntfy notification. The token is the only credential: it completes or postpones one task on behalf of the notified user, works once and expires after 24 hours. Repeating a successful request does nothing and succeeds. Returns 404 for any token that can't be used, without saying why.",
+		Method:        http.MethodPost,
+		Path:          "/ntfy-actions",
+		DefaultStatus: http.StatusNoContent,
+		Tags:          tags,
+		// Public, see unauthenticatedAPIPaths.
+		Security: []map[string][]string{},
+	}, ntfyActionRun)
 
 	Register(api, huma.Operation{
 		OperationID: "notification-rules-events",
@@ -168,6 +181,21 @@ func userNtfyTest(ctx context.Context, _ *struct{}) (*emptyBody, error) {
 	})
 	if err != nil {
 		return nil, huma.Error502BadGateway("the ntfy server did not accept the message: " + err.Error())
+	}
+	return &emptyBody{}, nil
+}
+
+func ntfyActionRun(ctx context.Context, in *struct {
+	Body struct {
+		Token string `json:"token" minLength:"1" maxLength:"100" doc:"The token from the notification button."`
+	}
+}) (*emptyBody, error) {
+	err := models.RunNtfyAction(ctx, in.Body.Token)
+	if errors.Is(err, models.ErrNtfyActionInvalid) {
+		return nil, huma.Error404NotFound(err.Error())
+	}
+	if err != nil {
+		return nil, translateDomainError(err)
 	}
 	return &emptyBody{}, nil
 }

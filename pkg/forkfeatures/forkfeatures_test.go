@@ -29,7 +29,7 @@ func TestIsEnabledWithoutLicense(t *testing.T) {
 	assert.True(t, IsEnabled(license.FeatureTimeTracking))
 	assert.True(t, IsEnabled(license.FeatureUserInvites))
 	assert.True(t, IsEnabled(license.FeatureAdminPanel))
-	assert.False(t, IsEnabled(license.FeatureAuditLogs), "audit logs stay licensed")
+	assert.True(t, IsEnabled(license.FeatureAuditLogs))
 }
 
 func TestEnabledProFeaturesWithoutLicense(t *testing.T) {
@@ -39,7 +39,7 @@ func TestEnabledProFeaturesWithoutLicense(t *testing.T) {
 	for _, f := range EnabledProFeatures() {
 		names = append(names, f.String())
 	}
-	assert.Equal(t, []string{"admin_panel", "time_tracking", "user_invites"}, names)
+	assert.Equal(t, []string{"admin_panel", "audit_logs", "time_tracking", "user_invites"}, names)
 }
 
 func TestDisableForTests(t *testing.T) {

@@ -5,6 +5,11 @@
 		:primary-disabled="project.title === ''"
 		@create="createProject()"
 	>
+		<!-- Fork: project templates -->
+		<ForkTemplatePicker
+			kind="project"
+			:project-id="parentProject?.id"
+		/>
 		<FormField
 			v-model="project.title"
 			v-focus
@@ -41,6 +46,7 @@ import {useRouter} from 'vue-router'
 import CreateEdit from '@/components/misc/CreateEdit.vue'
 import ColorPicker from '@/components/input/ColorPicker.vue'
 import FormField from '@/components/input/FormField.vue'
+import ForkTemplatePicker from '@/components/fork/ForkTemplatePicker.vue'
 
 import {useTitle} from '@/composables/useTitle'
 import {useProjects} from '@/composables/useProjects'

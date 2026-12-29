@@ -29,6 +29,7 @@ import (
 	"code.vikunja.io/api/pkg/audit"
 	"code.vikunja.io/api/pkg/config"
 	"code.vikunja.io/api/pkg/events"
+	"code.vikunja.io/api/pkg/forkfeatures"
 	"code.vikunja.io/api/pkg/license"
 	"code.vikunja.io/api/pkg/log"
 	"code.vikunja.io/api/pkg/modules/keyvalue"
@@ -194,6 +195,8 @@ func TestAuditPipeline(t *testing.T) {
 }
 
 func TestAuditLicenseGating(t *testing.T) {
+	// Fork: Lamboard enables this feature without a license; check the upstream gate.
+	t.Cleanup(forkfeatures.DisableForTests())
 	logfile := setupAuditFile(t)
 
 	registerTestEvents()

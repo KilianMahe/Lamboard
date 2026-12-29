@@ -109,6 +109,8 @@
 					:task="task"
 					class="project-task-icon"
 				/>
+				<!-- Fork: estimated duration -->
+				<ForkEstimateBadge :task="task" />
 				<AssigneeList
 					v-if="task.assignees.length > 0"
 					:assignees="task.assignees"
@@ -129,6 +131,11 @@
 						{{ formatDateSince(task.updated) }}
 					</time>
 				</span>
+				<!-- Fork: dépliage des sous-tâches (#76), en dernier car sa liste passe sous les pastilles -->
+				<ForkCardSubtasks
+					:task="task"
+					@taskCompletedRecurring="updated => emit('taskCompletedRecurring', updated)"
+				/>
 			</div>
 		</div>
 	</div>
@@ -148,6 +155,8 @@ import Done from '@/components/misc/Done.vue'
 import Labels from '@/components/tasks/partials/Labels.vue'
 import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
+import ForkEstimateBadge from '@/components/fork/ForkEstimateBadge.vue'
+import ForkCardSubtasks from '@/components/fork/ForkCardSubtasks.vue'
 
 import {getHexColor, getTaskIdentifier, isRecurringTask} from '@/helpers/task'
 import {getDisplayName} from '@/helpers/user'

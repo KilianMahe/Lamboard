@@ -4,12 +4,15 @@ package yaegi_symbols
 
 import (
 	"code.vikunja.io/api/pkg/log"
+	"go/constant"
+	"go/token"
 	"reflect"
 )
 
 func init() {
 	Symbols["code.vikunja.io/api/pkg/log/log"] = map[string]reflect.Value{
 		// function, constant and variable definitions
+		"ComponentServer":         reflect.ValueOf(constant.MakeFromLiteral("\"server\"", token.STRING, 0)),
 		"ConfigureStandardLogger": reflect.ValueOf(log.ConfigureStandardLogger),
 		"Critical":                reflect.ValueOf(log.Critical),
 		"Criticalf":               reflect.ValueOf(log.Criticalf),
@@ -24,16 +27,20 @@ func init() {
 		"Infof":                   reflect.ValueOf(log.Infof),
 		"InitLogger":              reflect.ValueOf(log.InitLogger),
 		"IsInitialized":           reflect.ValueOf(log.IsInitialized),
+		"LevelFromName":           reflect.ValueOf(log.LevelFromName),
 		"NewEchoLogger":           reflect.ValueOf(log.NewEchoLogger),
 		"NewHTTPLogger":           reflect.ValueOf(log.NewHTTPLogger),
 		"NewMailLogger":           reflect.ValueOf(log.NewMailLogger),
 		"NewWatermillLogger":      reflect.ValueOf(log.NewWatermillLogger),
 		"NewXormLogger":           reflect.ValueOf(log.NewXormLogger),
+		"ReadMemory":              reflect.ValueOf(log.ReadMemory),
 		"Warning":                 reflect.ValueOf(log.Warning),
 		"Warningf":                reflect.ValueOf(log.Warningf),
 
 		// type definitions
 		"MailLogger":      reflect.ValueOf((*log.MailLogger)(nil)),
+		"MemoryEntry":     reflect.ValueOf((*log.MemoryEntry)(nil)),
+		"MemoryQuery":     reflect.ValueOf((*log.MemoryQuery)(nil)),
 		"NoopBackend":     reflect.ValueOf((*log.NoopBackend)(nil)),
 		"SafeHeaders":     reflect.ValueOf((*log.SafeHeaders)(nil)),
 		"WatermillLogger": reflect.ValueOf((*log.WatermillLogger)(nil)),

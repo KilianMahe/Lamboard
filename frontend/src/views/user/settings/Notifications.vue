@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 import {useQuery} from '@tanstack/vue-query'
 
 import Card from '@/components/misc/Card.vue'
+import Message from '@/components/misc/Message.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormInput from '@/components/input/FormInput.vue'
 import FormSelect from '@/components/input/FormSelect.vue'
@@ -35,6 +36,7 @@ const form = ref({
 	username: '',
 	password: '',
 	default_priority: 3,
+	actions_enabled: false,
 })
 const clearToken = ref(false)
 // Fork: ntfy accepts an access token or a user name and password (basic auth).
@@ -52,6 +54,7 @@ watch(stored, (value) => {
 		username: value.username ?? '',
 		password: '',
 		default_priority: value.default_priority ?? 3,
+		actions_enabled: value.actions_enabled ?? false,
 	}
 	clearToken.value = false
 	authMethod.value = value.username ? 'basic' : (value.has_token ? 'token' : 'none')
@@ -205,6 +208,21 @@ async function sendTest() {
 					:options="priorityOptions"
 				/>
 			</FormField>
+			<FormCheckbox
+				v-model="form.actions_enabled"
+				:label="$t('fork.notifications.ntfy.actions.label')"
+				data-cy="ntfyActionsEnabled"
+			/>
+			<p class="help">
+				{{ $t('fork.notifications.ntfy.actions.hint') }}
+			</p>
+			<Message
+				v-if="form.actions_enabled && authMethod === 'none'"
+				variant="warning"
+				data-cy="ntfyActionsUnprotected"
+			>
+				{{ $t('fork.notifications.ntfy.actions.unprotected') }}
+			</Message>
 			<div class="fork-notification-actions">
 				<XButton
 					type="submit"

@@ -276,6 +276,14 @@
 									>
 										{{ $t('task.detail.actions.duplicate') }}
 									</DropdownItem>
+									<!-- Fork: task templates -->
+									<DropdownItem
+										icon="paste"
+										data-cy="forkSaveAsTemplate"
+										@click="saveAsTemplate"
+									>
+										{{ $t('fork.templates.save') }}
+									</DropdownItem>
 									<hr class="dropdown-divider">
 									<DropdownItem
 										icon="trash-alt"
@@ -360,6 +368,14 @@
 								@update:modelValue="setPercentDone"
 							/>
 						</TaskPropertyRow>
+
+						<!-- Fork: estimated duration -->
+						<ForkTaskEstimate
+							v-if="canWrite || estimate > 0"
+							v-model="estimate"
+							:task-id="task.id"
+							:can-write="canWrite"
+						/>
 
 						<TaskPropertyRow
 							name="due-date"
@@ -567,6 +583,7 @@ import DropdownItem from '@/components/misc/DropdownItem.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import BucketSelect from '@/components/tasks/partials/BucketSelect.vue'
+import ForkTaskEstimate from '@/components/fork/ForkTaskEstimate.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
 import {getProjectTitle} from '@/helpers/getProjectTitle'
@@ -597,6 +614,8 @@ import {notifyTaskCompletion} from '@/components/tasks/notifyTaskCompletion'
 import {useTaskCompletion} from '@/composables/useTaskCompletion'
 import {useTaskDetailShortcuts} from '@/composables/useTaskDetailShortcuts'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {useForkTaskEstimate} from '@/composables/useForkEstimates'
+import {useForkProvideTaskCommands} from '@/composables/useForkTaskCommands'
 
 import {error, success} from '@/message'
 import {useSetTaskSubscriptionMutation} from '@/client/queries/subscriptions'
@@ -648,6 +667,7 @@ const taskQuery = useTask(
 	],
 )
 const task = ref(createTaskDraft())
+const estimate = useForkTaskEstimate(() => props.taskId ?? 0)
 
 // Only fields edited here stay local; the rest follows the cache.
 function followServerFields(loaded: ITask, previous: ITask) {
@@ -919,6 +939,7 @@ const isSet = computed(() => ({
 	repeatAfter: (task.value.repeat_after ?? 0) > 0
 		|| task.value.repeat_mode !== TASK_REPEAT_MODES.REPEAT_MODE_DEFAULT,
 	color: Boolean(color.value),
+	estimate: estimate.value > 0,
 }))
 const hasAnyProperty = computed(() => Object.values(isSet.value).some(Boolean))
 
@@ -1090,6 +1111,28 @@ useTaskDetailShortcuts({
 	onDoneAndBack: markDoneAndGoBack,
 })
 
+// Fork: the search palette acts on the open task
+useForkProvideTaskCommands({
+	task,
+	ready: () => visible.value && !hasTrashNotice.value,
+	canWrite,
+	canTrackTime: timeTrackingEnabled,
+	openField: setFieldActive,
+	openAttachments,
+	openRelatedTasks: setRelatedTasksActive,
+	toggleDone: toggleTaskDone,
+	toggleFavorite,
+	toggleSubscription,
+	setPriority,
+	setDueDate: date => {
+		dueDateInput.value = date
+		return saveTask()
+	},
+	duplicate: duplicateCurrentTask,
+	saveAsTemplate,
+	remove: deleteTask,
+})
+
 async function deleteTask() {
 	const id = task.value.id!
 	const projectId = task.value.project_id
@@ -1172,6 +1215,14 @@ async function duplicateCurrentTask() {
 			params: {id: duplicatedTask.id},
 		})
 	}
+}
+
+// Fork: task templates
+function saveAsTemplate() {
+	return router.push({
+		name: 'task.template',
+		params: {taskId: task.value.id},
+	})
 }
 
 async function setPriority(priority: number) {

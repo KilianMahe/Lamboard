@@ -30,12 +30,22 @@
         font-weight: 600;
       }
     }
+  }
 
-    .tasks .task-item .task {
-      border-radius: var(--fork-radius-card);
-      box-shadow: var(--fork-card-shadow);
-      transition: transform .18s ease, box-shadow .18s ease;
+  // Dans les colonnes comme dans les lignes (#81).
+  .tasks .task-item.is-peeked .task {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
 
+  .tasks .task-item .task {
+    border-radius: var(--fork-radius-card);
+    box-shadow: var(--fork-card-shadow);
+    transition: transform .18s ease, box-shadow .18s ease;
+
+    // Au doigt, le survol reste collé après un appui et son `transform` ferait passer les sous-tâches
+    // sous la poignée de déplacement.
+    @media (hover: hover) and (pointer: fine) {
       &:hover {
         transform: translateY(-2px);
         box-shadow: var(--fork-card-shadow-hover);

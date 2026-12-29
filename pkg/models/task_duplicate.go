@@ -120,6 +120,10 @@ func (td *TaskDuplicate) Create(s *xorm.Session, doer web.Auth) (err error) {
 	if err := copyTaskReferences(s, newTaskIDs); err != nil {
 		return err
 	}
+	// Fork: the estimate lives beside the task
+	if err := copyTaskEstimates(s, newTaskIDs); err != nil {
+		return err
+	}
 
 	// Create "copied from/to" relation
 	rel := &TaskRelation{

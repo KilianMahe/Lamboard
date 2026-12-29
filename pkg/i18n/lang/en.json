@@ -227,6 +227,8 @@
             "project_restored": "%s restored this project",
             "project_shared_user": "%s shared this project with a user",
             "project_shared_team": "%s shared this project with a team",
+            "action_done": "Done",
+            "action_tomorrow": "Postpone to tomorrow",
             "test_title": "Lamboard test notification",
             "test_body": "Your ntfy notifications are working."
         }

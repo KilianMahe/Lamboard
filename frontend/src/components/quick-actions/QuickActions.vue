@@ -96,15 +96,20 @@
 							:key="key"
 							:ref="(el: Element | ComponentPublicInstance | null) => setResultRefs(el, k, key)"
 							class="result-item-button"
-							:class="{'is-strikethrough': isDone(i)}"
+							:class="{'is-strikethrough': isDone(i), 'is-enter-target': i === enterTarget?.item}"
 							@keydown.up.prevent="select(k, key - 1)"
 							@keydown.down.prevent="select(k, key + 1)"
 							@click.prevent.stop="doAction(r.type, i)"
 							@keyup.prevent.enter="doAction(r.type, i)"
 							@keydown.prevent.esc="searchInput?.focus()"
 						>
-							<template v-if="r.type === ACTION_TYPE.LABELS">
-								<XLabel :label="i" />
+							<!-- Fork: pages, settings and actions on the open task -->
+							<ForkPaletteCommand
+								v-if="r.type === ACTION_TYPE.FORK || r.type === ACTION_TYPE.CMD"
+								:command="i as PaletteCommand"
+							/>
+							<template v-else-if="r.type === ACTION_TYPE.LABELS">
+								<XLabel :label="i as Label" />
 							</template>
 							<template v-else-if="r.type === ACTION_TYPE.TASK">
 								<SingleTaskInlineReadonly
@@ -147,6 +152,7 @@ import type {Team as ITeam} from '@/client/generated'
 import {refDebounced} from '@vueuse/core'
 
 import BaseButton from '@/components/base/BaseButton.vue'
+import ForkPaletteCommand from '@/components/quick-actions/ForkPaletteCommand.vue'
 import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
 import XLabel from '@/components/tasks/partials/Label.vue'
 import SingleTaskInlineReadonly from '@/components/tasks/partials/SingleTaskInlineReadonly.vue'
@@ -158,6 +164,8 @@ import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {useAuthStore} from '@/stores/auth'
 import {useLabels} from '@/composables/useLabels'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {useForkPalette} from '@/composables/useForkPalette'
+import {searchCommands, type PaletteCommand} from '@/helpers/forkPalette'
 import {quickAddPrefillDescription, type QuickAddPrefill} from '@/helpers/quickAddPrefill'
 
 import {getHistory} from '@/modules/projectHistory'
@@ -183,13 +191,15 @@ const {currentProject: selectedProject} = useCurrentProject()
 const {filterLabelsByQuery, getLabelsByExactTitles} = useLabels()
 const {createNewTask} = useQuickAddTask()
 const authStore = useAuthStore()
+const palette = useForkPalette()
 
 const {isQuickAddMode} = useQuickAddMode()
 
-type QuickActionItem = Command | ITask | ProjectResponse | (ITeam & {title: string}) | Label
+type QuickActionItem = Command | PaletteCommand | ITask | ProjectResponse | (ITeam & {title: string}) | Label
 
 enum ACTION_TYPE {
 	CMD = 'cmd',
+	FORK = 'fork',
 	TASK = 'task',
 	PROJECT = 'project',
 	TEAM = 'team',
@@ -312,10 +322,31 @@ const foundLabels = computed(() => {
 	return filterLabelsByQuery([], text)
 })
 
-// FIXME: use fuzzysearch
-const foundCommands = computed(() => availableCmds.value.filter((a) =>
-	a.title.toLowerCase().includes(query.value.toLowerCase()),
-))
+// Fork: "+project", "*label" and "@assignee" only narrow the search down.
+const searchesCommands = computed(() => {
+	const {project, labels, assignees} = parsedQuery.value
+	return project === null && labels.length === 0 && assignees.length === 0
+})
+const foundCommands = computed(() => searchesCommands.value ? searchCommands(availableCmds.value, query.value) : [])
+
+function forkResult(title: string, commands: PaletteCommand[]): Result {
+	return {
+		type: ACTION_TYPE.FORK,
+		title,
+		typeLabel: t('quickActions.resultTypes.command'),
+		items: searchesCommands.value ? searchCommands(commands, query.value) : [],
+	}
+}
+
+// Fork: the quick entry window of the desktop app has no page to go to and no open task.
+const forkResults = computed(() => {
+	if (!active.value || isQuickAddMode) return null
+	return {
+		task: forkResult(t('fork.palette.task.group', {title: palette.task.value?.title ?? ''}), palette.taskCommands.value),
+		pages: forkResult(t('fork.palette.pages'), palette.pages.value),
+		settings: forkResult(t('user.settings.title'), palette.settings.value),
+	}
+})
 
 interface Result {
 	type: ACTION_TYPE
@@ -326,19 +357,26 @@ interface Result {
 }
 
 const results = computed<Result[]>(() => {
+	const fork = forkResults.value
+	const places = fork ? [fork.pages, fork.settings] : []
+	const isSearching = query.value.trim() !== ''
 	return [
+		...(fork ? [fork.task] : []),
 		{
 			type: ACTION_TYPE.CMD,
 			title: t('quickActions.commands'),
 			typeLabel: t('quickActions.resultTypes.command'),
 			items: foundCommands.value,
 		},
+		...(isSearching ? places : []),
 		{
 			type: ACTION_TYPE.PROJECT,
 			title: t('quickActions.projects'),
 			typeLabel: t('quickActions.resultTypes.project'),
 			items: foundProjects.value,
 		},
+		// The recent projects come first until something is typed.
+		...(isSearching ? [] : places),
 		{
 			type: ACTION_TYPE.TASK,
 			title: t('quickActions.tasks'),
@@ -360,6 +398,19 @@ const results = computed<Result[]>(() => {
 	].filter((i) => i.items.length > 0)
 })
 
+// Fork: what Enter runs from the search field. Commands do not wait for the server, so the first
+// one cannot change between reading it and pressing the key.
+const enterTarget = computed<{type: ACTION_TYPE, item: QuickActionItem} | null>(() => {
+	if (selectedCmd.value !== null) return null
+	const [first] = results.value
+	if (!first) return null
+	const {type, items: [item]} = first
+	const isCommand = type === ACTION_TYPE.CMD || type === ACTION_TYPE.FORK
+	const isOnlyResult = results.value.length === 1 && first.items.length === 1
+	if (!isOnlyResult && !(isCommand && query.value.trim() !== '')) return null
+	return type === ACTION_TYPE.FORK && (item as PaletteCommand).danger ? null : {type, item}
+})
+
 function isDone(item: QuickActionItem): boolean {
 	return 'done' in item && Boolean(item.done)
 }
@@ -367,6 +418,7 @@ function isDone(item: QuickActionItem): boolean {
 interface Command {
 	type: COMMAND_TYPE
 	title: string
+	icon: 'plus'
 	placeholder: string
 	action: () => Promise<void>
 }
@@ -375,18 +427,21 @@ const commands = computed<{ [key in COMMAND_TYPE]: Command }>(() => ({
 	newTask: {
 		type: COMMAND_TYPE.NEW_TASK,
 		title: t('quickActions.cmds.newTask'),
+		icon: 'plus',
 		placeholder: t('quickActions.newTask'),
 		action: newTask,
 	},
 	newProject: {
 		type: COMMAND_TYPE.NEW_PROJECT,
 		title: t('quickActions.cmds.newProject'),
+		icon: 'plus',
 		placeholder: t('quickActions.newProject'),
 		action: newProject,
 	},
 	newTeam: {
 		type: COMMAND_TYPE.NEW_TEAM,
 		title: t('quickActions.cmds.newTeam'),
+		icon: 'plus',
 		placeholder: t('quickActions.newTeam'),
 		action: newTeam,
 	},
@@ -582,8 +637,31 @@ if (isQuickAddMode) {
 	})
 }
 
+// Fork: the closing dialog keeps the page inert, then gives the focus back.
+let runAfterClose: (() => unknown) | null = null
+watch(quickActionsCard, card => {
+	const run = runAfterClose
+	if (card !== null || run === null) return
+	runAfterClose = null
+	void run()
+}, {flush: 'post'})
+watch(active, isActive => {
+	if (isActive) runAfterClose = null
+})
+
+function runPaletteCommand(command: PaletteCommand) {
+	// Enter on a result comes twice: as a click, then as a keyup.
+	if (!active.value) return
+	if (command.afterClose) runAfterClose = command.run
+	closeQuickActions()
+	if (!command.afterClose) void command.run()
+}
+
 async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 	switch (type) {
+		case ACTION_TYPE.FORK:
+			runPaletteCommand(item as PaletteCommand)
+			break
 		case ACTION_TYPE.PROJECT:
 			closeQuickActions()
 			if (!isQuickAddMode) {
@@ -643,9 +721,8 @@ function onEnter(event: KeyboardEvent) {
 }
 
 async function doCmd() {
-	if (selectedCmd.value === null && results.value.length === 1 && results.value[0].items.length === 1) {
-		const result = results.value[0]
-		doAction(result.type, result.items[0])
+	if (enterTarget.value !== null) {
+		doAction(enterTarget.value.type, enterTarget.value.item)
 		openTaskAfterCreate = false
 		return
 	}
@@ -801,7 +878,8 @@ onBeforeUnmount(() => {
 	border: 1px solid var(--card-border-color);
 	box-shadow: var(--shadow-sm);
 	color: var(--text);
-	overflow: hidden;
+	// Fork: not hidden, which would keep the search field from sticking
+	overflow: clip;
 	justify-content: flex-start !important;
 
 	&.is-quick-add-mode {
@@ -815,6 +893,12 @@ onBeforeUnmount(() => {
 .action-input {
 	display: flex;
 	align-items: center;
+
+	// Fork: the list of commands is long enough to scroll
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	background-color: var(--white);
 
 	.input {
 		border: 0;
@@ -881,6 +965,8 @@ onBeforeUnmount(() => {
 }
 
 .result-item-button {
+	// Fork: clear of the sticky search field when the focus scrolls to it
+	scroll-margin-block: 4rem 1rem;
 	font-size: .9rem;
 	inline-size: 100%;
 	background: transparent;
@@ -903,6 +989,12 @@ onBeforeUnmount(() => {
 
 	&:active {
 		background: var(--grey-100);
+	}
+
+	// Fork: not the grey of the group headings, to tell what Enter runs
+	&:focus,
+	&.is-enter-target {
+		background: color-mix(in srgb, var(--primary) 14%, transparent);
 	}
 
 	.saved-filter-icon {

@@ -60,3 +60,11 @@ func dispatchTaskLeftProject(s *xorm.Session, projectID, taskID int64) {
 		TaskID:    taskID,
 	})
 }
+
+// An estimate lives beside the task, so no task event announces it.
+func dispatchTaskEstimateChanged(s *xorm.Session, projectID, taskID int64) {
+	events.DispatchOnCommit(s, &ProjectContentChangedEvent{
+		ProjectID: projectID,
+		TaskID:    taskID,
+	})
+}

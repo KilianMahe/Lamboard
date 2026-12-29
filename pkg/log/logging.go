@@ -68,6 +68,8 @@ func makeLogHandler(enabled bool, output string, logfile string, level string, f
 	writer := io.Discard
 	if enabled && output != "off" {
 		writer = getLogWriter(output, logfile)
+		// Fork: also keep the last records for the logs page of the admin panel.
+		return newMemoryHandler(createHandler(writer, slogLevel, format), memory)
 	}
 
 	return createHandler(writer, slogLevel, format)

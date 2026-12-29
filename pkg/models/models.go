@@ -47,10 +47,13 @@ func GetTables() []interface{} {
 		&ProjectAncestor{},
 		// Fork tables
 		&NtfySettings{},
+		&NtfyActionToken{},
 		&ProjectNotificationRule{},
 		&CalendarSource{},
 		&CalendarImportedEvent{},
 		&ProjectPreferences{},
+		&TaskEstimate{},
+		&Template{},
 		&ProjectNotificationSettings{},
 		&Task{},
 		&ProjectTaskCounter{},

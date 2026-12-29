@@ -16,9 +16,9 @@
 
 // Package forkfeatures decides which licensed Vikunja features Lamboard turns on.
 //
-// Lamboard (the naroner fork) makes time tracking, user invites and the admin
-// panel available without a license key. The owner of the fork confirmed this
-// choice knowing that these features fund Vikunja's development (ticket #33/#34).
+// Lamboard (the naroner fork) makes time tracking, user invites, the admin
+// panel and the audit log available without a license key. The owner of the fork confirmed this
+// choice knowing that these features fund Vikunja's development (tickets #33, #34 and #84).
 // pkg/license itself is left untouched: every gate goes through this package.
 package forkfeatures
 
@@ -33,6 +33,7 @@ var alwaysOn = map[license.Feature]bool{
 	license.FeatureTimeTracking: true,
 	license.FeatureUserInvites:  true,
 	license.FeatureAdminPanel:   true,
+	license.FeatureAuditLogs:    true,
 }
 
 // disabledForTests lets tests exercise the original license gates.

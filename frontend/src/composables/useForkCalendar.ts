@@ -1,11 +1,14 @@
-import {computed, toValue, type MaybeRefOrGetter} from 'vue'
+import {computed, ref, toValue, type MaybeRefOrGetter} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useQuery} from '@tanstack/vue-query'
+import {useLocalStorage} from '@vueuse/core'
 
 import {allTasksQuery, type TaskResponse} from '@/client/queries/tasks'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import {useAuthStore} from '@/stores/auth'
+import {useForkPlanner} from '@/composables/useForkPlanner'
+import {useIsMobile} from '@/composables/useIsMobile'
 import {success} from '@/message'
 import {
 	calendarFilter,
@@ -72,6 +75,24 @@ export function useForkCalendar(options: {
 	}))
 	const tasks = computed<TaskResponse[]>(() => query.data.value ?? [])
 
+	// Beside the calendar the panel stays as it was left; on a phone it would push it off screen.
+	const isMobile = useIsMobile()
+	const openOnDesktop = useLocalStorage('forkPlannerOpen', true)
+	const openOnMobile = ref(false)
+	const plannerOpen = computed<boolean>({
+		get: () => isMobile.value ? openOnMobile.value : openOnDesktop.value,
+		set: value => {
+			if (isMobile.value) openOnMobile.value = value
+			else openOnDesktop.value = value
+		},
+	})
+	const plannerEnabled = computed(() => authStore.settings.frontend_settings.fork_show_calendar_planner !== false)
+	const {planner, refresh} = useForkPlanner({
+		projectId: options.projectId,
+		enabled: plannerEnabled,
+		open: plannerOpen,
+	})
+
 	const update = useUpdateTaskMutation(true)
 
 	async function moveTask(task: TaskResponse, shift: CalendarShift) {
@@ -79,8 +100,8 @@ export function useForkCalendar(options: {
 		// Only the dates: the rest of the dragged task may have changed elsewhere in the meantime.
 		await update.mutateAsync({...dates, id: task.id})
 		// The shared task cache drops subproject tasks from a parent project's list after an
-		// update, and a task can leave the period: reload the calendar's own list.
-		await query.refetch()
+		// update, and a task can leave the period or stop being overdue: reload the lists.
+		await refresh()
 		success({message: t('fork.calendar.moved')})
 	}
 
@@ -102,6 +123,9 @@ export function useForkCalendar(options: {
 		showDone,
 		weekStart,
 		tasks,
+		planner,
+		plannerEnabled,
+		plannerOpen,
 		isLoading: computed(() => query.isFetching.value),
 		moveTask,
 		createOn,

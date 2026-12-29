@@ -24,6 +24,23 @@
 						</option>
 					</select>
 				</label>
+				<!-- Fork: lignes qui croisent les colonnes (#81) -->
+				<label class="kanban-sort">
+					<span class="kanban-sort__label">{{ $t('fork.kanban.lanes.title') }}</span>
+					<select
+						v-model="laneGroup"
+						class="kanban-sort__select"
+						data-cy="kanbanLanes"
+					>
+						<option
+							v-for="group in laneGroups"
+							:key="group"
+							:value="group"
+						>
+							{{ $t(`fork.kanban.lanes.${group}`) }}
+						</option>
+					</select>
+				</label>
 				<FilterPopup
 					v-if="!isSavedFilterProject(project)"
 					v-model="params"
@@ -36,7 +53,7 @@
 		<template #actions>
 			<!-- Fork: the "Create a column" action lives next to "New task" so the board keeps its full width -->
 			<XButton
-				v-if="canWrite && !initialLoading && buckets.length > 0"
+				v-if="canWrite && !initialLoading && buckets.length > 0 && laneGroup === 'none'"
 				variant="secondary"
 				icon="plus"
 				data-cy="kanbanAddBucket"
@@ -47,8 +64,41 @@
 		</template>
 
 		<template #default>
-			<div class="kanban-view">
+			<div
+				ref="kanbanElement"
+				class="kanban-view"
+			>
+				<ForkKanbanLanes
+					v-if="laneGroup !== 'none'"
+					ref="lanes"
+					:key="`${viewId}-${laneGroup}`"
+					:class="{ 'is-loading': showInitialLoading }"
+					:group="laneGroup"
+					:buckets
+					:project-id="projectId"
+					:view
+					:board-key="kanbanKeys.board(projectId, viewId, boardParams)"
+					:collapsed-bucket-ids="collapsedBucketIds"
+					:can-write="canWrite"
+					:can-create-tasks="canCreateTasks"
+					:is-manual-sort="isManualSort"
+					:is-touch-device="isTouchDevice"
+					:drag-options="DRAG_OPTIONS"
+					:accepts-drop="shouldAcceptDrop"
+					:is-bucket-full="isBucketFull"
+					:always-show-count="alwaysShowBucketTaskCount"
+					:peeked-card-id="peek.cardId.value"
+					@dragStart="startLaneDrag"
+					@drop="endTaskDrag"
+					@settled="board.endDrag()"
+					@toggleBucket="bucket => isCollapsed(bucket) ? unCollapseBucket(bucket) : collapseBucket(bucket)"
+					@dragOverBucket="expandWhileDragging"
+					@loadMore="id => loadNextBucketPage(id)?.catch(() => { /* Mutation reports the error. */ })"
+					@openTask="openTask"
+					@taskCompletedRecurring="handleRecurringTaskCompletion"
+				/>
 				<div
+					v-else
 					:class="{ 'is-loading': showInitialLoading, 'is-dragging': drag || dragBucket }"
 					class="kanban kanban-bucket-container loader-container"
 				>
@@ -259,7 +309,9 @@
 									<template #item="{element: task}">
 										<li
 											class="task-item"
+											:class="{'is-peeked': peek.task.value?.id === task.id}"
 											:data-task-id="task.id"
+											:data-card-id="task.id"
 										>
 											<span
 												v-if="canWrite && isTouchDevice"
@@ -301,6 +353,16 @@
 					</div>
 				</div>
 
+				<!-- Fork: aperçu rapide d'une carte avec Espace -->
+				<ForkTaskPeek
+					v-if="peek.task.value"
+					:task="peek.task.value"
+					:bucket-title="peek.bucket.value?.title ?? ''"
+					:anchor="peek.anchor.value"
+					@close="peek.close()"
+					@open="openTask(peek.task.value)"
+				/>
+
 				<Modal
 					:enabled="showBucketDeleteModal"
 					@close="showBucketDeleteModal = false"
@@ -325,6 +387,13 @@
 <script setup lang="ts">
 import {useKanban} from '@/composables/useKanban'
 import {KANBAN_SORT_OPTIONS, kanbanSortParams, readKanbanSort, writeKanbanSort, type KanbanSortKey} from '@/helpers/forkKanbanSort'
+import {
+	KANBAN_LANE_GROUPS,
+	LANES_AUTOLOAD_TASKS,
+	readKanbanLanes,
+	writeKanbanLanes,
+	type KanbanLaneGroup,
+} from '@/helpers/forkKanbanLanes'
 import {bucketHasMore, kanbanKeys, nextBucketPage, type BucketResponse} from '@/client/queries/kanban'
 import {removeTaskFromBoard} from '@/client/queries/taskCache'
 import {useUpdateTaskPositionMutation, useMoveTaskMutation} from '@/client/queries/taskMutations'
@@ -334,7 +403,7 @@ import {
 	useUpdateBucketMutation,
 	useLoadBucketPageMutation,
 } from '@/client/queries/kanbanMutations'
-import {computed, nextTick, ref, watch, toRef} from 'vue'
+import {computed, nextTick, ref, useTemplateRef, watch, toRef} from 'vue'
 import {useQuery, useQueryClient} from '@tanstack/vue-query'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
@@ -346,12 +415,15 @@ import {PERMISSIONS as Permissions} from '@/constants/permissions'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useTaskDragState} from '@/composables/useTaskDragState'
+import {useForkTaskPeek} from '@/composables/useForkTaskPeek'
 import {useViewRouteQuery} from '@/composables/useViewRouteQuery'
 import {useAuthStore} from '@/stores/auth'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
+import ForkKanbanLanes from '@/components/fork/ForkKanbanLanes.vue'
+import ForkTaskPeek from '@/components/fork/ForkTaskPeek.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
 
@@ -449,6 +521,19 @@ const sortKey = ref<KanbanSortKey>('position')
 watch(() => props.viewId, viewId => sortKey.value = readKanbanSort(viewId), {immediate: true})
 watch(sortKey, key => writeKanbanSort(props.viewId, key))
 const isManualSort = computed(() => sortKey.value === 'position')
+
+// Fork: lanes crossing the columns, remembered per view on this device.
+const storedLaneGroup = ref<KanbanLaneGroup>('none')
+watch(() => props.viewId, viewId => storedLaneGroup.value = readKanbanLanes(viewId), {immediate: true})
+// Only a saved filter or the favorites mix projects: a subproject's task has no bucket in its parent's board.
+const laneGroups = computed(() => KANBAN_LANE_GROUPS.filter(group => group !== 'project' || projectId.value < 0))
+const laneGroup = computed<KanbanLaneGroup>({
+	get: () => laneGroups.value.includes(storedLaneGroup.value) ? storedLaneGroup.value : 'none',
+	set: group => {
+		storedLaneGroup.value = group
+		writeKanbanLanes(props.viewId, group)
+	},
+})
 
 // URL-synchronized filter parameters
 const filter = useViewRouteQuery('filter')
@@ -628,6 +713,10 @@ async function fillUnderfilledBuckets() {
 			await nextTick()
 			const bucket = board.data.value?.buckets.find(item => {
 				const el = taskContainerRefs.value[item.id]
+				// Fork: lanes have no scrollbar per column, they fill up to a fixed amount.
+				if (laneGroup.value !== 'none') return !exhausted.has(item.id)
+					&& bucketHasMore(item)
+					&& item.tasks.length < LANES_AUTOLOAD_TASKS
 				return el
 					&& !exhausted.has(item.id)
 					&& !collapsedBuckets.value[item.id]
@@ -645,7 +734,7 @@ async function fillUnderfilledBuckets() {
 		fillingBuckets = false
 	}
 }
-watch([() => board.data.value, drag], fillUnderfilledBuckets, {flush: 'post'})
+watch([() => board.data.value, drag, laneGroup], fillUnderfilledBuckets, {flush: 'post'})
 
 function updateTasks(bucketId: number, tasks: BucketResponse['tasks']) {
 	if (!board.dragBuckets.value) board.startDrag()
@@ -654,11 +743,15 @@ function updateTasks(bucketId: number, tasks: BucketResponse['tasks']) {
 		: bucket)
 }
 
+function endTaskDrag() {
+	drag.value = false
+	dragExpandedBuckets.value.clear()
+}
+
 async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent}) {
 	const project = projectId.value
 	const view = props.viewId
-	drag.value = false
-	dragExpandedBuckets.value.clear()
+	endTaskDrag()
 	try {
 		const {moved} = await handleTaskDropToProject(e, task => {
 			// A moved task stays in a pseudo-project board (favorites, saved filters) until the board is re-read.
@@ -923,6 +1016,12 @@ function handleTaskDragStart(e: SortableEvent) {
 	dragstart(bucket)
 }
 
+// Fork: same as above for a card of the lanes, which set the dragged task themselves.
+function startLaneDrag(bucket: BucketResponse) {
+	board.startDrag()
+	dragstart(bucket)
+}
+
 function toggleDefaultBucket(bucket: BucketResponse) {
 	const currentView = props.view
 	if (!currentView.id) {
@@ -964,6 +1063,24 @@ function isCollapsed(bucket: BucketResponse) {
 	return collapsedBuckets.value[bucket.id] && !dragExpandedBuckets.value.has(bucket.id)
 }
 
+const collapsedBucketIds = computed(() => buckets.value.filter(isCollapsed).map(({id}) => id))
+
+// Fork: quick look at a card with Space.
+const kanbanElement = ref<HTMLElement | null>(null)
+const lanes = useTemplateRef<InstanceType<typeof ForkKanbanLanes>>('lanes')
+const peek = useForkTaskPeek({
+	board: kanbanElement,
+	columns: () => lanes.value?.peekColumns ?? buckets.value.filter(bucket => !isCollapsed(bucket)).map(bucket => ({
+		id: bucket.id,
+		bucket,
+		tasks: bucket.tasks.map(task => ({
+			id: String(task.id),
+			task,
+		})),
+	})),
+	disabled: () => drag.value || dragBucket.value,
+})
+
 // Collapsed buckets hide their task list, leaving nothing to drop on.
 function expandWhileDragging(bucket: BucketResponse) {
 	if (drag.value && collapsedBuckets.value[bucket.id]) {
@@ -997,6 +1114,10 @@ function unCollapseBucket(bucket: BucketResponse) {
 	display: flex;
 	align-items: center;
 	gap: .5rem;
+
+	@media screen and (max-width: $tablet) {
+		flex-wrap: wrap;
+	}
 }
 
 .kanban-sort {
@@ -1005,9 +1126,15 @@ function unCollapseBucket(bucket: BucketResponse) {
 	gap: .375rem;
 	font-size: .875rem;
 	color: var(--grey-600);
+
+	@media screen and (max-width: $tablet) {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
 }
 
 .kanban-sort__select {
+	min-inline-size: 0;
 	block-size: 2.25rem;
 	padding-block: 0;
 	padding-inline: .625rem 1.75rem;
@@ -1021,6 +1148,11 @@ function unCollapseBucket(bucket: BucketResponse) {
 	&:focus-visible {
 		outline: 2px solid var(--primary);
 		outline-offset: 1px;
+	}
+
+	@media screen and (max-width: $tablet) {
+		flex: 1;
+		padding-inline: .5rem .25rem;
 	}
 }
 </style>

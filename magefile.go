@@ -662,6 +662,9 @@ func startE2EAPI(ctx context.Context, port int, rootDir, testingToken, frontendO
 		"VIKUNJA_DATABASE_PATH=memory",
 		fmt.Sprintf("VIKUNJA_FILES_BASEPATH=%s", filesDir),
 		"VIKUNJA_LOG_LEVEL=WARNING",
+		// Fork: covered by the admin logs tests.
+		"VIKUNJA_AUDIT_ENABLED=true",
+		fmt.Sprintf("VIKUNJA_AUDIT_LOGFILE=%s", filepath.Join(rootDir, "audit.log")),
 		"VIKUNJA_MAILER_ENABLED=false",
 		"VIKUNJA_REDIS_ENABLED=false",
 		"VIKUNJA_RATELIMIT_NOAUTHLIMIT=1000",

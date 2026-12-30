@@ -110,6 +110,26 @@ test.describe('Sidebar Resize', () => {
 		expect(Math.abs(reloadedBox!.width - newBox!.width)).toBeLessThan(5)
 	})
 
+	test('should keep the handle on the edge of the content when the menu scrolls', async ({authenticatedPage: page, currentUser}) => {
+		await page.setViewportSize({width: 1280, height: 400})
+		await seedTasks(currentUser.id, 1)
+
+		await page.goto('/')
+		await page.waitForLoadState('networkidle')
+
+		const sidebar = page.locator('.menu-container')
+		await sidebar.evaluate(el => el.scrollTo(0, el.scrollHeight))
+		expect(await sidebar.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+
+		const sidebarBox = (await sidebar.boundingBox())!
+		const handleBox = (await page.locator('.resize-handle').boundingBox())!
+		const edge = sidebarBox.x + sidebarBox.width
+		expect(handleBox.x).toBeLessThanOrEqual(edge)
+		expect(handleBox.x + handleBox.width).toBeGreaterThanOrEqual(edge)
+		expect(handleBox.y).toBeCloseTo(sidebarBox.y, 0)
+		expect(handleBox.height).toBeCloseTo(sidebarBox.height, 0)
+	})
+
 	test('should not show resize handle on mobile', async ({authenticatedPage: page, currentUser}) => {
 		await seedTasks(currentUser.id, 1)
 		await page.setViewportSize({width: 375, height: 667})

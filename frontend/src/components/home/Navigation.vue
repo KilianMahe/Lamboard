@@ -1,5 +1,6 @@
 <template>
 	<aside
+		v-bind="$attrs"
 		:class="{'is-active': baseStore.menuActive, 'is-resizing': isResizing}"
 		class="menu-container"
 		:style="{'--sidebar-width': sidebarWidthStyle}"
@@ -177,14 +178,16 @@
 				utm-medium="navigation"
 			/>
 		</div>
-
-		<div
-			v-if="!isMobile"
-			class="resize-handle"
-			@mousedown="startResize"
-			@touchstart="startResize"
-		/>
 	</aside>
+
+	<!-- Fork: outside of the scrolling menu, so it stays on the edge of the content when the menu has a scrollbar -->
+	<div
+		v-if="!isMobile && baseStore.menuActive"
+		class="resize-handle d-print-none"
+		:style="{'--sidebar-width': sidebarWidthStyle}"
+		@mousedown="startResize"
+		@touchstart="startResize"
+	/>
 </template>
 
 <script setup lang="ts">
@@ -202,6 +205,8 @@ import {useConfigStore} from '@/stores/config'
 import {PRO_FEATURE} from '@/constants/proFeatures'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import {useSidebarResize} from '@/composables/useSidebarResize'
+
+defineOptions({inheritAttrs: false})
 
 const baseStore = useBaseStore()
 const projectList = useProjects()
@@ -267,10 +272,11 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 }
 
 .resize-handle {
-	position: absolute;
-	inset-block-start: 0;
+	position: fixed;
+	z-index: 11; // above .app-content
+	inset-block-start: $navbar-height;
 	inset-block-end: 0;
-	inset-inline-end: 0;
+	inset-inline-start: calc(var(--sidebar-width) - 2px);
 	inline-size: 4px;
 	cursor: ew-resize;
 	background: transparent;

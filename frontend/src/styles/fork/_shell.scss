@@ -38,6 +38,22 @@
   body .app-container .menu-container {
     background: transparent;
     color: var(--fork-shell-text);
+    // La piste laisse voir le dégradé : une piste claire coupait le menu du panneau de contenu.
+    scrollbar-color: var(--fork-shell-scrollbar) transparent;
+
+    &:hover {
+      --fork-shell-scrollbar: var(--fork-shell-scrollbar-hover);
+    }
+
+    // Safari sans scrollbar-color
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--fork-shell-scrollbar);
+    }
+
     --menu-item-hover-color: var(--fork-shell-text);
     --menu-item-hover-background-color: var(--fork-shell-hover);
 
@@ -88,6 +104,11 @@
     margin-block-start: $navbar-height;
     padding-block-start: 1.5rem;
     min-block-size: calc(100vh - #{$navbar-height});
+
+    // Le panneau ne reçoit le focus que par script (tabindex -1) : l'anneau dessinait un trait bleu le long du menu.
+    &:focus-visible {
+      box-shadow: none;
+    }
   }
 }
 
@@ -129,8 +150,13 @@
       position: sticky;
       inset-block-end: -1rem; // compense le padding bas du menu
       padding-block-end: 1rem;
-      background: var(--fork-shell-background) fixed;
+      // Le menu a un transform, donc « fixed » ne suit pas la fenêtre ici : on cale le dégradé à la main.
+      background: var(--fork-shell-background) left bottom / 100vw 100vh no-repeat;
       z-index: 1;
+
+      [dir="rtl"] & {
+        background-position: right bottom;
+      }
 
       .menu-bottom-link {
         padding-block: .25rem .5rem;

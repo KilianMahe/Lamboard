@@ -703,7 +703,16 @@ async function setReplyContent(value: string) {
 	editor.value.commands.focus('end')
 }
 
-defineExpose({setReplyContent})
+// Fork: after a save made outside the editor, discarding returns to what was saved.
+function markSaved(value: string) {
+	lastSavedState = value
+	if (liveEditor()?.getHTML() === value) contentHasChanged.value = false
+}
+
+defineExpose({
+	setReplyContent,
+	markSaved,
+})
 
 
 // See https://github.com/github/hotkey/discussions/85#discussioncomment-5214660

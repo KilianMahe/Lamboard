@@ -1,12 +1,9 @@
 # Fork: builds the Lamboard Docker image and publishes it on GitHub Container Registry
-# (ghcr.io/kilianmahe/lamboard). Runs on the GitHub repository only, when a release tag
-# vX.Y.Z is pushed, or by hand from the Actions tab.
+# (ghcr.io/kilianmahe/lamboard). Release images are built and pushed outside of GitHub; this
+# is the fallback, run by hand from the Actions tab on the release tag.
 name: Docker image
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
 
 permissions:

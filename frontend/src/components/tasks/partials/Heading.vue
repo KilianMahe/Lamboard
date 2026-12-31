@@ -25,6 +25,7 @@
 			</BaseButton>
 		</div>
 		<h1
+			ref="titleElement"
 			class="title input"
 			:class="{'disabled': !canWrite}"
 			:contenteditable="canWrite ? true : undefined"
@@ -61,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted, onBeforeUnmount, watch} from 'vue'
+import {ref, computed, onMounted, onBeforeUnmount, useTemplateRef, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 
@@ -146,8 +147,33 @@ function handleTitleInput(event: Event) {
 	titleHasChanges.value = target.textContent !== (props.task.title ?? '')
 }
 
-async function save(element: HTMLElement) {
+const titleElement = useTemplateRef<HTMLElement>('titleElement')
+
+// Fork: clicking the save button also blurs the title, which must not send it twice.
+let currentSave: {title: string, done: Promise<void>} | null = null
+
+function save(element: HTMLElement) {
 	const title = element.textContent ?? ''
+	if (currentSave?.title === title) return currentSave.done
+
+	const done = sendTitle(element, title).finally(() => {
+		if (currentSave?.done === done) currentSave = null
+	})
+	currentSave = {
+		title,
+		done,
+	}
+	return done
+}
+
+defineExpose({
+	hasChanges: titleHasChanges,
+	save: async () => {
+		if (titleElement.value) await save(titleElement.value)
+	},
+})
+
+async function sendTitle(element: HTMLElement, title: string) {
 
 	// An empty title would be discarded by the api, so revert and tell the user instead of failing silently.
 	if (title.trim() === '') {
@@ -170,7 +196,8 @@ async function save(element: HTMLElement) {
 			title,
 		})
 		emit('update:task', newTask)
-		titleHasChanges.value = false
+		// Fork: the title can be saved while it is still being typed
+		titleHasChanges.value = element.textContent !== title
 		showSavedMessage.value = true
 		setTimeout(() => {
 			showSavedMessage.value = false

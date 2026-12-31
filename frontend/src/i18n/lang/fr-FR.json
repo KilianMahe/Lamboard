@@ -2048,6 +2048,10 @@
 			"moved": "Les dates de la tâche ont été modifiées.",
 			"allDay": "Journée"
 		},
+		"taskSave": {
+			"unsaved": "Des modifications ne sont pas encore enregistrées",
+			"upToDate": "Tout est enregistré"
+		},
 		"swipe": {
 			"setting": "Glisser une tâche dans les listes sur un écran tactile : à droite pour la terminer, à gauche pour la reporter",
 			"done": "Terminer",

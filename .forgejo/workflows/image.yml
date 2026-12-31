@@ -1,0 +1,202 @@
+# Image Docker de Lamboard, construite sur le runner Forgejo et poussée sur ghcr.io
+# (ghcr.io/kilianmahe/lamboard). Seule l'image part sur GitHub, pas le code.
+#   - tag vX.Y.Z : construit puis pousse `vX.Y.Z`, et `latest` si c'est la plus haute version ;
+#   - à la main : même chose pour un tag existant, ou essai sans pousser ;
+#   - PR qui touche ce fichier ou le Dockerfile : construit sans pousser.
+#
+# Secret du dépôt : GHCR_TOKEN, jeton GitHub classique de KilianMahe avec la portée
+# `write:packages` (les jetons à accès fin n'écrivent pas dans ghcr.io).
+name: image
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .forgejo/workflows/image.yml
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag existant à construire (vX.Y.Z)
+        required: true
+      push:
+        description: Pousser l'image sur ghcr.io
+        type: boolean
+        default: true
+
+concurrency:
+  group: image-${{ forgejo.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/kilianmahe/lamboard
+  PLATFORMS: linux/amd64,linux/arm64
+
+jobs:
+  image:
+    runs-on: docker
+    container:
+      image: node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Outils
+        run: apk add --no-cache git docker-cli docker-cli-buildx
+
+      - name: Version et tags
+        env:
+          EVENT: ${{ forgejo.event_name }}
+          REF: ${{ forgejo.ref }}
+          REF_NAME: ${{ forgejo.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PUSH: ${{ inputs.push }}
+          REPO_URL: ${{ forgejo.server_url }}/${{ forgejo.repository }}.git
+          TOKEN: ${{ forgejo.token }}
+        run: |
+          set -eu
+          case "$EVENT" in
+            pull_request) VERSION=v0.0.0-pr; PUSH=false; CHECKOUT="$REF" ;;
+            workflow_dispatch) VERSION="$INPUT_TAG"; PUSH="$INPUT_PUSH"; CHECKOUT="refs/tags/$INPUT_TAG" ;;
+            *) VERSION="$REF_NAME"; PUSH=true; CHECKOUT="refs/tags/$REF_NAME" ;;
+          esac
+          echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "Version invalide : $VERSION" >&2; exit 1; }
+          [ "$PUSH" = true ] || PUSH=false
+
+          git init -q src
+          cd src
+          git remote add origin "$REPO_URL"
+          git -c http.extraHeader="Authorization: token $TOKEN" fetch -q --depth=1 origin "$CHECKOUT"
+          git checkout -q FETCH_HEAD
+          git log --oneline -1
+
+          # `latest` ne recule jamais : seulement pour la plus haute version stable.
+          HIGHEST="$(git -c http.extraHeader="Authorization: token $TOKEN" ls-remote --tags origin 'v*' |
+            sed -n 's#.*refs/tags/\(v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)"
+          LATEST=false
+          [ "$VERSION" = "$HIGHEST" ] && LATEST=true
+
+          # Mêmes exclusions que l'instantané publié sur GitHub.
+          rm -rf .git .claude CLAUDE.md tools/wait-run.sh
+
+          # Commit de l'instantané GitHub, s'il est déjà publié.
+          REVISION="$(git ls-remote https://github.com/KilianMahe/Lamboard.git "refs/tags/$VERSION" | cut -f1)" || REVISION=
+          {
+            echo "VERSION=$VERSION"
+            echo "PUSH=$PUSH"
+            echo "LATEST=$LATEST"
+            echo "REVISION=$REVISION"
+            echo "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } | tee -a "$GITHUB_ENV"
+
+      # Démon Docker du runner (sidecar dind, dans le même réseau). La configuration Docker est propre
+      # au job : les identifiants ne restent pas sur le démon partagé.
+      - name: Démon Docker
+        run: |
+          echo "DOCKER_CONFIG=$(mktemp -d)" >> "$GITHUB_ENV"
+          for host in "${DOCKER_HOST:-}" tcp://127.0.0.1:2375 tcp://docker-in-docker:2375 unix:///var/run/docker.sock; do
+            [ -n "$host" ] || continue
+            if DOCKER_HOST="$host" docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
+              echo "DOCKER_HOST=$host" >> "$GITHUB_ENV"
+              echo "Démon Docker : $host"
+              exit 0
+            fi
+          done
+          echo "Aucun démon Docker joignable depuis le job (voir la configuration du runner)." >&2
+          exit 1
+
+      # Avant la construction, pour échouer tout de suite si le secret manque ou n'a pas la bonne portée.
+      # Contrôlé aussi sur les PR du dépôt (sans rien pousser), jamais sur celles d'un fork.
+      - name: Connexion à ghcr.io
+        if: forgejo.event_name != 'pull_request' || forgejo.event.pull_request.head.repo.full_name == forgejo.repository
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          set -eu
+          [ -n "$GHCR_TOKEN" ] || { echo 'Secret GHCR_TOKEN requis (jeton classique, portée write:packages).' >&2; exit 1; }
+          cat > scopes.mjs <<'EOF'
+          const res = await fetch('https://api.github.com/user', {
+            headers: {Authorization: `Bearer ${process.env.GHCR_TOKEN}`, 'User-Agent': 'lamboard-ci'},
+          })
+          const scopes = (res.headers.get('x-oauth-scopes') ?? '').split(',').map(s => s.trim()).filter(Boolean)
+          const expires = res.headers.get('github-authentication-token-expiration') ?? 'jamais'
+          console.log(`Jeton accepté par GitHub : ${res.ok ? 'oui' : `non (HTTP ${res.status})`}`)
+          console.log(`Portées : ${scopes.join(', ') || 'aucune'} ; expiration : ${expires}`)
+          if (!res.ok || !scopes.includes('write:packages')) {
+            console.error('Le jeton doit être classique, avec la portée write:packages.')
+            process.exit(1)
+          }
+          EOF
+          node scopes.mjs
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u KilianMahe --password-stdin
+
+      # Pas d'émulation QEMU : le Dockerfile compile chaque architecture depuis amd64.
+      # Sans attestation de provenance : buildx y copierait l'événement du run (adresse du Forgejo,
+      # texte de la PR).
+      - name: Construction
+        run: |
+          set -eu
+          docker buildx create --name "lamboard-$GITHUB_RUN_ID" --driver docker-container --use
+          cat > build.sh <<'EOF'
+          set -eu
+          set -- "$@" --label "org.opencontainers.image.version=$VERSION" --label "org.opencontainers.image.created=$CREATED"
+          [ -z "$REVISION" ] || set -- "$@" --label "org.opencontainers.image.revision=$REVISION"
+          docker buildx build --progress plain --platform "$PLATFORMS" --provenance=false \
+            --build-arg "RELEASE_VERSION=$VERSION" "$@" src
+          EOF
+          # L'image de compilation pèse plus de 2 Go : une coupure réseau pendant son téléchargement est
+          # reprise (le builder garde les couches déjà reçues), une erreur de compilation ne l'est pas.
+          for attempt in 1 2 3; do
+            { sh build.sh --output type=oci,dest=image.tar 2>&1 && echo 0 > status || echo 1 > status; } | tee build.log
+            [ "$(cat status)" = 0 ] && exit 0
+            tail -n 40 build.log | grep -E '^(#[0-9]+ )?ERROR' |
+              grep -qiE 'DeadlineExceeded|timed? ?out|connection re(set|fused)|failed to (copy|authorize)|unexpected EOF|TLS handshake' || exit 1
+            echo "Coupure réseau (essai $attempt sur 3)."
+            sleep 15
+          done
+          exit 1
+
+      # Tout ce qui sera poussé : couches et labels.
+      - name: Rien de privé dans l'image
+        env:
+          SERVER_URL: ${{ forgejo.server_url }}
+          PUBLIC_URL: ${{ forgejo.event.repository.html_url }}
+        run: |
+          set -eu
+          # Adresses déduites, car ce fichier est public : domaine de l'instance (et de ses voisines) et
+          # adresse vue par le runner, qui peut être interne.
+          host() { echo "$1" | sed -E 's#^https?://##; s#/.*$##'; }
+          DOMAIN="$(host "$PUBLIC_URL" | sed 's/:.*//' | awk -F. 'NF > 1 {print $(NF-1) "." $NF}')"
+          INTERNAL="$(host "$SERVER_URL")"
+          [ -n "$DOMAIN" ] && [ -n "$INTERNAL" ] || { echo 'Adresses privées inconnues : contrôle impossible.' >&2; exit 1; }
+          printf '%s\n' "$DOMAIN" "$INTERNAL" CLAUDE.md > private.txt
+          mkdir oci && tar -xf image.tar -C oci && rm image.tar
+          grep -q '"architecture"' -r oci/index.json oci/blobs || { echo 'Image illisible.' >&2; exit 1; }
+          found=0
+          for blob in oci/blobs/sha256/*; do
+            if gzip -t "$blob" 2>/dev/null; then gzip -dc "$blob"; else cat "$blob"; fi > blob.raw
+            if grep -aoiFf private.txt blob.raw | sort | uniq -c | grep .; then
+              echo "Trouvé dans $blob" >&2
+              found=1
+            fi
+          done
+          rm -rf oci blob.raw private.txt
+          [ "$found" = 0 ] || { echo 'Contenu privé dans l’image : publication refusée.' >&2; exit 1; }
+
+      # Reprend la construction en cache : l'image poussée est celle qui vient d'être contrôlée.
+      - name: Publication
+        if: env.PUSH == 'true'
+        run: |
+          set -eu
+          set -- --push --tag "$IMAGE:$VERSION"
+          if [ "$LATEST" = true ]; then set -- "$@" --tag "$IMAGE:latest"; else echo "latest inchangé."; fi
+          sh build.sh "$@"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+
+      - name: Nettoyage
+        if: always()
+        run: |
+          docker logout ghcr.io >/dev/null 2>&1 || true
+          docker buildx rm "lamboard-$GITHUB_RUN_ID" >/dev/null 2>&1 || true

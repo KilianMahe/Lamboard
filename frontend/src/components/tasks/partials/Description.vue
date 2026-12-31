@@ -33,6 +33,7 @@
 			aria-live="polite"
 		>{{ saveStateAnnouncement }}</span>
 		<Editor
+			ref="editor"
 			v-model="description"
 			class="tiptap__task-description"
 			:is-edit-enabled="canWrite"
@@ -51,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, watch, onBeforeUnmount} from 'vue'
+import {ref, computed, watch, onBeforeUnmount, useTemplateRef} from 'vue'
 import {onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 
@@ -192,11 +193,25 @@ onBeforeUnmount(async () => {
 
 onBeforeRouteLeave(() => save())
 
-async function save() {
-	if (!hasChanges.value) {
-		return
-	}
+const editor = useTemplateRef<{markSaved?: (value: string) => void}>('editor')
 
+// Fork: a caller with nothing left to send still waits for the save on its way.
+let currentSave: Promise<void> = Promise.resolve()
+
+function save() {
+	if (hasChanges.value) {
+		currentSave = sendDescription()
+	}
+	return currentSave
+}
+
+defineExpose({
+	save,
+	hasChanges,
+})
+
+async function sendDescription() {
+	const sent = description.value
 	hasChanges.value = false
 	if (changeTimeout.value !== null) {
 		clearTimeout(changeTimeout.value)
@@ -207,8 +222,9 @@ async function save() {
 	try {
 		const updated = await updateTask.mutateAsync({
 			id: props.modelValue.id!,
-			description: description.value,
+			description: sent,
 		})
+		editor.value?.markSaved?.(sent)
 		emit('update:modelValue', updated)
 
 		// Clear draft from localStorage when saved successfully

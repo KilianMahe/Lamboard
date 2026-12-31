@@ -201,6 +201,12 @@ test.describe('Trash', () => {
 			title: 'Task in trashed project',
 		}, false)
 		const headers = {Authorization: `Bearer ${userToken}`}
+		// Fork: the estimate must come back with the task
+		const estimated = await apiContext.put('/api/v2/tasks/1/estimate', {
+			headers,
+			data: {minutes: 90},
+		})
+		expect(estimated.ok()).toBe(true)
 		const deleted = await apiContext.delete('projects/1', {headers})
 		expect(deleted.ok()).toBe(true)
 		await page.goto('/tasks/1')
@@ -214,6 +220,7 @@ test.describe('Trash', () => {
 		await notice.getByRole('button', {name: 'Restore', exact: true}).click()
 
 		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Task in trashed project')
+		await expect(page.locator('[data-cy="forkEstimateInput"]')).toHaveValue('1h 30m')
 		await expect(page.locator('.task-view-container')).toBeFocused()
 		await page.reload()
 		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Task in trashed project')

@@ -2269,6 +2269,10 @@
       "moved": "The task dates were changed.",
       "allDay": "All day"
     },
+    "taskSave": {
+      "unsaved": "Some changes are not saved yet",
+      "upToDate": "Everything is saved"
+    },
     "swipe": {
       "setting": "Swipe a task in the lists on a touch screen: right to complete it, left to postpone it",
       "done": "Done",

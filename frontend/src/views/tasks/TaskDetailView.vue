@@ -4,7 +4,7 @@
 		tabindex="-1"
 		class="loader-container task-view-container"
 		:class="{
-			'is-loading': taskBusy || (!visible && !hasTrashNotice),
+			'is-loading': (taskBusy && saveState !== 'saving') || (!visible && !hasTrashNotice),
 			'is-modal': isModal,
 		}"
 	>
@@ -95,6 +95,7 @@
 					<!-- Description -->
 					<div class="details content description">
 						<Description
+							ref="descriptionSection"
 							:model-value="task"
 							:can-write="canWrite"
 						/>
@@ -296,6 +297,11 @@
 								</div>
 							</template>
 						</Dropdown>
+						<!-- Fork: save button -->
+						<ForkTaskSaveButton
+							:state="saveState"
+							@save="saveNow"
+						/>
 					</div>
 
 					<dl
@@ -539,7 +545,7 @@ import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, useTemplateRef, type ComponentPublicInstance} from 'vue'
 import {useRouter, useRoute, type RouteLocation, onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import {unrefElement, useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
+import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
 import isEqual from 'fast-deep-equal'
 import {klona} from 'klona/lite'
 
@@ -583,6 +589,7 @@ import DropdownItem from '@/components/misc/DropdownItem.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import BucketSelect from '@/components/tasks/partials/BucketSelect.vue'
+import ForkTaskSaveButton from '@/components/fork/ForkTaskSaveButton.vue'
 import ForkTaskEstimate from '@/components/fork/ForkTaskEstimate.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
@@ -615,6 +622,8 @@ import {useTaskCompletion} from '@/composables/useTaskCompletion'
 import {useTaskDetailShortcuts} from '@/composables/useTaskDetailShortcuts'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useForkTaskEstimate} from '@/composables/useForkEstimates'
+import {useForkTaskSave} from '@/composables/useForkTaskSave'
+import {hasUnsavedFields} from '@/helpers/forkTaskSave'
 import {useForkProvideTaskCommands} from '@/composables/useForkTaskCommands'
 
 import {error, success} from '@/message'
@@ -667,7 +676,8 @@ const taskQuery = useTask(
 	],
 )
 const task = ref(createTaskDraft())
-const estimate = useForkTaskEstimate(() => props.taskId ?? 0)
+// Fork: asked once the task is loaded, as the estimate of a task in the trash would fail with its own error.
+const estimate = useForkTaskEstimate(() => taskQuery.task.value?.id ?? 0)
 
 // Only fields edited here stay local; the rest follows the cache.
 function followServerFields(loaded: ITask, previous: ITask) {
@@ -805,10 +815,11 @@ const color = computed(() => getHexColor(task.value.hex_color))
 
 const isModal = computed(() => Boolean(props.backdropView))
 
-const heading = ref<HTMLElement | null>(null)
+const heading = ref<InstanceType<typeof Heading> | null>(null)
+const descriptionSection = ref<InstanceType<typeof Description> | null>(null)
 
 async function scrollToHeading() {
-	scrollIntoView(unrefElement(heading))
+	scrollIntoView((heading.value?.$el as HTMLElement | undefined) ?? null)
 }
 
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
@@ -1104,10 +1115,33 @@ async function saveTask(currentTask: ITask | null = null) {
 	success({message: t('task.detail.updateSuccess')})
 }
 
+// Fork: save button, also run by Ctrl+S
+const {state: saveState, confirmSaved} = useForkTaskSave({
+	taskId: () => props.taskId,
+	hasChanges: () => Boolean(heading.value?.hasChanges)
+		|| Boolean(descriptionSection.value?.hasChanges)
+		|| hasUnsavedFields(task.value, taskColor.value, taskQuery.task.value),
+})
+
+async function saveNow() {
+	if (!canWrite.value) return
+	if (saveState.value === 'idle') {
+		confirmSaved()
+		return
+	}
+	// One after the other, as SQLite refuses parallel writes. A failure is reported by its mutation,
+	// leaves the part marked as unsaved and must not hold back the others.
+	await heading.value?.save?.().catch(() => {})
+	await descriptionSection.value?.save?.().catch(() => {})
+	if (!updateTask.isPending.value && hasUnsavedFields(task.value, taskColor.value, taskQuery.task.value)) {
+		await saveTask()
+	}
+}
+
 useTaskDetailShortcuts({
 	task: () => task.value,
 	taskTitle: () => taskTitle.value,
-	onSave: saveTask,
+	onSave: saveNow,
 	onDoneAndBack: markDoneAndGoBack,
 })
 

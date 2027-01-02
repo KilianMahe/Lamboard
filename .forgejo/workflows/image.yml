@@ -72,17 +72,27 @@ jobs:
           git checkout -q FETCH_HEAD
           git log --oneline -1
 
+          # Tags du dépôt GitHub, qui ne reçoit que les versions de Lamboard : celui de Forgejo a aussi
+          # les tags de Vikunja (v2.9.1…), plus hauts que les nôtres.
+          GITHUB_TAGS="$(git ls-remote --tags https://github.com/KilianMahe/Lamboard.git 'v*')" ||
+            { echo 'Tags du dépôt GitHub illisibles : impossible de savoir si `latest` doit bouger.' >&2; exit 1; }
+          HIGHEST="$(echo "$GITHUB_TAGS" | sed -n 's#.*refs/tags/\(v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)"
+          [ -n "$HIGHEST" ] || { echo 'Aucune version sur le dépôt GitHub : impossible de savoir si `latest` doit bouger.' >&2; exit 1; }
+          # Commit de l'instantané GitHub (le commit lui-même si le tag est annoté).
+          REVISION="$(echo "$GITHUB_TAGS" | awk -v ref="refs/tags/$VERSION" '$2 == ref {r = $1} $2 == ref "^{}" {r = $1} END {print r}')"
+          if [ "$PUSH" = true ] && [ -z "$REVISION" ]; then
+            echo "Le tag $VERSION n'est pas sur le dépôt GitHub : le publier là-bas d'abord, puis relancer ce workflow." >&2
+            exit 1
+          fi
+
           # `latest` ne recule jamais : seulement pour la plus haute version stable.
-          HIGHEST="$(git -c http.extraHeader="Authorization: token $TOKEN" ls-remote --tags origin 'v*' |
-            sed -n 's#.*refs/tags/\(v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)"
           LATEST=false
           [ "$VERSION" = "$HIGHEST" ] && LATEST=true
+          echo "Plus haute version publiée : $HIGHEST"
 
           # Mêmes exclusions que l'instantané publié sur GitHub.
           rm -rf .git .claude CLAUDE.md tools/wait-run.sh
 
-          # Commit de l'instantané GitHub, s'il est déjà publié.
-          REVISION="$(git ls-remote https://github.com/KilianMahe/Lamboard.git "refs/tags/$VERSION" | cut -f1)" || REVISION=
           {
             echo "VERSION=$VERSION"
             echo "PUSH=$PUSH"

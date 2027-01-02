@@ -2193,11 +2193,27 @@
         "task_relation_deleted": "Task link removed",
         "task_reminder_fired": "Reminder",
         "task_overdue": "Task overdue",
+        "project_created": "Subproject created",
         "project_updated": "Project updated",
         "project_deleted": "Project deleted",
         "project_restored": "Project restored",
         "project_shared_user": "Project shared with a user",
         "project_shared_team": "Project shared with a team"
+      },
+      "summary": {
+        "webhook": "Your webhook",
+        "projectWebhook": "Project webhook",
+        "subscription": "Subscription",
+        "subscriptionDetail": "in the app, and by e-mail if this instance sends any",
+        "topic": "topic {topic}",
+        "inherited": "Inherited from {project}",
+        "inheritedUnknown": "Inherited from a parent project",
+        "everywhere": "For all your projects",
+        "webhookDisabled": "this webhook is disabled",
+        "nothingSent": "Nothing is sent: {reason}",
+        "ownActions": "You get no ntfy push and no e-mail for what you do yourself.",
+        "none": "No notification is enabled for this project.",
+        "error": "The notifications of this project could not be loaded."
       }
     },
     "sidebar": {

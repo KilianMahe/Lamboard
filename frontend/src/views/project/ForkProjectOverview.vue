@@ -4,6 +4,7 @@ import {computed, watch} from 'vue'
 import {useStorage} from '@vueuse/core'
 
 import Message from '@/components/misc/Message.vue'
+import ForkProjectNotifications from '@/components/project/ForkProjectNotifications.vue'
 import ForkProjectSettings from '@/components/project/ForkProjectSettings.vue'
 import ForkProjectBadge from '@/components/project/partials/ForkProjectBadge.vue'
 import ForkProjectProgress from '@/components/project/partials/ForkProjectProgress.vue'
@@ -16,12 +17,14 @@ import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {htmlToPreviewText} from '@/helpers/htmlToPreviewText'
 import {childProjects} from '@/helpers/forkProjectHierarchy'
 import {PERMISSIONS} from '@/constants/permissions'
+import {useAuthStore} from '@/stores/auth'
 import {useBaseStore} from '@/stores/base'
 
 const props = defineProps<{
 	projectId: number
 }>()
 
+const authStore = useAuthStore()
 const baseStore = useBaseStore()
 const projectList = useProjects()
 const loading = useDelayedLoading(() => projectList.isLoading)
@@ -109,35 +112,43 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 			</Message>
 
 			<div class="fork-project-overview__columns">
-				<section
+				<div
 					v-if="project.id > 0"
-					class="fork-project-overview__children"
-					data-cy="forkProjectChildren"
+					class="fork-project-overview__main"
 				>
-					<div class="fork-project-overview__section-header">
-						<h2>{{ $t('fork.projects.children') }}</h2>
-						<XButton
-							v-if="canWrite && !project.is_archived"
-							:to="{name: 'project.createFromParent', params: {parentProjectId: project.id}}"
-							variant="secondary"
-							icon="plus"
-						>
-							{{ $t('fork.projects.newChild') }}
-						</XButton>
-					</div>
-					<ForkProjectSquares
-						v-if="children.length > 0"
-						:projects="children"
-						:all-projects="visibleProjects"
-						show-progress
-					/>
-					<p
-						v-else
-						class="fork-project-overview__empty"
+					<section
+						data-cy="forkProjectChildren"
 					>
-						{{ $t('fork.projects.noChildren') }}
-					</p>
-				</section>
+						<div class="fork-project-overview__section-header">
+							<h2>{{ $t('fork.projects.children') }}</h2>
+							<XButton
+								v-if="canWrite && !project.is_archived"
+								:to="{name: 'project.createFromParent', params: {parentProjectId: project.id}}"
+								variant="secondary"
+								icon="plus"
+							>
+								{{ $t('fork.projects.newChild') }}
+							</XButton>
+						</div>
+						<ForkProjectSquares
+							v-if="children.length > 0"
+							:projects="children"
+							:all-projects="visibleProjects"
+							show-progress
+						/>
+						<p
+							v-else
+							class="fork-project-overview__empty"
+						>
+							{{ $t('fork.projects.noChildren') }}
+						</p>
+					</section>
+
+					<ForkProjectNotifications
+						v-if="!authStore.isLinkShareAuth"
+						:project="project"
+					/>
+				</div>
 
 				<section
 					v-if="canWrite"
@@ -231,7 +242,10 @@ const children = computed(() => childProjects(visibleProjects.value, props.proje
 }
 
 // The settings sit next to the subprojects and wrap below them when there is no room.
-.fork-project-overview__children {
+.fork-project-overview__main {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
 	flex: 999 1 24rem;
 	min-inline-size: 0;
 }

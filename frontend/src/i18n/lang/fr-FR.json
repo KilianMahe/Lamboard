@@ -1972,11 +1972,27 @@
 				"task_relation_deleted": "Lien de tâche retiré",
 				"task_reminder_fired": "Rappel",
 				"task_overdue": "Tâche en retard",
+				"project_created": "Sous-projet créé",
 				"project_updated": "Projet modifié",
 				"project_deleted": "Projet supprimé",
 				"project_restored": "Projet restauré",
 				"project_shared_user": "Projet partagé avec un utilisateur",
 				"project_shared_team": "Projet partagé avec une équipe"
+			},
+			"summary": {
+				"webhook": "Votre webhook",
+				"projectWebhook": "Webhook du projet",
+				"subscription": "Abonnement",
+				"subscriptionDetail": "dans l'application, et par e-mail si cette instance en envoie",
+				"topic": "topic {topic}",
+				"inherited": "Hérité de {project}",
+				"inheritedUnknown": "Hérité d'un projet parent",
+				"everywhere": "Pour tous vos projets",
+				"webhookDisabled": "ce webhook est désactivé",
+				"nothingSent": "Rien n'est envoyé : {reason}",
+				"ownActions": "Vous ne recevez ni ntfy ni e-mail pour vos propres actions.",
+				"none": "Aucune notification n'est activée pour ce projet.",
+				"error": "Les notifications de ce projet n'ont pas pu être chargées."
 			}
 		},
 		"sidebar": {

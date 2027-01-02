@@ -23,6 +23,7 @@ import {
 	projectNotificationRulesQuery,
 	useSaveProjectNotificationRulesMutation,
 } from '@/client/queries/forkNotifications'
+import {compareNotificationEvents, webhookLabel} from '@/helpers/forkNotificationSummary'
 import type {ProjectNotificationRule} from '@/client/generated'
 
 defineOptions({name: 'ProjectSettingsNotifications'})
@@ -40,21 +41,8 @@ watchEffect(() => {
 	if (project.value?.id === projectId.value) baseStore.setCurrentProject(project.value)
 })
 
-const EVENT_ORDER = [
-	'task.created', 'task.updated', 'task.deleted', 'task.restored',
-	'task.assignee.created', 'task.assignee.deleted',
-	'task.comment.created', 'task.comment.edited', 'task.comment.deleted',
-	'task.attachment.created', 'task.attachment.deleted',
-	'task.relation.created', 'task.relation.deleted',
-	'task.reminder.fired', 'task.overdue',
-	'project.updated', 'project.shared.user', 'project.shared.team', 'project.deleted', 'project.restored',
-]
 const {data: eventData} = useQuery(notificationRuleEventsQuery())
-const events = computed(() => [...(eventData.value ?? [])].sort((a, b) => {
-	const ia = EVENT_ORDER.indexOf(a)
-	const ib = EVENT_ORDER.indexOf(b)
-	return (ia === -1 ? EVENT_ORDER.length : ia) - (ib === -1 ? EVENT_ORDER.length : ib) || a.localeCompare(b)
-}))
+const events = computed(() => [...(eventData.value ?? [])].sort(compareNotificationEvents))
 const {data: ntfy} = useQuery(ntfySettingsQuery())
 const {data: webhookPage} = useQuery(computed(() => ({
 	...webhooksQuery({kind: 'user'}, 1),
@@ -76,14 +64,6 @@ const {data: stored, isPending} = useQuery(computed(() => ({
 const saveMutation = useSaveProjectNotificationRulesMutation()
 
 type Column = {key: string, label: string, channel: 'ntfy' | 'email' | 'webhook', webhookId?: number, hint?: string}
-
-function webhookLabel(url: string) {
-	try {
-		return new URL(url).host
-	} catch {
-		return url
-	}
-}
 
 const columns = computed<Column[]>(() => [
 	{key: 'ntfy', label: 'ntfy', channel: 'ntfy', hint: ntfy.value?.enabled ? undefined : t('fork.notifications.project.ntfyDisabled')},

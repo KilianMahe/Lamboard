@@ -36,6 +36,7 @@ import {
 	faEllipsisH,
 	faEllipsisV,
 	faExclamation,
+	faEnvelope,
 	faExclamationCircle,
 	faEye,
 	faEyeSlash,
@@ -58,6 +59,7 @@ import {
 	faLock,
 	faMinus,
 	faPaperclip,
+	faMobileAlt,
 	faPaste,
 	faPen,
 	faPencilAlt,
@@ -164,6 +166,8 @@ library.add(faCopy)
 library.add(faDownload)
 library.add(faEllipsisH)
 library.add(faEllipsisV)
+library.add(faEnvelope)
+library.add(faMobileAlt)
 library.add(faExclamationCircle)
 library.add(faEye)
 library.add(faEyeSlash)
